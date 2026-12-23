@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PyPath audio check</title>
+<style>
+  body { font: 16px/1.6 system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; background: #0b1020; color: #e8ecf8; }
+  h1 { font-size: 1.5rem; margin-bottom: .25rem; }
+  p.lead { margin-top: 0; color: #aab4cc; }
+  button { font: inherit; padding: .7rem 1.1rem; margin: .3rem .4rem .3rem 0; border-radius: .7rem; border: 1px solid #3a4560; background: #1a2340; color: #e8ecf8; cursor: pointer; }
+  button:hover { background: #243056; }
+  pre { background: #060a16; border: 1px solid #263050; border-radius: .7rem; padding: .8rem; overflow: auto; font-size: .85rem; }
+  .ok { color: #6ee7a8; }
+  .bad { color: #fca5a5; }
+  a { color: #93b4ff; }
+</style>
+</head>
+<body>
+<h1>PyPath audio check</h1>
+<p class="lead">Two independent tests. If the tone plays but speech does not, the browser has no voices. If neither plays, the problem is the tab, the volume, or the output device — not PyPath.</p>
+
+<h2>1. A plain tone</h2>
+<p>No files, no model, no speech engine: a 660 Hz tone made by the browser itself.</p>
+<button id="tone" type="button">Play 1-second tone</button>
+<p id="tone-result" aria-live="polite"></p>
+
+<h2>2. A device voice</h2>
+<p>Uses the browser's built-in speech engine, the same one the app's "Device voice" engine uses.</p>
+<button id="speak" type="button">Speak a test sentence</button>
+<p id="speak-result" aria-live="polite"></p>
+
+<h2>Environment</h2>
+<pre id="env">collecting…</pre>
+
+<p><a href="/settings">Back to PyPath settings</a> · <a href="/samples/">Hear the app's real voices</a></p>
+<script src="/audio-test.js"></script>
+</body>
+</html>
