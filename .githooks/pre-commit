@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Pre-commit guard. Cheap enough to run on every commit, and the two checks
+# here are the ones a hurried session gets wrong: widening the network posture
+# and staging a credential. Bypass only with `git commit --no-verify`, and say
+# why in the message.
+
+set -uo pipefail
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+status=0
+
+out=$(npm run --silent audit:local 2>&1)
+if [ $? -ne 0 ]; then
+  printf '%s\n\n' "$out" >&2
+  printf 'commit blocked: the local-only audit failed. Nothing this project runs may leave this machine.\n' >&2
+  status=1
+fi
+
+staged=$(git diff --cached --name-only --diff-filter=ACM)
+blocked=$(printf '%s\n' "$staged" | grep -Ei '(^|/)(\.env(\..*)?|\.npmrc|id_rsa|id_ed25519|.*\.(pem|key|p12|pfx|keystore))$' || true)
+if [ -n "$blocked" ]; then
+  printf 'commit blocked: credential-shaped file staged:\n%s\n' "$blocked" >&2
+  printf 'Keep secrets out of the repository, including fixtures and logs.\n' >&2
+  status=1
+fi
+
+if [ "$status" -ne 0 ]; then exit 1; fi

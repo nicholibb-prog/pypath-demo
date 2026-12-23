@@ -1,0 +1,55 @@
+﻿# Logs
+logs
+*.log
+npm-debug.log*
+
+# Dependencies
+node_modules
+
+# Build
+dist
+dist-ssr
+*.local
+
+# Test / coverage
+coverage
+playwright-report
+test-results
+blob-report
+
+# Editor
+.DS_Store
+Thumbs.db
+.idea
+.vscode/*
+!.vscode/extensions.json
+.cursor/
+
+# Env (none required for core learning; keep out anyway)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.npmrc
+
+# OS
+desktop.ini
+
+# Local scratch / check dumps (do not commit)
+_*.txt
+_forgel_*
+_check_*
+_e2e_*
+_fx.py
+_left.*
+_list.py
+_tag3.*
+_untagged.txt
+.vercel
+
+# Generated voice auditions (recreate with `node out/render-samples.mjs`)
+out/samples/
+out/

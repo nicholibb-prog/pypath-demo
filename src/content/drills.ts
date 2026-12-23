@@ -1,0 +1,190 @@
+import type { Exercise } from "../interfaces/content";
+import { ladder } from "./ladder";
+
+const L = ladder({
+  nudge: "Answer from memory — this is a retrieval drill.",
+  clue: "Look at types, arrows, and indentation before changing code.",
+  partial: "Try the smallest example that still uses the idea.",
+  full: "Work a 3-line example, then the variant with new names.",
+});
+
+export const DRILLS: Exercise[] = [
+  {
+    id: "drill-input-str",
+    kind: "predict",
+    conceptIds: ["input.str"],
+    title: "input type",
+    prompt: "What type does input() return?",
+    estimatedMinutes: 1,
+    hintLadder: L,
+    predict: {
+      code: "x = input()\nprint(type(x))",
+      choices: [
+        { id: "a", text: "Always str", correct: true },
+        { id: "b", text: "int if you type digits", misconceptionId: "input.str" },
+        { id: "c", text: "float" },
+      ],
+    },
+  },
+  {
+    id: "drill-eq",
+    kind: "mcq",
+    conceptIds: ["assign.eq"],
+    title: "Equals which?",
+    prompt: "In `if n == 3:` what does == do?",
+    estimatedMinutes: 1,
+    hintLadder: L,
+    choices: [
+      { id: "a", text: "Compares values", correct: true },
+      { id: "b", text: "Stores 3 into n", misconceptionId: "assign.eq" },
+    ],
+  },
+  {
+    id: "drill-range",
+    kind: "predict",
+    conceptIds: ["loop.range"],
+    title: "range stop",
+    prompt: "How many times does this print?",
+    estimatedMinutes: 1,
+    hintLadder: L,
+    predict: {
+      code: "for i in range(1, 5):\n    print(i)",
+      choices: [
+        { id: "a", text: "4 times (1-4)", correct: true },
+        { id: "b", text: "5 times (1-5)", misconceptionId: "range.inclusive" },
+      ],
+    },
+  },
+  {
+    id: "drill-alias",
+    kind: "predict",
+    conceptIds: ["list.alias"],
+    title: "Two names, one list",
+    prompt: "After b = a; b.append(9) what is a?",
+    estimatedMinutes: 2,
+    hintLadder: L,
+    predict: {
+      code: "a = [1]\nb = a\nb.append(9)\nprint(a)",
+      choices: [
+        { id: "a", text: "[1, 9]", correct: true },
+        { id: "b", text: "[1]", misconceptionId: "list.alias" },
+      ],
+    },
+  },
+  {
+    id: "drill-return",
+    kind: "predict",
+    conceptIds: ["func.return"],
+    title: "print vs return",
+    prompt: "What is x?",
+    estimatedMinutes: 2,
+    hintLadder: L,
+    predict: {
+      code: "def f():\n    print(3)\nx = f()\nprint(x)",
+      choices: [
+        { id: "a", text: "prints 3 then None", correct: true },
+        { id: "b", text: "x is 3", misconceptionId: "func.print.return" },
+      ],
+    },
+  },
+  {
+    id: "drill-upper",
+    kind: "predict",
+    conceptIds: ["str.immutable"],
+    title: "upper in place?",
+    prompt: "What does this print after s.upper()?",
+    estimatedMinutes: 1,
+    hintLadder: L,
+    predict: {
+      code: "s = \"hi\"\ns.upper()\nprint(s)",
+      choices: [
+        { id: "a", text: "hi", correct: true },
+        { id: "b", text: "HI", misconceptionId: "str.immutable" },
+      ],
+    },
+  },
+  {
+    id: "drill-index",
+    kind: "mcq",
+    conceptIds: ["index.one"],
+    title: "First index",
+    prompt: "The first item of xs is…",
+    estimatedMinutes: 1,
+    hintLadder: L,
+    choices: [
+      { id: "a", text: "xs[0]", correct: true },
+      { id: "b", text: "xs[1]", misconceptionId: "index.one" },
+    ],
+  },
+  {
+    id: "drill-or",
+    kind: "mcq",
+    conceptIds: ["and.or.chain"],
+    title: "or chain",
+    prompt: "x == 1 or 2 means…",
+    estimatedMinutes: 1,
+    hintLadder: L,
+    choices: [
+      { id: "a", text: "(x == 1) or 2, which is often just 2", correct: true },
+      { id: "b", text: "x is 1 or x is 2", misconceptionId: "and.or.chain" },
+    ],
+  },
+  {
+    id: "drill-get",
+    kind: "mcq",
+    conceptIds: ["dict.key.missing"],
+    title: "Missing key",
+    prompt: "Safe read of a key that might be absent?",
+    estimatedMinutes: 1,
+    hintLadder: L,
+    choices: [
+      { id: "a", text: "d.get(\"k\", 0)", correct: true },
+      { id: "b", text: "d[\"k\"] always returns None", misconceptionId: "dict.key.missing" },
+    ],
+  },
+  {
+    id: "drill-bare",
+    kind: "mcq",
+    conceptIds: ["except.bare"],
+    title: "except",
+    prompt: "Best except for a missing file?",
+    estimatedMinutes: 1,
+    hintLadder: L,
+    choices: [
+      { id: "a", text: "except FileNotFoundError:", correct: true },
+      { id: "b", text: "except:", misconceptionId: "except.bare" },
+    ],
+  },
+  {
+    id: "drill-blank-sum",
+    kind: "blank",
+    conceptIds: ["loop.for"],
+    title: "Sum 1..3",
+    prompt: "Print the sum of 1+2+3 using a loop (result 6).",
+    estimatedMinutes: 4,
+    fromScratch: true,
+    tests: [{ id: "t1", expectedStdout: "6\n" }],
+    referenceSolution: "total = 0\nfor n in range(1, 4):\n    total += n\nprint(total)",
+    hintLadder: L,
+  },
+  {
+    id: "drill-parsons-if",
+    kind: "parsons",
+    conceptIds: ["if.else"],
+    title: "Sign check",
+    prompt: "Print pos if n > 0 else nonpos. n is already set.",
+    estimatedMinutes: 3,
+    starterCode: "n = 2",
+    hintLadder: L,
+    parsons: {
+      blocks: [
+        { id: "a", text: "if n > 0:", indent: 0 },
+        { id: "b", text: "print(\"pos\")", indent: 1 },
+        { id: "c", text: "else:", indent: 0 },
+        { id: "d", text: "print(\"nonpos\")", indent: 1 },
+        { id: "e", text: "if n = 0:", indent: 0, distractor: true, misconceptionId: "assign.eq" },
+      ],
+      solution: ["a", "b", "c", "d"],
+    },
+  },
+];

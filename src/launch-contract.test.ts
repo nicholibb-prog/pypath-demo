@@ -1,0 +1,108 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+const pkg = JSON.parse(readFileSync("package.json", "utf8")) as {
+  engines: { node: string };
+  scripts: Record<string, string>;
+};
+
+const origin = "http://127.0.0.1:4173";
+
+function linesOf(path: string) {
+  return readFileSync(path, "utf8").replace(/\r\n/g, "\n").split("\n");
+}
+
+function lineNumber(lines: string[], exact: string) {
+  const at = lines.findIndex((line) => line === exact);
+  expect(at, exact).toBeGreaterThanOrEqual(0);
+  return at;
+}
+
+function indexInOrder(text: string, parts: string[]) {
+  let from = 0;
+  for (const part of parts) {
+    const at = text.indexOf(part, from);
+    expect(at, part).toBeGreaterThanOrEqual(0);
+    from = at + part.length;
+  }
+}
+
+describe("local launch contract", () => {
+  it("binds npm start, dev, and preview to 127.0.0.1:4173", () => {
+    for (const name of ["start", "dev"] as const) {
+      expect(pkg.scripts[name]).toBe("vite --host 127.0.0.1 --port 4173 --strictPort");
+    }
+    expect(pkg.scripts.preview).toBe("vite preview --host 127.0.0.1 --port 4173 --strictPort");
+    expect(pkg.scripts["clean-install"]).toBe("npm ci && npm run build && npm run preview");
+    expect(pkg.engines.node).toBe("^18.0.0 || ^20.0.0 || >=22.0.0");
+  });
+
+  it("keeps Netlify and Vercel deploy fallbacks", () => {
+    const netlify = readFileSync("netlify.toml", "utf8");
+    const vercel = readFileSync("vercel.json", "utf8");
+    expect(netlify).toContain("[[redirects]]");
+    expect(netlify).toContain('to = "/index.html"');
+    expect(netlify).toContain("status = 200");
+    expect(vercel).toContain('"rewrites"');
+    expect(vercel).toContain('"/index.html"');
+  });
+
+  it("starts the dev server from start-pypath.cmd at the canonical URL", () => {
+    const lines = linesOf("start-pypath.cmd");
+    const text = lines.join("\n");
+    expect(text).toContain(origin);
+    expect(text).toContain("WORKSTATION");
+    const dryGoto = lineNumber(lines, 'if /I "%~1"=="--dry-run" goto :dryrun');
+    const callStart = lineNumber(lines, "call npm start");
+    const dryLabel = lineNumber(lines, ":dryrun");
+    expect(dryGoto).toBeLessThan(callStart);
+    expect(dryLabel).toBeGreaterThan(callStart);
+    const dryExit = lines.findIndex((line, index) => index > dryLabel && line === "exit /b 0");
+    expect(dryExit).toBeGreaterThan(dryLabel);
+    const dryBlock = lines.slice(dryLabel, dryExit).join("\n");
+    expect(dryBlock).toContain("npm start");
+    expect(dryBlock).not.toContain("call npm");
+    expect(text).toContain("rebuild-pypath.cmd");
+  });
+
+  it("runs npm ci, build, then preview from the clean-install scripts", () => {
+    const lines = linesOf("scripts/clean-install.cmd");
+    const text = lines.join("\n");
+    const sh = readFileSync("scripts/clean-install.sh", "utf8");
+    const rebuild = readFileSync("rebuild-pypath.cmd", "utf8");
+
+    const ci = lineNumber(lines, "call npm ci");
+    const build = lineNumber(lines, "call npm run build");
+    const preview = lineNumber(lines, "call npm run preview");
+    expect(ci).toBeLessThan(build);
+    expect(build).toBeLessThan(preview);
+    expect(text).toContain(origin);
+    expect(text).toContain("WORKSTATION");
+    const dryLabel = lineNumber(lines, ":dryrun");
+    const dryExit = lines.findIndex((line, index) => index > dryLabel && line === "exit /b 0");
+    const dryBlock = lines.slice(dryLabel, dryExit).join("\n");
+    indexInOrder(dryBlock, ["npm ci", "npm run build", "npm run preview"]);
+    expect(dryBlock).not.toContain("call npm");
+
+    const shDryEnd = sh.indexOf("exit 0");
+    expect(shDryEnd).toBeGreaterThan(sh.indexOf("--dry-run"));
+    indexInOrder(sh.slice(0, shDryEnd), ["npm ci", "npm run build", "npm run preview"]);
+    indexInOrder(sh.slice(shDryEnd), ["npm ci", "npm run build", "npm run preview"]);
+    expect(sh).toContain(origin);
+
+    expect(rebuild.replace(/\r\n/g, "\n")).toContain("scripts\\clean-install.cmd");
+    expect(rebuild).toContain("%*");
+  });
+
+  it("documents the local machine hostname and the same three install commands", () => {
+    const doc = readFileSync("docs/local machine-INSTALL.md", "utf8");
+    expect(doc).toContain("WORKSTATION");
+    expect(doc).toContain(origin);
+    expect(doc).toContain("C:\\Users\\<user>\\Projects\\pypath");
+    indexInOrder(doc, ["npm ci", "npm run build", "npm run preview"]);
+    expect(doc).toContain("netlify.toml");
+    expect(doc).toContain("vercel.json");
+    expect(doc).toContain("start-pypath.cmd");
+    expect(doc).not.toMatch(/api[_-]?key|secret|password|token/i);
+  });
+});

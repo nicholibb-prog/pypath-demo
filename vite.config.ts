@@ -1,0 +1,169 @@
+import { createReadStream, existsSync, mkdirSync, copyFileSync, readdirSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { defineConfig, type Plugin } from "vite";
+import react from "@vitejs/plugin-react";
+import { DEV_HEADERS, DOCUMENT_CACHE, IMMUTABLE_ASSET_CACHE, PRODUCTION_HEADERS } from "./security-headers";
+
+const root = path.dirname(fileURLToPath(import.meta.url));
+
+/**
+ * onnxruntime-web loads its wasm loader (`ort-wasm-*.mjs`) with a dynamic
+ * import and then the `.wasm` binary. transformers.js points both at jsDelivr
+ * by default, which would mean remote code — so copy the runtime that ships in
+ * node_modules to `/ort/` and point the library at the same-origin copy. The
+ * model weights still come from the Hugging Face hub, but no JavaScript does.
+ */
+const ORT_SOURCE = path.join(root, "node_modules", "@huggingface", "transformers", "dist");
+const ORT_PUBLIC_PATH = "/ort/";
+const ORT_FILE = /^ort-wasm-[\w.-]+\.(mjs|wasm)$/;
+
+function localOnnxRuntime(): Plugin {
+  let outDir = path.join(root, "dist");
+  const runtimeFiles = (): string[] => {
+    try {
+      return readdirSync(ORT_SOURCE).filter((name) => ORT_FILE.test(name));
+    } catch {
+      // A clean install without transformers: the natural voice is optional, so
+      // the app must still build and the engine simply falls back at runtime.
+      return [];
+    }
+  };
+
+  return {
+    name: "pypath-local-onnx-runtime",
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir);
+    },
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const url = req.url?.split("?")[0] ?? "";
+        if (!url.startsWith(ORT_PUBLIC_PATH)) return next();
+        const name = path.basename(url);
+        const file = path.join(ORT_SOURCE, name);
+        if (!ORT_FILE.test(name) || !existsSync(file)) return next();
+        res.setHeader("Content-Type", name.endsWith(".wasm") ? "application/wasm" : "text/javascript");
+        createReadStream(file).pipe(res);
+      });
+    },
+    closeBundle() {
+      const files = runtimeFiles();
+      if (files.length === 0) return;
+      const dest = path.join(outDir, "ort");
+      mkdirSync(dest, { recursive: true });
+      for (const name of files) copyFileSync(path.join(ORT_SOURCE, name), path.join(dest, name));
+    },
+  };
+}
+
+/**
+ * Pyodide is a runtime dependency, not a CDN import. Copy the core files that
+ * `pyodide.mjs` and its lock file expect into `/pyodide/` so the app executes no
+ * remote code, needs no third-party script origin in the CSP, and works offline
+ * after the first visit. A build with no pyodide installed fails loudly rather
+ * than shipping an app that silently tries the network.
+ */
+const PYODIDE_SOURCE = path.join(root, "node_modules", "pyodide");
+const PYODIDE_PUBLIC_PATH = "/pyodide/";
+const PYODIDE_FILE = /^(pyodide(\.asm)?\.(mjs|js|wasm)|python_stdlib\.zip|pyodide-lock\.json)$/;
+
+function localPyodide(): Plugin {
+  let outDir = path.join(root, "dist");
+  const runtimeFiles = (): string[] => {
+    try {
+      return readdirSync(PYODIDE_SOURCE).filter((name) => PYODIDE_FILE.test(name));
+    } catch {
+      return [];
+    }
+  };
+  const contentType = (name: string): string => {
+    if (name.endsWith(".wasm")) return "application/wasm";
+    if (name.endsWith(".json")) return "application/json";
+    if (name.endsWith(".zip")) return "application/zip";
+    return "text/javascript";
+  };
+
+  return {
+    name: "pypath-local-pyodide",
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir);
+    },
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const url = req.url?.split("?")[0] ?? "";
+        if (!url.startsWith(PYODIDE_PUBLIC_PATH)) return next();
+        const name = path.basename(url);
+        const file = path.join(PYODIDE_SOURCE, name);
+        if (!PYODIDE_FILE.test(name) || !existsSync(file)) return next();
+        res.setHeader("Content-Type", contentType(name));
+        createReadStream(file).pipe(res);
+      });
+    },
+    closeBundle() {
+      const files = runtimeFiles();
+      if (files.length === 0) {
+        throw new Error("pyodide is not installed: run `npm install` so the runtime can be self-hosted.");
+      }
+      const dest = path.join(outDir, "pyodide");
+      mkdirSync(dest, { recursive: true });
+      for (const name of files) copyFileSync(path.join(PYODIDE_SOURCE, name), path.join(dest, name));
+    },
+  };
+}
+
+/** Preview matches deploy: immutable hashed assets, revalidated HTML shell. */
+function previewCacheHeaders(): Plugin {
+  return {
+    name: "pypath-preview-cache",
+    configurePreviewServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const path = req.url?.split("?")[0] ?? "";
+        if (path.startsWith("/assets/")) res.setHeader("Cache-Control", IMMUTABLE_ASSET_CACHE);
+        else if (path === "/" || path === "/index.html") res.setHeader("Cache-Control", DOCUMENT_CACHE);
+        next();
+      });
+    },
+  };
+}
+
+export default defineConfig({
+  base: process.env.VITE_BASE ?? "/pypath-demo/",
+  plugins: [react(), previewCacheHeaders(), localOnnxRuntime(), localPyodide()],
+  worker: { format: "es" },
+  build: {
+    // modulepreload is baseline in current evergreen browsers; skip the injected polyfill.
+    modulePreload: { polyfill: false },
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes("node_modules")) {
+            if (id.includes("@codemirror") || id.includes("codemirror")) return "codemirror";
+            if (id.includes("react-dom") || id.includes("/react/") || id.includes("\\react\\") || id.includes("scheduler"))
+              return "react-vendor";
+            if (id.includes("zod")) return "zod";
+          }
+          // Keep the tiny hint helper out of the drills chunk so a day file
+          // does not download the whole drill bank.
+          if (id.includes("/content/ladder") || id.includes("\\content\\ladder")) return "ladder";
+          if (id.includes("/content/misconceptions") || id.includes("\\content\\misconceptions")) return "misconceptions";
+          if (id.includes("/content/drills") || id.includes("\\content\\drills")) return "drills";
+        },
+      },
+    },
+  },
+  // One origin only: 127.0.0.1:4173. Mixing localhost / 5173 / 4173
+  // splits IndexedDB so progress looks "lost". Bind IPv4 explicitly —
+  // Windows localhost often listens on ::1, which refuses 127.0.0.1.
+  server: {
+    headers: DEV_HEADERS,
+    host: "127.0.0.1",
+    port: 4173,
+    strictPort: true,
+  },
+  preview: {
+    headers: PRODUCTION_HEADERS,
+    host: "127.0.0.1",
+    port: 4173,
+    strictPort: true,
+  },
+});
