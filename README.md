@@ -57,6 +57,13 @@ Clean install + production preview:
 npm run clean-install   # npm ci && npm run build && npm run preview
 ```
 
+The app builds for the root of a site. For the GitHub Pages demo, which lives in a folder,
+set the folder when building:
+
+```bash
+VITE_BASE=/pypath-demo/ npm run build
+```
+
 ## Test
 
 ```bash

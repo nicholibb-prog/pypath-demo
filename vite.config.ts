@@ -37,7 +37,7 @@ function localOnnxRuntime(): Plugin {
     },
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        const url = req.url?.split("?")[0] ?? "";
+        const url = withoutBase(req.url, server.config.base);
         if (!url.startsWith(ORT_PUBLIC_PATH)) return next();
         const name = path.basename(url);
         const file = path.join(ORT_SOURCE, name);
@@ -90,7 +90,7 @@ function localPyodide(): Plugin {
     },
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        const url = req.url?.split("?")[0] ?? "";
+        const url = withoutBase(req.url, server.config.base);
         if (!url.startsWith(PYODIDE_PUBLIC_PATH)) return next();
         const name = path.basename(url);
         const file = path.join(PYODIDE_SOURCE, name);
@@ -111,6 +111,12 @@ function localPyodide(): Plugin {
   };
 }
 
+/** Request path without the query or the configured base folder. */
+function withoutBase(url: string | undefined, base: string): string {
+  const pathname = url?.split("?")[0] ?? "";
+  return base !== "/" && pathname.startsWith(base) ? pathname.slice(base.length - 1) : pathname;
+}
+
 /** Preview matches deploy: immutable hashed assets, revalidated HTML shell. */
 function previewCacheHeaders(): Plugin {
   return {
@@ -127,7 +133,7 @@ function previewCacheHeaders(): Plugin {
 }
 
 export default defineConfig({
-  base: process.env.VITE_BASE ?? "/pypath-demo/",
+  base: process.env.VITE_BASE ?? "/",
   plugins: [react(), previewCacheHeaders(), localOnnxRuntime(), localPyodide()],
   worker: { format: "es" },
   build: {
