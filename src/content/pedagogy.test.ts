@@ -284,6 +284,13 @@ describe("lesson pedagogy", () => {
     for (const m of MISCONCEPTIONS) expect(m.transferPrompt).not.toMatch(/(\)|pass)\. [A-Z]/);
   });
 
+  it("does not say the answer in the second hint of d10-w2 and d25-pred", async () => {
+    const all = (await loadContent()).days.flatMap(exercisesOnDay);
+    const clue = (id: string) => all.find((ex) => ex.id === id)!.hintLadder[1];
+    expect(clue("d10-w2")).not.toMatch(/cumin is/i);
+    expect(clue("d25-pred")).not.toMatch(/brace|\{/i);
+  });
+
   it("tutor leads with the choice-specific repair", async () => {
     await loadContent();
     const message = tutorProvider.feedback({

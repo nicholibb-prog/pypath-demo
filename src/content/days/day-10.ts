@@ -42,7 +42,7 @@ export const day10: DayContent = {
       estimatedMinutes: 1,
       hintLadder: ladder({
         nudge: "Counting positions in a list does not start at 1.",
-        clue: "The first item has index 0, the next has 1, and so on. cumin is first.",
+        clue: "The first item has index 0, the next has 1, and so on. Where in the list is cumin?",
         partial: "spices[0] is cumin and spices[1] is paprika.",
         full: "Answer:\n0\n\nThe first item has index 0, the next has 1, and so on. cumin is first.",
       }),

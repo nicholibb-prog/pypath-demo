@@ -132,7 +132,7 @@ export const day25: DayContent = {
       estimatedMinutes: 2,
       hintLadder: ladder({
         nudge: "raw is text. What is its first character?",
-        clue: "Index 0 of a text is its first character, here the opening brace.",
+        clue: "Index 0 of a text is its first character, also when the text looks like a dict.",
         partial: "The character right after the opening quote.",
         full: "Answer:\n{\n\nIndex 0 of a text is its first character, here the opening brace.",
       }),
