@@ -246,16 +246,16 @@ export const day13: DayContent = {
       conceptIds: ["project.shop"],
       title: "Build the tracker",
       prompt:
-        "prices: mug=8, tea=3, oat=4. cart: mug, tea, tea. Loop to total. Print only the integer total (15).",
+        "prices: mug=8, tea=3, oat=4. cart: mug, tea, tea. Loop to total. Print only the integer total (14).",
       estimatedMinutes: 10,
       fromScratch: true,
       starterCode: "",
-      tests: [{ id: "t1", expectedStdout: "15\n" }],
+      tests: [{ id: "t1", expectedStdout: "14\n" }],
       referenceSolution:
         "prices = {\"mug\": 8, \"tea\": 3, \"oat\": 4}\ncart = [\"mug\", \"tea\", \"tea\"]\ntotal = 0\nfor item in cart:\n    total = total + prices[item]\nprint(total)",
       hintLadder: ladder({
         nudge: "Stay on this task only: Build the tracker.",
-        clue: "Apply the lesson idea to “Build the tracker”. prices: mug=8, tea=3, oat=4. cart: mug, tea, tea. Loop to total. Print only the integer total (15).",
+        clue: "Apply the lesson idea to “Build the tracker”. prices: mug=8, tea=3, oat=4. cart: mug, tea, tea. Loop to total. Print only the integer total (14).",
         partial: "A line from this solution:\nprint(total)",
         full: "Build the tracker\nStay on this task only: Build the tracker.\n\nAnswer:\nprices = {\"mug\": 8, \"tea\": 3, \"oat\": 4}\ncart = [\"mug\", \"tea\", \"tea\"]\ntotal = 0\nfor item in cart:\n    total = total + prices[item]\nprint(total)",
       }),
