@@ -165,7 +165,6 @@ Seven steps in `src/instructor/tour.ts`, anchored to `data-tour` attributes that
 
 - **Turn narration on:** Settings → Voice, the speaker button in the desktop sidebar, or the "Sound on/off" button in the phone tabbar.
 - **Choose the voice:** Settings → Spoken narration. "Device voice" starts instantly; "Natural voice" downloads the on-device model once (90 MB, cached) and has a test button with a live progress bar. The natural engine offers eight Kokoro voices (Heart, Bella, Nicole, Sarah, Michael, Fenrir, Emma, George); changing the picker changes what **Test voice** speaks.
-- **Audition before committing:** the preview server also serves `http://127.0.0.1:4173/samples/` — a page with all eight voices reading the same tutor sentence, plus two clips captured from the app after switching the picker. Regenerate with `node out/render-samples.mjs` (about a minute) and copy `out/samples` to `dist/samples`.
 - **Want the best-sounding voice?** Open PyPath in Microsoft Edge on Windows, choose "Device voice", and switch on "Online natural voices". Edge's Azure Natural voices then appear in the picker (marked "· online") and are chosen ahead of the local ones. The words being read are sent to Microsoft to make the audio; switching it off returns to private, on-device speech.
 - **Hearing nothing?** Open `/audio-test.html` (also linked from Settings). It plays a generated tone and a device-voice sentence with no model involved, and prints the voice count and whether these headers are active. A tone but no speech means the browser has no voices; neither means the tab, volume, or output device.
 - **Replay the tour:** "Show me around" in the sidebar, or "Tour" in the phone tabbar.
@@ -181,42 +180,30 @@ what this app promises. If a second device needs the build, copy `dist/` to it o
 explicitly with `--host` on a network you control — but nothing in this repository opens a port to
 the internet on its own.
 
-### When this is published for real
+### On a website
 
-PyPath is a personal project and is local-only today; publishing it later is a deliberate decision,
-not something the preview should do by accident. Nothing is in the way: `dist/` is a static bundle
-with no backend, no database, and no secrets, so it can be hosted anywhere that serves files. Carry
-these with the build:
+`dist/` is a folder of plain files with no backend, no database and no secrets, so any static host works.
+Carry these with it:
 
-- the headers in `public/_headers`, `netlify.toml` and `vercel.json` — `COOP: same-origin` and
-  `COEP: credentialless` are what keep the page cross-origin isolated, which the neural engine needs;
-- the CSP exactly as written (no `unsafe-eval`, no wildcard) plus `connect-src` for the model hosts;
-- a decision on learner data: it lives in `localStorage` on the learner's device, so a hosted copy
-  still sends no profile, code or answers to the server.
-
-A tunnel to a laptop preview is not the way to do that; a static host is.
+- the headers in `public/_headers`, `netlify.toml` and `vercel.json`. `COOP: same-origin` and
+  `COEP: credentialless` keep the page cross-origin isolated, which the natural voice needs. GitHub Pages
+  can't send headers, so there the service worker adds these two from the second visit on;
+- the security policy exactly as written. The build also puts it in the page itself, for hosts without headers;
+- the learner's data stays in the learner's own browser. A hosted copy still sends no profile, code or answers
+  anywhere.
 
 ## Testing
 
 ```bash
 npx vitest run        # full suite
-node out/live-check.mjs   # real Chromium, real model, captured audio
+npx playwright test   # real browser, against the finished build
 ```
 
 `jsdom` has no speech engine, so tests stub `window.speechSynthesis` and a `SpeechSynthesisUtterance` class, then drive `onend`/`onerror` by hand. The neural engine is injected as a stub in tests, so ordering, cancellation, fallback and progress are asserted without a model download. That makes the interesting cases cheap: stale end after cancel, cancel without end, error forcing fallback, two rapid Next presses, a cancelled synthesis never playing.
 
-`out/live-check.mjs` is the part unit tests cannot cover. It drives the installed Chromium over CDP (Playwright refuses Node 18), loads `/settings` against the built preview server, downloads the real model, presses the real **Test voice** button, and taps `AudioBufferSourceNode.prototype.start` to capture the PCM that was actually played. It writes:
-
-- `out/voice-live.wav` — 2.38 s at 24 kHz, RMS 0.064, peak 0.49: real synthesized speech, not silence.
-- `out/live-check.json` — every check with its evidence (32/32 on the final build).
-
-It also asserts that every onnxruntime request came from `/ort/` on this app, that no request left for an unapproved host, that the online-voice switch appears on the device engine, defaults to off, and survives a click, and that the console stayed clean.
-
-`out/verify-all.mjs` covers the one thing this host lacks: Edge. It installs a fake Web Speech surface **before any app module runs** — the four real Edge voices, the 250 ms asynchronous `voiceschanged`, and the quirk where `localService` is true for the cloud Aria voice — then records the voice the app actually hands to `speechSynthesis.speak`. That exercises consent off/on, the picker's hidden/visible states, automatic ranking, an explicit online choice, withdrawal, re-enabling, reload, and hand-edited storage. It also checks the built bundle (not just source) contains the consent copy, the live CSP matches all four config files, every route renders without the error boundary, phone width does not scroll sideways, and the captured WAV has speech dynamics. **41/41 on the final build**; `out/VERIFY.md` is the table of claims and evidence.
-
-`out/voice-picker-check.mjs` proves the picker is wired to the engine, not just the UI: it selects `af_heart`, presses **Test voice**, captures the PCM; repeats with `bf_emma`; and asserts the saved `neuralVoice` follows each choice, both clips are audible 24 kHz speech, and the two clips are genuinely different audio (relative RMS difference 1.78, 2.38 s vs 2.88 s). **10/10.**
-
-**Judging quality is still a human step.** This host has no audio device, so the WAV is the artifact to listen to; the checks prove it is real 24 kHz speech of the right length and level, not that it sounds good.
+The browser tests cover the pages, the headers and the audio check page. They never download the 90 MB
+voice model, so nobody has automatic proof that it sounds right. **After a change to the voice code, listen
+yourself:** open Settings, choose "Natural voice", press **Test voice**, change the voice and press it again.
 
 ## Deliberate non-goals
 

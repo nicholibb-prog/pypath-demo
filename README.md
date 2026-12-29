@@ -1,77 +1,87 @@
 # PyPath
 
-**A local-first 30-day Python 3 tutor that runs entirely in the browser.** No account, no API key, no
-backend. Learner code runs in the browser through Pyodide; progress lives in IndexedDB (localStorage
-fallback) on the learner's device only.
+**Learn Python in 30 days, in your browser.** Nothing to install, no account, no API key.
 
-## Why
+**[Try the demo](https://nicholibb-prog.github.io/pypath-demo/)**
 
-Most learn-to-code apps want an account and a server before you have
-written a line. PyPath treats a 30-day plan as a local artifact: open
-one URL, keep your streaks, export a JSON backup, move to another
-machine when you want.
+![A Day 14 lesson: a program with a bug, the Run and Submit buttons, and the tutor pointing at the range that goes one step too far](docs/images/lesson.png)
 
-## Features
+## What you get
 
-- A 30-day plan with personas, so the tutor speaks differently on day 1 and day 20.
-- Prediction, Parsons problems, tracing, and explanations that work even when Pyodide cannot load; code-writing is saved until Run works.
-- CodeMirror 6 editor with Python mode and a keyboard-first flow.
-- Optional voice narration and a guided instructor overlay. Speech is an enhancement on top of text that is always present: narration uses the browser's Web Speech API, with an on-demand Kokoro neural voice as an upgrade.
-- Progress export/import as JSON (Settings -> Export JSON).
-- Acceptance checklist (`ACCEPTANCE.md`) covering every exercise kind, export/import, and Pyodide-down mode.
+- **30 days of lessons.** Each day has a short review, one new idea, a worked example, exercises and a recap.
+- **Real Python.** Your code runs in the browser through [Pyodide](https://pyodide.org/). There is no server.
+- **A tutor that reads your code.** It names the mix-up and gives you a hint first. The answer comes only when you ask for it. It is a set of rules, not an AI service.
+- **Many kinds of exercise.** Predict the output, put lines in order, fix a bug, trace a loop, write your own program.
+- **Works offline.** After one visit, the lessons and Python open without a connection.
+- **Spoken lessons, if you want them.** Text is always there too.
+- **Backups.** Settings has Export JSON and Import, so you can move to another computer.
 
-## Architecture
+## Privacy
 
-| Path | Role |
-| --- | --- |
-| `src/pages/`, `src/components/` | React UI: lesson player, exercises, settings, accessible dialogs |
-| `src/content/` | The 30-day lesson and exercise content |
-| `src/runner/` | Pyodide web worker that executes learner Python in the browser |
-| `src/learner/`, `src/store/` | Learner model and local progress storage (IndexedDB / localStorage) |
-| `src/tutor/`, `src/instructor/` | Tutor feedback and the guided instructor |
-| `src/voice/` | Narration: Web Speech backend, Kokoro neural backend, hybrid fallback, captions-only mode |
-| `e2e/` | Playwright end-to-end tests |
-| `security-headers.ts`, `vercel.json`, `netlify.toml` | Security headers and SPA rewrites for static hosting |
+- Your name, progress and code stay in your browser. The site has no accounts, no tracking and no server that receives them.
+- The exported file is plain text and holds all of that, so keep it like any private document.
+- The optional natural voice downloads about 90 MB from Hugging Face the first time you use it. Speech is then made on your device.
+- In Microsoft Edge you can switch on online voices. They are off by default, because Microsoft then receives the words being read.
+- Reset in Settings starts you over, but keeps one backup in the browser. To remove everything, clear this site's data in the browser.
 
-## Stack
+More detail is in the [security notes](docs/SECURITY.md).
 
-React 18, TypeScript 5, Vite 6, Tailwind 3, CodeMirror 6, Pyodide 0.27, React Router 7, zod.
-Voice: Web Speech API, Kokoro (`kokoro-js`) and Transformers.js, loaded on demand.
-Tests: Vitest + Testing Library, Playwright for e2e, ESLint.
+## Run it on your computer
 
-## Quick start
-
-Requires Node 22.12 or newer (Vitest 5 needs it).
+You need [Node.js](https://nodejs.org/) 22.12 or newer.
 
 ```bash
 npm ci
-npm start          # http://127.0.0.1:4173
+npm start
 ```
 
-Use exactly `http://127.0.0.1:4173`. Progress is stored per origin;
-`localhost` and other ports are separate empty buckets.
+Then open http://127.0.0.1:4173. Use that exact address every time: the browser keeps your progress
+separately for each address, and `localhost` counts as a different one.
 
-Clean install + production preview:
+On Windows you can double-click `start-pypath.cmd`. The [install notes](docs/INSTALL.md) cover the finished
+build, hosting and common problems.
+
+## Build it for a website
+
+| Where | Command | Folder to publish |
+| --- | --- | --- |
+| The root of a site (Netlify, Vercel) | `npm run build` | `dist/` |
+| GitHub Pages, in the folder `/pypath-demo/` | `npm run build:pages` | `dist-pages/` |
+
+For a folder with another name, set it yourself: `VITE_BASE=/my-folder/ npm run build`.
+
+## Check your changes
 
 ```bash
-npm run clean-install   # npm ci && npm run build && npm run preview
-```
-
-The app builds for the root of a site. For the GitHub Pages demo, which lives in a folder,
-set the folder when building:
-
-```bash
-VITE_BASE=/pypath-demo/ npm run build
-```
-
-## Test
-
-```bash
-npm test            # vitest
 npm run lint
-npx playwright test
+npm run typecheck
+npm test                  # unit tests
+npm run check:content     # runs every lesson program in the same Python that learners get
+npm run build
+npm run check:size        # keeps the pages small
+npx playwright install chromium   # once
+npm run e2e               # browser tests: all 30 days, offline, accessibility, small screens
 ```
 
-## License
+GitHub runs the same checks on every push and pull request.
 
-MIT. See [`LICENSE`](./LICENSE).
+## Where things are
+
+| Path | What it holds |
+| --- | --- |
+| `src/content/` | The 30 days, the practice drills and the list of common mix-ups |
+| `src/pages/`, `src/components/` | The screens: lesson player, exercises, settings |
+| `src/runner/` | Runs the learner's Python in a web worker |
+| `src/tutor/`, `src/instructor/` | Feedback on answers, and the guided tour |
+| `src/learner/`, `src/store/` | Progress, saved in the browser |
+| `src/voice/` | Spoken lessons |
+| `src/offline/` | The offline copy (service worker) |
+| `scripts/` | Build, content check and size check |
+| `e2e/` | Browser tests |
+| `docs/` | Install, security and voice notes, plus [old reports](docs/reports/README.md) |
+
+Built with React 18, TypeScript, Vite 6, Tailwind 3, CodeMirror 6 and Pyodide 0.27.7.
+
+## Licence
+
+The code is [MIT](LICENSE). The lessons are [CC BY-SA 4.0](CONTENT-LICENSE.md).

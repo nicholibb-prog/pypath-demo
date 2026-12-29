@@ -1,7 +1,6 @@
 # Security pass — 2026-09-24
 
 Scope: security review and fixes only (no feature work) for PyPath / Python Sensei.
-Owner: Nicholi. Coordinator: Jack.
 Reviewed ref: `origin/master` @ `dcceec9` (2 commits total). Branch: `cursor/security-pass-2026-09-24-39e7`.
 
 PyPath is a static, local-first SPA: no backend, no accounts, no API keys. Learner Python runs in
@@ -61,7 +60,7 @@ Removing `'unsafe-inline'` from `style-src` without a nonce blanks the editor. T
 
 ## Drift / merge notes
 
-- This pass reviewed the **remote** (`origin/master` @ `dcceec9`). Nicholi's local OneDrive tree has uncommitted edits (App.tsx, Habit, Layout, theme, Onboarding, Today, index.css, tailwind, `public/_headers`) that are not on the remote, so they were not reviewed.
+- This pass reviewed the **remote** (`origin/master` @ `dcceec9`). The local tree had uncommitted edits (App.tsx, Habit, Layout, theme, Onboarding, Today, index.css, tailwind, `public/_headers`) that were not on the remote, so they were not reviewed.
 - **`public/_headers` will conflict** with the local dirty copy. Keep the local lines and add the five new headers under `/*`. `src/security-headers.test.ts` only compares the `/*` rule, so extra path rules (e.g. `/assets/*` caching) are fine. Any header added to `/*` must also be added to `security-headers.ts`.
 - If the local edits add any inline `<script>`, a new third-party origin (fonts, analytics, images), or a new worker, the CSP will block it. Extend `security-headers.ts` deliberately rather than loosening `script-src`.
 - Several e2e specs appear to target a newer UI than the remote has, consistent with the local tree being ahead.

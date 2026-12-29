@@ -1,6 +1,6 @@
 # BATTERY-E2E-CORE — PyPath STUDY (QA)
 
-**Repo:** `nicholibb-prog/pypath` (STUDY build, not SaaS)  
+**Repo:** `pypath` (STUDY build, not SaaS)  
 **Date (UTC):** 2026-10-05  
 **Agent:** Cloud QA — CORE E2E cluster  
 **Baseline:** the tables below are the first ×5 pass, before the fixes in this branch. The outcome is in [After](#after-this-branch).  

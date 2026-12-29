@@ -1,6 +1,6 @@
 # Forge executor report — leftovers chunk (2026-09-23, America/Denver)
 
-Agent: Forge executor (Grok Bot). george coordinates; Jack/Dan not involved. No commit/push.
+Agent: Forge executor (Grok Bot). No commit/push.
 
 ## What got better
 
@@ -67,7 +67,7 @@ Agent: Forge executor (Grok Bot). george coordinates; Jack/Dan not involved. No 
 - Dedicated tuple/set curriculum day (intentionally not invented).
 - Product-done claim (explicitly not made).
 
-## Decision for george
+## Decision needed
 
 - Keep `tuple.set` → `nest.list` + honest Reference until a real day is authored.
 - Cross-day mix stays gated on `day-complete` (placement should not rewrite Day 1 warmup).
