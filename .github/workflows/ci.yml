@@ -7,10 +7,6 @@ on:
 permissions:
   contents: read
 
-env:
-  # An optional voice package otherwise fetches several hundred MB of graphics card code on Linux.
-  ONNXRUNTIME_NODE_INSTALL_CUDA: skip
-
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true

@@ -39,6 +39,13 @@ describe("local launch contract", () => {
     expect(readFileSync(".nvmrc", "utf8").trim()).toBe("22");
   });
 
+  it("installs with a plain npm ci, with no hidden setting in CI", () => {
+    // Without it the install script of an optional voice package stops on Linux x64. Nothing else may go in this file.
+    const settings = linesOf(".npmrc").filter((line) => line && !line.startsWith("#"));
+    expect(settings).toEqual(["onnxruntime-node-install-cuda=skip"]);
+    expect(readFileSync(".github/workflows/ci.yml", "utf8")).not.toMatch(/ONNXRUNTIME/i);
+  });
+
   it("keeps Netlify and Vercel deploy fallbacks", () => {
     const netlify = readFileSync("netlify.toml", "utf8");
     const vercel = readFileSync("vercel.json", "utf8");
