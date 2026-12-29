@@ -38,7 +38,7 @@ export const day10: DayContent = {
       kind: "mcq",
       conceptIds: ["list.index"],
       title: "Where is the first spice?",
-      prompt: "spices = ['cumin', 'paprika', 'salt']. Which index is cumin?",
+      prompt: "spices = ['cumin', 'paprika', 'salt'] — which index is cumin?",
       estimatedMinutes: 1,
       hintLadder: ladder({
         nudge: "Counting positions in a list does not start at 1.",

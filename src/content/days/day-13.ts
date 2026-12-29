@@ -344,7 +344,7 @@ export const day13: DayContent = {
         kind: "mcq",
         conceptIds: ["list.alias"],
         title: "Aliasing the cart",
-        prompt: "scan = cart; scan.append('tea'). Does cart gain tea?",
+        prompt: "scan = cart; scan.append('tea') — does cart gain tea?",
         estimatedMinutes: 1,
         hintLadder: ladder({
           nudge: "Does scan = cart make a second list?",

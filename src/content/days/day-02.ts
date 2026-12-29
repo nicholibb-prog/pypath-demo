@@ -309,7 +309,7 @@ export const day02: DayContent = {
       kind: "predict",
       conceptIds: ["var.box"],
       title: "Two names, one number",
-      prompt: "After a = 1; b = a; a = 2. Does b change?",
+      prompt: "After a = 1; b = a; a = 2 — does b change?",
       estimatedMinutes: 8,
       hintLadder: ladder({
         nudge: "b = a happened while a was 1. The next line moves only a.",

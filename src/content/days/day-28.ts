@@ -242,7 +242,7 @@ export const day28: DayContent = {
         kind: "predict",
         conceptIds: ["capstone.build"],
         title: "Predict longest",
-        prompt: "oslo 4, lis 2. What does this print?",
+        prompt: "oslo 4, lis 2 — what does this print?",
         estimatedMinutes: 1,
         hintLadder: ladder({
           nudge: "best starts as the first trip. Does a later trip have more miles?",

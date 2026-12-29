@@ -38,7 +38,7 @@ export const day17: DayContent = {
       kind: "mcq",
       conceptIds: ["str.immutable"],
       title: "Does upper change s?",
-      prompt: "After s = 'cat'; s.upper(); print(s). What prints?",
+      prompt: "After s = 'cat'; s.upper(); print(s) — what prints?",
       estimatedMinutes: 1,
       hintLadder: ladder({
         nudge: "Where does the result of s.upper() go in this line?",

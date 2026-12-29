@@ -326,7 +326,7 @@ export const day08: DayContent = {
         kind: "mcq",
         conceptIds: ["loop.var.scope"],
         title: "After the whistle",
-        prompt: "After for i in range(3): pass. What is i?",
+        prompt: "After for i in range(3): pass  — what is i?",
         estimatedMinutes: 1,
         hintLadder: ladder({
         nudge: "for i in range(3) finishes. What does i still point at?",

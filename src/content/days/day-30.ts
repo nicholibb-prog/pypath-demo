@@ -101,7 +101,7 @@ export const day30: DayContent = {
       kind: "predict",
       conceptIds: ["capstone.polish"],
       title: "Predict the total",
-      prompt: "oslo 4, nbo 9, lis 2. Total miles?",
+      prompt: "oslo 4, nbo 9, lis 2 — total miles?",
       estimatedMinutes: 1,
       hintLadder: ladder({
         nudge: "Three trips. Add all three numbers.",
@@ -275,7 +275,7 @@ print("saved")
         kind: "mcq",
         conceptIds: ["list.alias"],
         title: "Transfer 2: shared packing list",
-        prompt: "bag = kit; bag.append('torch'). Does kit gain torch?",
+        prompt: "bag = kit; bag.append('torch') — does kit gain torch?",
         estimatedMinutes: 1,
         isTransfer: true,
         transferOf: "d11-blank",

@@ -38,7 +38,7 @@ export const day16: DayContent = {
       kind: "mcq",
       conceptIds: ["func.scope.global"],
       title: "Does inner assignment edit outer?",
-      prompt: "volume = 10, then def mute(): volume = 0 then mute(). What is volume after the call?",
+      prompt: "volume = 10, then def mute(): volume = 0 then mute() — what is volume after the call?",
       estimatedMinutes: 1,
       hintLadder: ladder({
         nudge: "Which volume does the line inside mute create?",

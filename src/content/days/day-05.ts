@@ -370,7 +370,7 @@ export const day05: DayContent = {
         kind: "mcq",
         conceptIds: ["bool.truthy"],
         title: "Truthy leftover",
-        prompt: "if \"\": print(\"hi\"). Does hi appear?",
+        prompt: "if \"\": print(\"hi\")  — does hi appear?",
         estimatedMinutes: 1,
         hintLadder: ladder({
         nudge: "if \"\": has an empty string as the condition.",

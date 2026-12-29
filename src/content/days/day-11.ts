@@ -352,7 +352,7 @@ export const day11: DayContent = {
         kind: "mcq",
         conceptIds: ["copy.slice.shallow"],
         title: "Slice copy depth",
-        prompt: "a = [[1]]; b = a[:]; b[0].append(2). Does a change?",
+        prompt: "a = [[1]]; b = a[:]; b[0].append(2) — does a change?",
         estimatedMinutes: 1,
         hintLadder: ladder({
         nudge: "a[:] copies the outer list. The inner list is still shared.",

@@ -38,7 +38,7 @@ export const day06: DayContent = {
       kind: "mcq",
       conceptIds: ["input.str"],
       title: "A name is text",
-      prompt: "hero = input(). If the player types 7, what is hero?",
+      prompt: "hero = input() — if the player types 7, what is hero?",
       estimatedMinutes: 1,
       hintLadder: ladder({
         nudge: "What does input() always hand back, whatever keys were pressed?",

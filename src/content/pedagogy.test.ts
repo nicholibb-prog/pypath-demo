@@ -275,6 +275,15 @@ describe("lesson pedagogy", () => {
     expect(parsons.parsons?.solution).toEqual(["p1", "p2", "p3"]);
   });
 
+  it("keeps a dash, not a full stop, between code and the question about it", async () => {
+    const pack = await loadContent();
+    const ids = ["d2-lu", "d5-c3", "d6-w2", "d8-c2", "d10-w2", "d11-c2", "d13-c2", "d16-w2", "d17-w2", "d28-c1", "d30-pred", "d30-q2"];
+    const prompts = pack.days.flatMap(exercisesOnDay).filter((ex) => ids.includes(ex.id)).map((ex) => ex.prompt);
+    expect(prompts).toHaveLength(ids.length);
+    for (const prompt of prompts) expect(prompt).toMatch(/[^.] \u2014 [a-z]/);
+    for (const m of MISCONCEPTIONS) expect(m.transferPrompt).not.toMatch(/(\)|pass)\. [A-Z]/);
+  });
+
   it("tutor leads with the choice-specific repair", async () => {
     await loadContent();
     const message = tutorProvider.feedback({
