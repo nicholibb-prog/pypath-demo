@@ -41,7 +41,7 @@ Tests: Vitest + Testing Library, Playwright for e2e, ESLint.
 
 ## Quick start
 
-Requires Node 18, 20, or 22+.
+Requires Node 22.12 or newer (Vitest 5 needs it).
 
 ```bash
 npm ci

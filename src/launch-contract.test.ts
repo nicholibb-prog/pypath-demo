@@ -34,7 +34,9 @@ describe("local launch contract", () => {
     }
     expect(pkg.scripts.preview).toBe("vite preview --host 127.0.0.1 --port 4173 --strictPort");
     expect(pkg.scripts["clean-install"]).toBe("npm ci && npm run build && npm run preview");
-    expect(pkg.engines.node).toBe("^18.0.0 || ^20.0.0 || >=22.0.0");
+    // Vitest 5 is the strictest tool here. .nvmrc is what CI installs.
+    expect(pkg.engines.node).toBe("^22.12.0 || ^24.0.0 || >=26.0.0");
+    expect(readFileSync(".nvmrc", "utf8").trim()).toBe("22");
   });
 
   it("keeps Netlify and Vercel deploy fallbacks", () => {
