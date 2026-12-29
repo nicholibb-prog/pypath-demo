@@ -210,9 +210,9 @@ export const MISCONCEPTIONS: Misconception[] = [
   }),
   m({
     id: "bool.truthy",
-    name: "if x == True is required; empty list is truthy",
+    name: "if needs == True, and an empty list counts as True",
     beginnerExplanation:
-      "Empty values (`''`, `[]`, `0`, `None`) are falsy. You can write `if items:` instead of `if items == True`.",
+      "Empty values (`''`, `[]`, `0`, `None`) count as False. Write `if items:` instead of `if items == True`, and `if not items:` instead of `if items == False`.",
     repairExample: "if bag:\n    print('carrying', bag)\nelse:\n    print('empty')",
     transferPrompt: "Does `if []:` run the body?",
     notionalMachine: "if asks `bool(value)`. Empty containers and 0 become False.",
@@ -220,7 +220,7 @@ export const MISCONCEPTIONS: Misconception[] = [
   }),
   m({
     id: "and.or.chain",
-    name: "x == 1 or 2 means “1 or 2”",
+    name: "x == 1 or 2 checks both numbers",
     beginnerExplanation:
       "`x == 1 or 2` is `(x == 1) or 2`. The number 2 is always truthy, so the whole expression is usually 2. Write `x == 1 or x == 2`.",
     repairExample: "if x == 1 or x == 2:\n    print('small')",

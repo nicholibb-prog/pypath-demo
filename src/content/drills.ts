@@ -29,7 +29,7 @@ export const DRILLS: Exercise[] = [
     kind: "mcq",
     conceptIds: ["assign.eq"],
     title: "Equals which?",
-    prompt: "In `if n == 3:` what does == do?",
+    prompt: "In the line if n == 3: what does == do?",
     estimatedMinutes: 1,
     hintLadder: ladder({
       nudge: "One sign stores, two signs ask. How many are there here?",

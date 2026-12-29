@@ -220,7 +220,7 @@ export const day14: DayContent = {
       starterCode:
         "laps = [2, 4, 6]\nbackup = laps\nbackup.append(8)\nprint(laps)\nprint(backup)\nfor i in range(len(laps) + 1):\n    print(laps[i])",
       bugDescription:
-        "list.alias: backup = laps shares the list; use copy(). offby.len: range(len(laps)+1) includes a bad index.",
+        "Two bugs: backup = laps shares the list, so use copy(). And range(len(laps) + 1) goes one past the last index.",
       tests: [
         {
           id: "t1",

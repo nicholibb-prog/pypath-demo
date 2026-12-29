@@ -222,7 +222,7 @@ export const day10: DayContent = {
       prompt: "Print the last item of cookies. The index currently walks off the end.",
       estimatedMinutes: 4,
       starterCode: "cookies = [\"oat\", \"jam\", \"snap\"]\nprint(cookies[len(cookies)])",
-      bugDescription: "index.one / offby.len: last index is len - 1 or -1, not len.",
+      bugDescription: "The last index is len - 1 or -1, not len.",
       tests: [{ id: "t1", expectedStdout: "snap\n" }],
       referenceSolution: "cookies = [\"oat\", \"jam\", \"snap\"]\nprint(cookies[-1])",
       hintLadder: ladder({

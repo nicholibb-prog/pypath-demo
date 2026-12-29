@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { exercisesOnDay, loadContent } from "./pack";
-import { MISCONCEPTION_BY_ID } from "./misconceptions";
+import { MISCONCEPTIONS, MISCONCEPTION_BY_ID } from "./misconceptions";
+import { learnerIssueText } from "../lib/labels";
 import { requiredCheckpointExercises } from "../learner/checkpoint";
 import { tutorProvider } from "../tutor/rule-tutor";
 import type { DayContent, Exercise } from "../interfaces/content";
@@ -47,6 +48,8 @@ describe("lesson pedagogy", () => {
     for (const [name, exercises] of groups) {
       for (const ex of exercises) {
         const rungs = Object.values(ex.hintLadder);
+        const issue = "bugDescription" in ex ? learnerIssueText(ex.bugDescription ?? "") : "";
+        if (MISCONCEPTIONS.some((m) => m.id.includes(".") && issue.includes(m.id))) problems.push(`${ex.id} shows a tag name`);
         if (rungs.some((rung) => filler.test(rung))) problems.push(`${ex.id} has a filler hint`);
         if (new Set(rungs.slice(0, 3)).size < 3) problems.push(`${ex.id} says the same thing twice`);
         for (const choice of choicesOf(ex)) {

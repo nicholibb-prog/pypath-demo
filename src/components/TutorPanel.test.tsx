@@ -42,7 +42,7 @@ describe("TutorPanel", () => {
             id: "m1",
             at: "2026-10-05T12:00:00.000Z",
             kind: "clue",
-            text: "Look at the name on the left.",
+            text: "Look at the name `n` on the left.",
             line: 3,
             nextStep: "Change = to ==.",
             revealCode: "if n == 0:",
@@ -56,6 +56,7 @@ describe("TutorPanel", () => {
       />,
     );
     expect(screen.getByText("clue")).toBeInTheDocument();
+    expect(screen.getByText("Look at the name n on the left.")).toBeInTheDocument();
     expect(screen.getByText("Look at line 3.")).toBeInTheDocument();
     expect(screen.getByText("Change = to ==.")).toBeInTheDocument();
     expect(screen.getByText("if n == 0:")).toBeInTheDocument();

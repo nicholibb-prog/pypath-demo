@@ -10,6 +10,7 @@ import { prefersDark } from "../lib/theme";
 import type { Exercise } from "../interfaces/content";
 import type { ConceptState } from "../interfaces/learner";
 import type { TutorMessage } from "../interfaces/tutor";
+import { plainCode } from "../lib/plain-code";
 
 /** Drills for the ideas that are due now, or every drill. */
 function pickDrills(due: ConceptState[], weakOnly: boolean): Exercise[] {
@@ -120,7 +121,7 @@ export function PracticePage() {
           <div role="status" className={latest ? "mt-4 whitespace-pre-wrap rounded-xl bg-indigo-600/10 p-3 text-sm" : undefined}>
             {latest ? (
               <>
-                <span className="font-semibold">Tutor:</span> {latest.text}
+                <span className="font-semibold">Tutor:</span> {plainCode(latest.text)}
               </>
             ) : null}
           </div>

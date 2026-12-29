@@ -147,7 +147,7 @@ export const day29: DayContent = {
         "Fix so the program prints 13 then nbo. Bugs: total_miles prints; longest uses key 'mile'; load uses bare except (still must return [] if missing; tests always provide journal.json after you fix load to FileNotFoundError, but the run uses in-memory trips).",
       estimatedMinutes: 12,
       bugDescription:
-        "func.print.return in total_miles; dict key 'mile' vs 'miles'; except.bare on load.",
+        "Three bugs: total_miles prints instead of returning, one line reads the key 'mile' instead of 'miles', and load uses a bare except.",
       starterCode: `import json
 
 def add_trip(trips, name, miles):

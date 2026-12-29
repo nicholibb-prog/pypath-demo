@@ -225,7 +225,7 @@ export const day21: DayContent = {
         "habits.txt will contain walk and tea lines. The program should print exactly walks 2. Three bugs are planted, one each: name FileNotFoundError instead of a bare except; stop the loop at len(habits), not len+1; return the count from count_walks instead of printing it. Keep load, count, and report as three functions.",
       estimatedMinutes: 12,
       bugDescription:
-        "except.bare; offby.len (range last+1); func.print.return (count_walks prints and returns None).",
+        "Three bugs: a bare except, a range that goes one past the last index, and count_walks, which prints but returns None.",
       starterCode: `def load_habits(path):
     rows = []
     try:

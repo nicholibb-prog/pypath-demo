@@ -35,6 +35,7 @@ import { PROJECT_TIMEOUT_MS } from "../runner/constants";
 import { runnerAdapter } from "../runner/pyodide-adapter";
 import { patchModel, setRunnerProgress, useAppState } from "../store/app-store";
 import { withTutor } from "../tutor/lazy";
+import { plainCode } from "../lib/plain-code";
 
 const A11yDialog = lazy(() => import("../components/A11yDialog").then((m) => ({ default: m.A11yDialog })));
 const TraceView = lazy(() => import("../components/TraceView").then((m) => ({ default: m.TraceView })));
@@ -540,7 +541,7 @@ export function LessonPage() {
           {messages.length ? (
             // The tutor log below announces this. A second live region would read it twice.
             <p className="mb-4 rounded-xl bg-indigo-600/10 p-3 text-sm">
-              {messages[messages.length - 1]!.text}
+              {plainCode(messages[messages.length - 1]!.text)}
             </p>
           ) : null}
           {step === "learn" && (
