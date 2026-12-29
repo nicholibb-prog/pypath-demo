@@ -51,7 +51,7 @@ self.addEventListener("install", (event) => {
   event.waitUntil(Promise.all(Object.keys(FILES).filter((file) => !ON_USE.includes(file) && !isPython(file)).map(keep)));
 });
 
-/** Python is large, so the page asks for it when it is not busy downloading Python itself (see register.ts). */
+/** Python is large, so the page asks for it only after a lesson has loaded it (see register.ts). */
 self.addEventListener("message", (event) => {
   if (event.data === "keep python") event.waitUntil(Promise.allSettled(Object.keys(FILES).filter(isPython).map(keep)));
 });

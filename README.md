@@ -12,7 +12,7 @@
 - **Real Python.** Your code runs in the browser through [Pyodide](https://pyodide.org/). There is no server.
 - **A tutor that reads your code.** It names the mix-up and gives you a hint first. The answer comes only when you ask for it. It is a set of rules, not an AI service.
 - **Many kinds of exercise.** Predict the output, put lines in order, fix a bug, trace a loop, write your own program.
-- **Works offline.** After one visit, the lessons and Python open without a connection.
+- **Works offline.** Once you have opened a lesson, the app and Python work without a connection.
 - **Spoken lessons, if you want them.** Text is always there too.
 - **Backups.** Settings has Export JSON and Import, so you can move to another computer.
 

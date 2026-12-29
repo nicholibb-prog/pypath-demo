@@ -11,20 +11,18 @@ const test = base.extend<{ site: Awaited<ReturnType<typeof ownServer>> }>({
   },
 });
 
-/** Wait until the copy on the device is complete, Python included. */
+const keptPython = (page: Page) =>
+  page.evaluate(async () => {
+    const names = await caches.keys();
+    const kept = (await Promise.all(names.map(async (n) => (await caches.open(n)).keys()))).flat();
+    return kept.filter((r) => /pyodide\/(pyodide\.asm\.wasm|python_stdlib\.zip|pyodide\.mjs)/.test(r.url)).length;
+  });
+
+/** Open a lesson and wait until the copy on the device is complete, Python included. */
 async function copyIsReady(page: Page): Promise<void> {
+  if (!page.url().includes("/learn/")) await page.locator('main a[href*="/learn/"]').first().click();
   await page.evaluate(async () => void (await navigator.serviceWorker.ready));
-  await expect
-    .poll(
-      () =>
-        page.evaluate(async () => {
-          const names = await caches.keys();
-          const kept = (await Promise.all(names.map(async (n) => (await caches.open(n)).keys()))).flat();
-          return kept.filter((r) => /pyodide\/(pyodide\.asm\.wasm|python_stdlib\.zip|pyodide\.mjs)/.test(r.url)).length;
-        }),
-      { timeout: 30_000 },
-    )
-    .toBe(3);
+  await expect.poll(() => keptPython(page), { timeout: 30_000 }).toBe(3);
 }
 
 async function writeAndSubmit(page: Page, code: string): Promise<void> {
@@ -39,7 +37,7 @@ async function openEditor(page: Page): Promise<void> {
   await expect(page.locator('[data-python-status="ready"]')).toBeVisible({ timeout: 60_000 });
 }
 
-test("after one visit the app, any page in it, and Python open with no network", async ({ page, context, site }) => {
+test("after one lesson the app, any page in it, and Python open with no network", async ({ page, context, site }) => {
   await startOnDay(page, 4);
   await page.goto(site.url);
   await expect(page.getByRole("heading", { name: /Day 4/ })).toBeVisible();
@@ -58,6 +56,15 @@ test("after one visit the app, any page in it, and Python open with no network",
     await offline.goto(`${site.url}${address}`);
     await expect(offline.getByRole("heading", { level: 1 })).toHaveText(heading);
   }
+});
+
+test("the Today page downloads no Python, and a lesson does", async ({ page, site }) => {
+  await startOnDay(page, 4);
+  await page.goto(site.url);
+  await page.evaluate(async () => void (await navigator.serviceWorker.ready));
+  await page.waitForTimeout(5_000);
+  expect(await keptPython(page)).toBe(0);
+  await copyIsReady(page);
 });
 
 test("a new version shows on the next visit, and becomes the offline copy", async ({ page, context, site }) => {

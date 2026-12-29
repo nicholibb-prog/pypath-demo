@@ -1,31 +1,27 @@
 import { getUiState, subscribeUi } from "../store/app-store";
 
-/** Resolves when this page is not in the middle of its own Python download. */
-function pythonIsQuiet(): Promise<void> {
-  const quiet = () => (getUiState().runnerProgress?.fraction ?? 1) >= 1;
+/** Resolves once a lesson has started Python and its own download is over. Python is 6 MB, so other pages never cause it. */
+function pythonWasLoaded(): Promise<void> {
+  const loaded = () => (getUiState().runnerProgress?.fraction ?? 0) >= 1;
   return new Promise((resolve) => {
-    if (quiet()) return resolve();
+    if (loaded()) return resolve();
     const stop = subscribeUi(() => {
-      if (!quiet()) return;
+      if (!loaded()) return;
       stop();
       resolve();
     });
   });
 }
 
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
 async function start(): Promise<void> {
   await navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`);
   const { active } = await navigator.serviceWorker.ready;
-  // A lesson starts Python by itself. Give that a moment to show, so the two downloads never overlap.
-  await wait(2000);
-  await pythonIsQuiet();
+  await pythonWasLoaded();
   const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
   if (!connection?.saveData) active?.postMessage("keep python");
 }
 
-/** Keep the app and Python on the device after the first visit. See service-worker.js. */
+/** Keep the app on the device after the first visit, and Python after the first lesson. See service-worker.js. */
 export function keepOfflineCopy(): void {
   if (!("serviceWorker" in navigator)) return;
   if (!import.meta.env.PROD) {
