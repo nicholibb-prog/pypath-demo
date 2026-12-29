@@ -206,6 +206,8 @@ async function runOnce(py: Pyodide, code: string, options: RunOptions): Promise<
         ? splitStdin(options.stdin)
         : [];
   const hasPreparedInput = options.queuedInputs !== undefined || options.stdin !== undefined;
+  // Without shared memory Python cannot wait for an answer. The page asks for it and runs again with all answers so far.
+  const canAskForMore = !hasPreparedInput || (!stdinView && !options.tests?.length);
   stdinStdoutSnap = () => stdout;
   stdinAwaitingLine = false;
   if (!hasPreparedInput && stdinView && stdinBytes) {
@@ -236,7 +238,7 @@ async function runOnce(py: Pyodide, code: string, options: RunOptions): Promise<
       if (interrupted && !/KeyboardInterrupt/i.test(text)) {
         stderr = "Stopped.";
       }
-    } else if (!hasPreparedInput && /EOFError/i.test(text)) {
+    } else if (canAskForMore && /EOFError/i.test(text)) {
       needsInput = true;
     }
   } finally {

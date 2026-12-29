@@ -221,8 +221,7 @@ export function ExerciseHost({
       const result = await runnerAdapter.run(code, {
         timeoutMs,
         // Run is exploratory (inline input()). Submit grades with hidden tests + stdin.
-        tests: useTests ? tests : undefined,
-        queuedInputs: queueText ? splitStdin(queueText) : undefined,
+        ...(useTests ? { tests, queuedInputs: queueText ? splitStdin(queueText) : undefined } : { stdin: queueText || undefined }),
       });
       setOutput(result);
       setLiveStdout(result.stdout ?? "");
@@ -263,7 +262,8 @@ export function ExerciseHost({
       return;
     }
     // terminate-only / EOF path: append to queue and re-run (exploratory, no tests)
-    const nextQueue = queued ? `${queued}\n${line}` : line;
+    // Every answer ends its own line, so an empty answer counts as one too.
+    const nextQueue = `${queued}${queued && !queued.endsWith("\n") ? "\n" : ""}${line}\n`;
     setQueued(nextQueue);
     setAwaitingInput(false);
     void runCode(draft, nextQueue, false);

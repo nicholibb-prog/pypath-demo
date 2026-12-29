@@ -279,6 +279,21 @@ describe("ExerciseHost", () => {
     expect(screen.getByTestId("exercise-verdict")).toHaveTextContent(/Put the real lines back/);
   });
 
+  it("without shared memory, asks for one input() after another and runs again with every answer", async () => {
+    const waiting: RunResult = { ...passedRun(), ok: false, stdout: "", tests: undefined, needsInput: true, inputPrompt: "input()" };
+    runner.run.mockResolvedValueOnce(waiting).mockResolvedValueOnce(waiting).mockResolvedValueOnce(waiting).mockResolvedValue({ ...passedRun(), tests: undefined });
+    host(make("blank"), { draft: "print(input(), input(), input())" });
+    fireEvent.click(screen.getByRole("button", { name: "Run" }));
+    for (const answer of ["Ada", "", "36"]) {
+      fireEvent.change(await screen.findByTestId("inline-input"), { target: { value: answer } });
+      fireEvent.click(screen.getByTestId("inline-input-send"));
+      await waitFor(() => expect(screen.queryByText("Running…")).not.toBeInTheDocument());
+    }
+    expect(runner.run.mock.calls.map(([, options]) => options.stdin)).toEqual([undefined, "Ada\n", "Ada\n\n", "Ada\n\n36\n"]);
+    expect(screen.queryByTestId("inline-input")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Program output")).toHaveTextContent("hi");
+  });
+
   it("shows an empty shell instead of a fake miss", () => {
     host(make("predict"), {
       exercise: { ...make("predict"), predict: { code: "print(1)", choices: [] } },

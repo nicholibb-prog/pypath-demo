@@ -134,6 +134,22 @@ test("from the second visit Stop ends a loop at once and input() waits in the pa
   await expect(page.locator('[data-python-status="ready"]')).toBeVisible({ timeout: 2_000 });
 });
 
+test("on a first visit a program can ask for several inputs, one after another", async ({ page, site }) => {
+  await startOnDay(page, 4);
+  await page.goto(`${site.url}learn/4`);
+  expect(await page.evaluate(() => crossOriginIsolated)).toBe(false);
+  await openEditor(page);
+  await writeAndSubmit(page, "a = input()\nb = input()\nc = input()\nprint([a, b, c])");
+  await page.keyboard.press("ControlOrMeta+Enter"); // The same as the Run button.
+  for (const answer of ["Ada", "", "36"]) {
+    await expect(page.getByTestId("inline-input")).toHaveValue("");
+    await page.getByTestId("inline-input").fill(answer);
+    await page.getByTestId("inline-input-send").click();
+  }
+  await expect(page.getByLabel("Program output")).toHaveText("['Ada', '', '36']");
+  await expect(page.getByText("Traceback / details")).toHaveCount(0);
+});
+
 test("on a first visit, without any headers, learner code cannot send anything to another site", async ({ page, site }) => {
   const other = await ownServer();
   const target = `${other.url}favicon.svg`;
