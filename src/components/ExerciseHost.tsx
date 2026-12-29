@@ -661,7 +661,7 @@ export function ExerciseHost({
             </button>
             <button
               type="button"
-              className="min-h-11 rounded-xl border px-4"
+              className="min-h-11 rounded-xl border px-4 disabled:opacity-50"
               style={{ borderColor: "var(--line)" }}
               disabled={!running && !awaitingInput}
               onClick={() => {

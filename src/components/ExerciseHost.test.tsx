@@ -294,6 +294,13 @@ describe("ExerciseHost", () => {
     expect(screen.getByLabelText("Program output")).toHaveTextContent("hi");
   });
 
+  it("makes Stop look switched off while nothing runs", () => {
+    host(make("blank"), { draft: "print(1)" });
+    const stop = screen.getByRole("button", { name: /^Stop/ });
+    expect(stop).toBeDisabled();
+    expect(stop).toHaveClass("disabled:opacity-50");
+  });
+
   it("shows an empty shell instead of a fake miss", () => {
     host(make("predict"), {
       exercise: { ...make("predict"), predict: { code: "print(1)", choices: [] } },
