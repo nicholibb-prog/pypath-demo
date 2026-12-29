@@ -246,6 +246,11 @@ export function ExerciseHost({
     }
   }
 
+  /** Ctrl/Cmd + Enter in the editor: the same as the Run button, and nothing where there is no Run button or it is already running. */
+  function runFromKey() {
+    if (runnable && !running) void runCode(draft);
+  }
+
   function sendInlineInput() {
     const line = inlineInput;
     setInlineInput("");
@@ -608,7 +613,7 @@ export function ExerciseHost({
         <div className="grid min-h-[16rem] gap-2" style={{ gridTemplateRows: "1fr auto" }}>
           {runLocked ? <p className="text-warn text-sm">Predict first. Run stays off until you do.</p> : null}
           <Suspense fallback={<p className="muted text-sm">Loading editor…</p>}>
-            <CodeEditor value={draft} onChange={onDraft} onRun={() => void runCode(draft)} fontSize={fontSize} dark={dark} />
+            <CodeEditor value={draft} onChange={onDraft} onRun={runFromKey} fontSize={fontSize} dark={dark} />
           </Suspense>
           {banner ? (
             <p className="text-sm" data-testid="runner-banner" role="status">
