@@ -3,7 +3,7 @@ import { setRunnerProgress } from "../store/app-store";
 /** Day body only. Hover-safe: does not start the Python runtime download. */
 export function prefetchDay(dayId: number): void {
   if (dayId < 1 || dayId > 30) return;
-  void import("../content/pack").then((m) => m.loadDay(dayId));
+  void import("../content/day-loader").then(({ loadDay }) => loadDay(dayId));
 }
 
 /**

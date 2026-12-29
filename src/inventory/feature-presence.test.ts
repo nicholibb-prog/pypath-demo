@@ -133,7 +133,7 @@ describe("feature presence", () => {
     expect(read("src/learner/kv.ts")).toContain('const DB_NAME = "pypath"');
     expect(store).toContain('model: "learner.v1"');
     expect(store).toContain('const LS_PREFIX = "pypath."');
-    expect(read("src/lib/onboarding-draft.ts")).toContain("pypath.onboarding.draft.v1");
+    expect(read("src/lib/clear-onboarding-draft.ts")).toContain("pypath.onboarding.draft.v1");
   });
 
   it("keeps the runner fallback sentence and the project timeout constant", () => {

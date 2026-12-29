@@ -564,6 +564,6 @@ export const MISCONCEPTIONS: Misconception[] = [
   }),
 ];
 
-export const MISCONCEPTION_BY_ID: Record<string, Misconception> = Object.fromEntries(
+export const MISCONCEPTION_BY_ID: Record<string, Misconception> = /* @__PURE__ */ Object.fromEntries(
   MISCONCEPTIONS.map((item) => [item.id, item]),
 );

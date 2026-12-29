@@ -1,9 +1,9 @@
 import { useSyncExternalStore } from "react";
 import type { LearnerModel } from "../interfaces/learner";
-import { capHistory } from "../learner/model";
-import { normalizePath } from "../learner/path";
+import { capHistory } from "../learner/history";
+import { normalizePath } from "../learner/path-core";
 import { describeStorageReport, learnerStore } from "../learner/store";
-import { clearOnboardingDraft } from "../lib/onboarding-draft";
+import { clearOnboardingDraft } from "../lib/clear-onboarding-draft";
 import { createSaveSequencer } from "./save-queue";
 
 export interface UiState {

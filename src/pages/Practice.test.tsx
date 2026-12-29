@@ -1,9 +1,10 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createLearner } from "../learner/model";
 import { emptyConcept } from "../learner/scheduler";
 import { prefersDark } from "../lib/theme";
+import { loadTutor } from "../tutor/lazy";
 import { setModel } from "../store/app-store";
 import { PracticePage } from "./Practice";
 
@@ -39,6 +40,8 @@ describe("Practice lab labels", () => {
 });
 
 describe("Practice lab drills", () => {
+  beforeAll(async () => void (await loadTutor()));
+
   async function openWithWeakSpots(...conceptIds: string[]) {
     const learner = createLearner(profile);
     learner.concepts = Object.fromEntries(

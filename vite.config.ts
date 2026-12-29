@@ -46,6 +46,11 @@ function localOnnxRuntime(): Plugin {
         createReadStream(file).pipe(res);
       });
     },
+    generateBundle(_options, bundle) {
+      // The library also asks the bundler for its own 21 MB copy. The voice only ever uses `/ort/`.
+      if (runtimeFiles().length === 0) return;
+      for (const name of Object.keys(bundle)) if (/ort-wasm-[\w.-]+\.wasm$/.test(name)) delete bundle[name];
+    },
     closeBundle() {
       const files = runtimeFiles();
       if (files.length === 0) return;
@@ -132,11 +137,21 @@ function previewCacheHeaders(): Plugin {
   };
 }
 
-export default defineConfig({
+/** React Router's default entry is its development build. The shipped app uses the smaller production one. */
+const ROUTER = path.join(root, "node_modules", "react-router", "dist", "production");
+const productionRouter = [
+  { find: /^react-router$/, replacement: path.join(ROUTER, "index.mjs") },
+  { find: /^react-router\/dom$/, replacement: path.join(ROUTER, "dom-export.mjs") },
+];
+
+export default defineConfig(({ command }) => ({
   base: process.env.VITE_BASE ?? "/",
+  resolve: { alias: command === "build" ? productionRouter : [] },
   plugins: [react(), previewCacheHeaders(), localOnnxRuntime(), localPyodide()],
   worker: { format: "es" },
   build: {
+    // Vite 7's own default list. It saves about 1 KB a page over the 2020 list that Vite 6 still uses.
+    target: ["chrome107", "edge107", "firefox104", "safari16"],
     // modulepreload is baseline in current evergreen browsers; skip the injected polyfill.
     modulePreload: { polyfill: false },
     rollupOptions: {
@@ -147,6 +162,12 @@ export default defineConfig({
             if (id.includes("react-dom") || id.includes("/react/") || id.includes("\\react\\") || id.includes("scheduler"))
               return "react-vendor";
             if (id.includes("zod")) return "zod";
+          }
+          // A few hundred bytes each and on nearly every page: one file compresses better than ten.
+          const own = id.replaceAll("\\", "/").split("/src/")[1] ?? "";
+          if (/^learner\/(history|path-core)\.ts$|^interfaces\/learner\.ts$/.test(own)) return "core";
+          if (/^(lib\/(a11y|interests|labels|reminders|theme)|learner\/(habit|model|path|scheduler)|components\/Flame)\.tsx?$/.test(own)) {
+            return "helpers";
           }
           // Keep the tiny hint helper out of the drills chunk so a day file
           // does not download the whole drill bank.
@@ -172,4 +193,4 @@ export default defineConfig({
     port: 4173,
     strictPort: true,
   },
-});
+}));

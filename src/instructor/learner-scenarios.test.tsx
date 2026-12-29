@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { render, screen } from "@testing-library/react";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { TutorPanel } from "../components/TutorPanel";
-import { gradeExplainBack } from "../components/player-feedback";
+import { gradeExplainBack } from "../components/explain-back-feedback";
 import { loadDay } from "../content/pack";
 import type { AttemptContext, TutorContext, TutorMessage } from "../interfaces/tutor";
 import { detectMisconceptions, lineFromTraceback } from "../tutor/detectors";

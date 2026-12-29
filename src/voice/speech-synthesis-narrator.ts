@@ -6,21 +6,13 @@ import type {
   VoiceStatus,
 } from "./types";
 import { clampVoiceRate } from "./prefs";
+import { isSpeechSynthesisSupported } from "./support";
 import { toUtterances } from "./prosody";
 import { bestVoice, isOnlineVoice, ONLINE_VOICE_MARKER } from "./voice-ranking";
 
 const DEFAULT_RATE = 1;
 
-/** True only when both halves of the Web Speech API are present. */
-export function isSpeechSynthesisSupported(): boolean {
-  if (typeof window === "undefined") return false;
-  if (typeof SpeechSynthesisUtterance === "undefined") return false;
-  try {
-    return "speechSynthesis" in window;
-  } catch {
-    return false;
-  }
-}
+export { isSpeechSynthesisSupported };
 
 function readSynthesis(): SpeechSynthesis | null {
   try {

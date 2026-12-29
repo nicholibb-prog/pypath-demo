@@ -16,7 +16,7 @@ const DAILY_MINUTES = [30, 45, 60] as const;
 
 export function SettingsPage() {
   const { model, quotaError } = useAppState();
-  const { status: voiceStatus } = useNarrator();
+  const { status: voiceStatus } = useNarrator({ listVoices: true });
   const [msg, setMsg] = useState("");
   const [asked, setAsked] = useState<ReminderPermission | null>(null);
   const [hasBackup, setHasBackup] = useState(false);

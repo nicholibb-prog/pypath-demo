@@ -4,14 +4,13 @@ import { ladder } from "../content/ladder";
 import type { RunResult } from "../interfaces/runner";
 import {
   codeVerdictDetail,
-  explainBackStatus,
-  gradeExplainBack,
   runnerBanner,
   shellGap,
   shouldPingStuck,
   shuffleAvoidingSolution,
   SLOW_PYTHON_DETAIL,
 } from "./player-feedback";
+import { explainBackStatus, gradeExplainBack } from "./explain-back-feedback";
 
 const L = ladder({ nudge: "nudge text here", clue: "clue text here", partial: "partial here", full: "full explain here" });
 

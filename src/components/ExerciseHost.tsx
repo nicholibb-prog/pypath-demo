@@ -6,13 +6,12 @@ import type { PaceMode } from "../interfaces/learner";
 import { failNudge, failsBeforeStuckHint, nextHintLevel, passNudge, showJustShowMe, verdictHeadline } from "../learner/pace";
 import { DEFAULT_TIMEOUT_MS } from "../runner/constants";
 import { runnerAdapter } from "../runner/pyodide-adapter";
-import { detectMisconceptions, lineFromTraceback } from "../tutor/detectors";
 import { explainReveal, gradeCodeResult, gradeNonCode, parsonsCode } from "../tutor/grade";
 import { splitStdin } from "../runner/harness";
 import { correctChoiceId, solutionCode } from "../tutor/solution";
 import { learnerIssueText } from "../lib/labels";
-import { tutorProvider } from "../tutor/rule-tutor";
-import { nextSameMistakeCount } from "../tutor/situation";
+import { loadTutor, withTutor } from "../tutor/lazy";
+import { nextSameMistakeCount } from "../tutor/same-mistake";
 import {
   choiceList,
   codeVerdictDetail,
@@ -27,8 +26,8 @@ import {
   UNAVAILABLE_PYTHON_DETAIL,
   type VerdictTone,
 } from "./player-feedback";
-import { TraceView } from "./TraceView";
 
+const TraceView = lazy(() => import("./TraceView").then((m) => ({ default: m.TraceView })));
 const CodeEditor = lazy(() => import("./CodeEditor").then((m) => ({ default: m.CodeEditor })));
 
 interface Props {
@@ -168,21 +167,27 @@ export function ExerciseHost({
       const mins = (Date.now() - started) / 60000;
       if (!shouldPingStuck(mins, fails, stuckPinged.current)) return;
       stuckPinged.current = true;
-      onTutor(
-        tutorProvider.nextPrompt({
-          dayId: 0,
-          conceptId: ex.conceptIds[0] ?? "",
-          exerciseId: ex.id,
-          step: "try",
-          hintLevel,
-          minutesOnStep: mins,
-          failedRuns: fails,
-          misconceptionIds: lastDiagnoses.current,
-        }),
+      withTutor(({ tutorProvider }) =>
+        onTutor(
+          tutorProvider.nextPrompt({
+            dayId: 0,
+            conceptId: ex.conceptIds[0] ?? "",
+            exerciseId: ex.id,
+            step: "try",
+            hintLevel,
+            minutesOnStep: mins,
+            failedRuns: fails,
+            misconceptionIds: lastDiagnoses.current,
+          }),
+        ),
       );
     }, 30000);
     return () => window.clearInterval(t);
   }, [ex.id, fails, hintLevel, onTutor, started, ex.conceptIds]);
+
+  useEffect(() => {
+    void loadTutor().catch(() => undefined);
+  }, []);
 
   const tests = ex.tests;
   const showMeNoteId = useId();
@@ -274,17 +279,19 @@ export function ExerciseHost({
     lastDiagnoses.current = passed ? [] : misconceptionIds;
     if (passed) {
       mistake.current = null;
-      onTutor(
-        tutorProvider.feedback({
-          dayId: 0,
-          conceptId: ex.conceptIds[0] ?? "",
-          exerciseId: ex.id,
-          code: extra?.code,
-          passed: true,
-          misconceptionIds: [],
-          hintLevel,
-          fromScratch: Boolean(ex.fromScratch) && usedHelp === 0,
-        }),
+      withTutor(({ tutorProvider }) =>
+        onTutor(
+          tutorProvider.feedback({
+            dayId: 0,
+            conceptId: ex.conceptIds[0] ?? "",
+            exerciseId: ex.id,
+            code: extra?.code,
+            passed: true,
+            misconceptionIds: [],
+            hintLevel,
+            fromScratch: Boolean(ex.fromScratch) && usedHelp === 0,
+          }),
+        ),
       );
     }
     setVerdict({ passed, detail, tone: "grade" });
@@ -359,6 +366,8 @@ export function ExerciseHost({
         queuedSubmit.current = false;
         setVerdict(null);
         const result = await runCode(draft, undefined, true);
+        // Only missing when it could not be downloaded. The grade does not depend on it.
+        const kit = await loadTutor().catch(() => null);
         if (my !== gradeGen.current) return;
         const graded = gradeCodeResult(result, {
           runnerUnavailable: runnerAdapter.status().kind === "unavailable",
@@ -378,11 +387,9 @@ export function ExerciseHost({
           return;
         }
         const passed = graded.passed;
-        const dets = detectMisconceptions({
-          code: draft,
-          traceback: result.stderr,
+        const dets = (kit?.detectMisconceptions({ code: draft, traceback: result.stderr }) ?? [])
           // The program works; only talk about the change this exercise is for.
-        }).filter((d) => !graded.unmetRule || ex.conceptIds.includes(d.id));
+          .filter((d) => !graded.unmetRule || ex.conceptIds.includes(d.id));
         const misconceptionIds = dets.map((d) => d.id);
         let failures = fails;
         let sameCount: number | undefined;
@@ -393,15 +400,15 @@ export function ExerciseHost({
           mistake.current = tracked;
           sameCount = tracked.count;
           if (failures >= failsBeforeStuckHint(paceMode) && hintsShown === 0) revealHint();
-          onTutor(
-            tutorProvider.feedback({
+          if (kit) onTutor(
+            kit.tutorProvider.feedback({
               dayId: 0,
               conceptId: ex.conceptIds[0] ?? "",
               exerciseId: ex.id,
               code: draft,
               passed: false,
               traceback: result.stderr,
-              line: result.exitError?.line ?? lineFromTraceback(result.stderr),
+              line: result.exitError?.line ?? kit.lineFromTraceback(result.stderr),
               misconceptionIds,
               detections: dets,
               hintLevel,
@@ -449,7 +456,7 @@ export function ExerciseHost({
           confidence: ex.kind === "parsons" ? 0.7 : 0.9,
           via: (ex.kind === "parsons" ? "source" : "choice") as "source" | "choice",
         }));
-        onTutor(
+        withTutor(({ tutorProvider }) => onTutor(
           tutorProvider.feedback({
             dayId: 0,
             conceptId: ex.conceptIds[0] ?? "",
@@ -463,7 +470,7 @@ export function ExerciseHost({
             failedRuns: failures,
             sameMistakeCount: sameCount,
           }),
-        );
+        ));
       }
       finishGrade(g.passed, g.detail, g.misconceptionIds, failures, { answer, sameMistakeCount: sameCount });
     } finally {
@@ -758,7 +765,9 @@ export function ExerciseHost({
       {ex.kind === "trace" && verdict?.passed && ex.trace?.frames?.length ? (
         <div className="grid gap-2">
           <h4 className="font-medium">Step through the trace</h4>
-          <TraceView code={ex.trace.code} frames={ex.trace.frames} />
+          <Suspense fallback={null}>
+            <TraceView code={ex.trace.code} frames={ex.trace.frames} />
+          </Suspense>
         </div>
       ) : null}
 

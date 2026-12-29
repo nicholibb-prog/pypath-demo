@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { useNarrator } from "../voice";
-import { KOKORO_DOWNLOAD_MB, KOKORO_VOICES, DEFAULT_KOKORO_VOICE } from "../voice/neural/kokoro";
+import { KOKORO_DOWNLOAD_MB, KOKORO_VOICES, DEFAULT_KOKORO_VOICE } from "../voice/neural/voices";
 
 /** Fixed id so repeated test presses replace, rather than queue, the sample. */
 export const TEST_UTTERANCE_ID = "narration-controls-test";
@@ -20,7 +20,7 @@ export const TEST_SENTENCE = "This is how your tutor will sound.";
  * off by default, because those sentences leave the machine.
  */
 export function NarrationControls(): JSX.Element {
-  const { narrator, prefs, setPrefs, voices, status, progress } = useNarrator();
+  const { narrator, prefs, setPrefs, voices, status, progress } = useNarrator({ listVoices: true });
   const toggleId = useId();
   const voiceId = useId();
   const rateId = useId();

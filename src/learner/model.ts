@@ -3,6 +3,8 @@ import { localDay } from "./habit";
 import { pathSnapshot } from "./path";
 import { emptyConcept } from "./scheduler";
 
+export { capHistory } from "./history";
+
 export function createLearner(profile: LearnerProfile, seedConcepts: string[] = []): LearnerModel {
   const now = new Date().toISOString();
   const concepts: LearnerModel["concepts"] = {};
@@ -44,11 +46,6 @@ export function markPracticed(model: LearnerModel, now = new Date()): LearnerMod
       calendar,
     },
   };
-}
-
-export function capHistory(model: LearnerModel, max = 400): LearnerModel {
-  if (model.history.length <= max) return model;
-  return { ...model, history: model.history.slice(-max) };
 }
 
 export function encouragement(model: LearnerModel): string {

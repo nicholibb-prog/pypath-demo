@@ -12,19 +12,7 @@
  * turns narration on never pays for any of it.
  */
 
-/** Voice ids exposed by the model, with the label shown in Settings. */
-export const KOKORO_VOICES: ReadonlyArray<{ id: string; label: string }> = [
-  { id: "af_heart", label: "Heart · warm, US" },
-  { id: "af_bella", label: "Bella · expressive, US" },
-  { id: "af_nicole", label: "Nicole · calm, US" },
-  { id: "af_sarah", label: "Sarah · clear, US" },
-  { id: "am_michael", label: "Michael · steady, US" },
-  { id: "am_fenrir", label: "Fenrir · deep, US" },
-  { id: "bf_emma", label: "Emma · warm, UK" },
-  { id: "bm_george", label: "George · measured, UK" },
-];
-
-export const DEFAULT_KOKORO_VOICE = "af_heart";
+export * from "./voices";
 
 /** Apache-2.0 ONNX export of Kokoro v1.0. */
 export const KOKORO_MODEL = "onnx-community/Kokoro-82M-v1.0-ONNX";
@@ -36,9 +24,6 @@ export const KOKORO_MODEL = "onnx-community/Kokoro-82M-v1.0-ONNX";
  * fetch a new sha and re-run `node out/live-check.mjs` before committing.
  */
 export const KOKORO_REVISION = "1939ad2a8e416c0acfeecc08a694d14ef25f2231";
-
-/** Approximate one-time download, used to warn before fetching. */
-export const KOKORO_DOWNLOAD_MB = 90;
 
 /**
  * onnxruntime loads its wasm loader and binary at runtime. The build copies

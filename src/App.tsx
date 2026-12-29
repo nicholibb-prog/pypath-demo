@@ -1,20 +1,38 @@
 import { Suspense, lazy } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { ErrorBoundary } from "./components/ErrorBoundary";
-import { Layout } from "./components/Layout";
-import { QuotaDialog } from "./components/QuotaDialog";
 import { StorageBanners } from "./components/StorageBanners";
 import { useAppState } from "./store/app-store";
 
-const OnboardingPage = lazy(() => import("./pages/Onboarding").then((m) => ({ default: m.OnboardingPage })));
-const TodayPage = lazy(() => import("./pages/Today").then((m) => ({ default: m.TodayPage })));
-const LessonPage = lazy(() => import("./pages/Lesson").then((m) => ({ default: m.LessonPage })));
-const RoadmapPage = lazy(() => import("./pages/Roadmap").then((m) => ({ default: m.RoadmapPage })));
-const PracticePage = lazy(() => import("./pages/Practice").then((m) => ({ default: m.PracticePage })));
-const ProgressPage = lazy(() => import("./pages/Progress").then((m) => ({ default: m.ProgressPage })));
-const ProjectsPage = lazy(() => import("./pages/Projects").then((m) => ({ default: m.ProjectsPage })));
-const ReferencePage = lazy(() => import("./pages/Reference").then((m) => ({ default: m.ReferencePage })));
-const SettingsPage = lazy(() => import("./pages/Settings").then((m) => ({ default: m.SettingsPage })));
+const load = {
+  layout: () => import("./components/Layout").then((m) => ({ default: m.Layout })),
+  quota: () => import("./components/QuotaDialog").then((m) => ({ default: m.QuotaDialog })),
+  onboarding: () => import("./pages/Onboarding").then((m) => ({ default: m.OnboardingPage })),
+  today: () => import("./pages/Today").then((m) => ({ default: m.TodayPage })),
+  learn: () => import("./pages/Lesson").then((m) => ({ default: m.LessonPage })),
+  roadmap: () => import("./pages/Roadmap").then((m) => ({ default: m.RoadmapPage })),
+  practice: () => import("./pages/Practice").then((m) => ({ default: m.PracticePage })),
+  projects: () => import("./pages/Projects").then((m) => ({ default: m.ProjectsPage })),
+  progress: () => import("./pages/Progress").then((m) => ({ default: m.ProgressPage })),
+  reference: () => import("./pages/Reference").then((m) => ({ default: m.ReferencePage })),
+  settings: () => import("./pages/Settings").then((m) => ({ default: m.SettingsPage })),
+};
+
+/** Start on the page in the address bar at once, so it does not wait for the frame around it. */
+const firstPage = window.location.pathname.slice(import.meta.env.BASE_URL.length).split("/")[0] ?? "";
+if (Object.keys(load).includes(firstPage)) void load[firstPage as keyof typeof load]().catch(() => undefined);
+
+const Layout = lazy(load.layout);
+const QuotaDialog = lazy(load.quota);
+const OnboardingPage = lazy(load.onboarding);
+const TodayPage = lazy(load.today);
+const LessonPage = lazy(load.learn);
+const RoadmapPage = lazy(load.roadmap);
+const PracticePage = lazy(load.practice);
+const ProjectsPage = lazy(load.projects);
+const ProgressPage = lazy(load.progress);
+const ReferencePage = lazy(load.reference);
+const SettingsPage = lazy(load.settings);
 
 function RouteFallback() {
   return (
@@ -25,7 +43,7 @@ function RouteFallback() {
 }
 
 export default function App() {
-  const { hydrated, model } = useAppState();
+  const { hydrated, model, quotaError } = useAppState();
   if (!hydrated) {
     return (
       <>
@@ -39,7 +57,11 @@ export default function App() {
   return (
     <ErrorBoundary>
       <StorageBanners />
-      <QuotaDialog />
+      {quotaError ? (
+        <Suspense fallback={null}>
+          <QuotaDialog />
+        </Suspense>
+      ) : null}
       <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/onboarding" element={<OnboardingPage />} />

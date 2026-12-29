@@ -1,5 +1,6 @@
 import { MISCONCEPTION_BY_ID } from "../content/misconceptions";
-import { findLoadedExercise, getLoadedDays, exercisesOnDay } from "../content/pack";
+import { getLoadedDays, exercisesOnDay } from "../content/day-loader";
+import { findLoadedExercise } from "../content/find-exercise";
 import type { Exercise } from "../interfaces/content";
 import type {
   AttemptContext,

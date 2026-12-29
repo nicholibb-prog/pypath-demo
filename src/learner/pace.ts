@@ -1,6 +1,6 @@
-﻿import type { DayContent, Exercise } from "../interfaces/content";
+import type { DayContent, Exercise } from "../interfaces/content";
 import type { LearnerModel, LearnerSettings, PaceMode } from "../interfaces/learner";
-import { normalizePath } from "./path";
+import { normalizePath } from "./path-core";
 
 export type { PaceMode };
 

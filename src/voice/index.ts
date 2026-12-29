@@ -2,6 +2,7 @@ export * from "./types";
 export * from "./prefs";
 export * from "./speech-synthesis-narrator";
 export * from "./null-narrator";
+export * from "./deferred-narrator";
 export * from "./useNarrator";
 export * from "./prosody";
 export * from "./voice-ranking";
