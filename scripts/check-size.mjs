@@ -16,7 +16,7 @@ const LIMITS = {
   "every page": 75,
   "first visit": 84,
   "Today page": 92,
-  "lesson without editor": 110,
+  "lesson without editor": 112,
   "longest lesson": 118,
   "lesson with editor": 235,
 };

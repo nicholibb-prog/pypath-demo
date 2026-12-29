@@ -203,8 +203,6 @@ export default defineConfig(({ command }) => ({
   plugins: [react(), previewCacheHeaders(), policyInPage(), localOnnxRuntime(), localPyodide(), offlineCopy()],
   worker: { format: "es" },
   build: {
-    // Vite 7's own default list. It saves about 1 KB a page over the 2020 list that Vite 6 still uses.
-    target: ["chrome107", "edge107", "firefox104", "safari16"],
     // modulepreload is baseline in current evergreen browsers; skip the injected polyfill.
     modulePreload: { polyfill: false },
     rollupOptions: {

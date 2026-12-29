@@ -46,6 +46,10 @@ describe("local launch contract", () => {
     expect(readFileSync(".github/workflows/ci.yml", "utf8")).not.toMatch(/ONNXRUNTIME/i);
   });
 
+  it("builds for the same browsers as before, not for newer ones only", () => {
+    expect(readFileSync("vite.config.ts", "utf8")).not.toMatch(/^\s*(?:css)?target:/im);
+  });
+
   it("keeps Netlify and Vercel deploy fallbacks", () => {
     const netlify = readFileSync("netlify.toml", "utf8");
     const vercel = readFileSync("vercel.json", "utf8");
