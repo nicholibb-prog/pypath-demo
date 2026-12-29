@@ -97,7 +97,7 @@ function typoRead(token: string, suggestion: string, line: number | undefined, l
 
 function assigned(code: string, name: string): boolean {
   const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`(?:^|\\n)\\s*(?:for\\s+)?${escaped}\\s*(?:=|in)\\b`).test(code);
+  return new RegExp(`(?:^|\\n)\\s*(?:for\\s+)?${escaped}(?:\\s*=(?!=)|\\s+in\\b)`).test(code);
 }
 
 function missingQuotesRead(name: string, line: number | undefined): AttemptRead {
