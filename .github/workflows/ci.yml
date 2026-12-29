@@ -56,3 +56,22 @@ jobs:
           name: playwright-report
           path: playwright-report
           retention-days: 7
+
+  windows:
+    name: Installs, starts and builds on Windows
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # What orca.yaml runs in each new workspace.
+      - run: npm ci
+      - run: npm run build
+      - name: npm start answers
+        shell: bash
+        run: |
+          npm start &
+          curl --retry 30 --retry-delay 1 --retry-connrefused -fsS http://127.0.0.1:4173/ | grep -q PyPath
