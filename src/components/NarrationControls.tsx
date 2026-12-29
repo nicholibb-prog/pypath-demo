@@ -210,7 +210,7 @@ export function NarrationControls(): JSX.Element {
 
       <p className="muted text-xs">
         Hearing nothing?{" "}
-        <a className="underline" href="/audio-test.html">
+        <a className="underline" href={`${import.meta.env.BASE_URL}audio-test.html`}>
           Run the audio check
         </a>{" "}
         — a tone and a device voice, no model required.
