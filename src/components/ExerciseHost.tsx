@@ -489,7 +489,7 @@ export function ExerciseHost({
   const parsonsPreview = useMemo(() => (ex.parsons ? parsonsCode(ex, order) : ""), [ex, order]);
 
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-4" data-exercise={ex.id}>
       <div>
         <h3 className="font-medium">{ex.title}</h3>
         <p className="mt-1 whitespace-pre-wrap">{ex.prompt}</p>

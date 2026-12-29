@@ -1,9 +1,17 @@
-import { createReadStream, existsSync, mkdirSync, copyFileSync, readdirSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { createReadStream, existsSync, mkdirSync, copyFileSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
-import { DEV_HEADERS, DOCUMENT_CACHE, IMMUTABLE_ASSET_CACHE, PRODUCTION_HEADERS } from "./security-headers";
+import {
+  DEV_HEADERS,
+  DOCUMENT_CACHE,
+  IMMUTABLE_ASSET_CACHE,
+  META_CONTENT_SECURITY_POLICY,
+  OFFLINE_HEADERS,
+  PRODUCTION_HEADERS,
+} from "./security-headers";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 
@@ -130,9 +138,54 @@ function previewCacheHeaders(): Plugin {
       server.middlewares.use((req, res, next) => {
         const path = req.url?.split("?")[0] ?? "";
         if (path.startsWith("/assets/")) res.setHeader("Cache-Control", IMMUTABLE_ASSET_CACHE);
-        else if (path === "/" || path === "/index.html") res.setHeader("Cache-Control", DOCUMENT_CACHE);
+        else if (path === "/" || path === "/index.html" || path === "/sw.js") res.setHeader("Cache-Control", DOCUMENT_CACHE);
         next();
       });
+    },
+  };
+}
+
+/** GitHub Pages cannot send headers, so the page carries its own policy. */
+function policyInPage(): Plugin {
+  return {
+    name: "pypath-policy-in-page",
+    apply: "build",
+    transformIndexHtml: {
+      order: "post",
+      handler: (html) =>
+        html.replace(
+          '<meta charset="UTF-8" />',
+          `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${META_CONTENT_SECURITY_POLICY}" />`,
+        ),
+    },
+  };
+}
+
+/** Writes the service worker, with the list of files it keeps, once every other file is in place. Must be the last plugin. */
+function offlineCopy(): Plugin {
+  let outDir = path.join(root, "dist");
+  return {
+    name: "pypath-offline-copy",
+    apply: "build",
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir);
+    },
+    closeBundle() {
+      if (!existsSync(path.join(outDir, "index.html"))) return;
+      const files: Record<string, string> = {};
+      for (const entry of readdirSync(outDir, { recursive: true, withFileTypes: true })) {
+        const full = path.join(entry.parentPath, entry.name);
+        const name = path.relative(outDir, full).replaceAll("\\", "/");
+        if (!entry.isFile() || /^(_headers|404\.html|\.nojekyll|sw\.js)$/.test(name)) continue;
+        files[name] = createHash("sha256").update(readFileSync(full)).digest("base64");
+      }
+      const onUse = Object.keys(files).filter((name) => /^ort\/|^assets\/(kokoro|transformers)/.test(name));
+      const worker = readFileSync(path.join(root, "src", "offline", "service-worker.js"), "utf8");
+      const constants = `const FILES = ${JSON.stringify(files)};\nconst ON_USE = ${JSON.stringify(onUse)};\nconst HEADERS = ${JSON.stringify(OFFLINE_HEADERS)};\n`;
+      writeFileSync(path.join(outDir, "sw.js"), constants + worker);
+      // GitHub Pages: open any address in the app, and publish files as they are.
+      copyFileSync(path.join(outDir, "index.html"), path.join(outDir, "404.html"));
+      writeFileSync(path.join(outDir, ".nojekyll"), "");
     },
   };
 }
@@ -147,7 +200,7 @@ const productionRouter = [
 export default defineConfig(({ command }) => ({
   base: process.env.VITE_BASE ?? "/",
   resolve: { alias: command === "build" ? productionRouter : [] },
-  plugins: [react(), previewCacheHeaders(), localOnnxRuntime(), localPyodide()],
+  plugins: [react(), previewCacheHeaders(), policyInPage(), localOnnxRuntime(), localPyodide(), offlineCopy()],
   worker: { format: "es" },
   build: {
     // Vite 7's own default list. It saves about 1 KB a page over the 2020 list that Vite 6 still uses.

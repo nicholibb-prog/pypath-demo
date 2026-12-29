@@ -29,6 +29,11 @@ export const CONTENT_SECURITY_POLICY = [
   "frame-ancestors 'none'",
 ].join("; ");
 
+/** For the policy tag inside the page. Browsers ignore frame-ancestors there, and say so in the console. */
+export const META_CONTENT_SECURITY_POLICY = CONTENT_SECURITY_POLICY.split("; ")
+  .filter((rule) => !rule.startsWith("frame-ancestors"))
+  .join("; ");
+
 /** Needed for SharedArrayBuffer (input() and interrupt in the Python worker). */
 export const ISOLATION_HEADERS = {
   "Cross-Origin-Opener-Policy": "same-origin",
@@ -42,6 +47,14 @@ export const HARDENING_HEADERS = {
   "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
   "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload",
 } as const;
+
+/**
+ * What the service worker adds to every page and file, for hosts that cannot send
+ * headers. HSTS only counts from the network. The content policy is in the page itself.
+ */
+export const OFFLINE_HEADERS: Record<string, string> = Object.fromEntries(
+  Object.entries({ ...ISOLATION_HEADERS, ...HARDENING_HEADERS }).filter(([name]) => name !== "Strict-Transport-Security"),
+);
 
 /** Vite dev injects inline scripts (React refresh) and an HMR socket, so CSP is production/preview only. */
 export const DEV_HEADERS: Record<string, string> = { ...ISOLATION_HEADERS, ...HARDENING_HEADERS };

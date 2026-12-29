@@ -11,6 +11,8 @@
     "start": "vite --host 127.0.0.1 --port 4173 --strictPort",
     "dev": "vite --host 127.0.0.1 --port 4173 --strictPort",
     "build": "node scripts/parallel-build.mjs",
+    "build:pages": "node scripts/build-pages.mjs",
+    "preview:pages": "node scripts/pages-server.mjs dist-pages 4174",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "clean-install": "npm ci && npm run build && npm run preview",
     "lint": "eslint .",
@@ -49,6 +51,7 @@
     "@types/react-dom": "^18.3.6",
     "@vitejs/plugin-react": "^4.4.1",
     "autoprefixer": "^10.4.21",
+    "axe-core": "^4.14.1",
     "eslint": "^9.24.0",
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.19",
@@ -69,7 +72,11 @@
     "postcss-selector-parser": "6.1.6",
     "tar": "^8.0.2",
     "parse5": "^8.1.1",
-    "@babel/core": { "semver": "^6.3.2" },
-    "@babel/helper-compilation-targets": { "semver": "^6.3.2" }
+    "@babel/core": {
+      "semver": "^6.3.2"
+    },
+    "@babel/helper-compilation-targets": {
+      "semver": "^6.3.2"
+    }
   }
 }

@@ -10,6 +10,7 @@ import { DEFAULT_TIMEOUT_MS, PYODIDE_INDEX } from "./constants";
 import { fallbackRunResult } from "./fallback";
 import { cancelledRunResult } from "./harness";
 import type { WorkerIn, WorkerOut } from "./protocol";
+import workerUrl from "./pyodide.worker.ts?worker&url";
 
 export interface PyodideWorkerHandle {
   postMessage(msg: WorkerIn): void;
@@ -32,8 +33,18 @@ const STD_FLAG = 0;
 const STD_LEN = 1;
 const STD_DATA_START = 8;
 
+/** A blob has no folder of its own, so everything it loads needs a full address. */
+const absolute = (address: string) => new URL(address, window.location.href).href;
+
+/**
+ * Started from a blob on purpose. A worker loaded from a file follows only that file's
+ * own headers, which GitHub Pages cannot send, but a blob worker follows the page's
+ * policy. That keeps learner code from sending saved progress anywhere.
+ */
+let workerStart: string | undefined;
 function defaultCreateWorker(): PyodideWorkerHandle {
-  return new Worker(new URL("./pyodide.worker.ts", import.meta.url), { type: "module" }) as PyodideWorkerHandle;
+  workerStart ??= URL.createObjectURL(new Blob([`import ${JSON.stringify(absolute(workerUrl))};`], { type: "text/javascript" }));
+  return new Worker(workerStart, { type: "module" }) as PyodideWorkerHandle;
 }
 
 export class PyodideAdapter implements RunnerAdapter {
@@ -194,7 +205,7 @@ export class PyodideAdapter implements RunnerAdapter {
       };
       this.post({
         type: "init",
-        indexURL: PYODIDE_INDEX,
+        indexURL: absolute(PYODIDE_INDEX),
         interruptBuffer: this.interruptBuf ?? undefined,
         stdinBuffer: this.stdinBuf ?? undefined,
       });

@@ -87,6 +87,8 @@ export function LessonPage() {
     sameMistakeCount?: number;
   } | null>(null);
   const [hint, setHint] = useState<0 | 1 | 2 | 3>(0);
+  // Which exercise that hint level is for. A sibling must not start with its hints already used up.
+  const [hintFor, setHintFor] = useState<string | undefined>();
   const [tryIndex, setTryIndex] = useState(0);
   const [stepAnnounce, setStepAnnounce] = useState("");
   const shellRef = useRef<HTMLDivElement>(null);
@@ -139,6 +141,7 @@ export function LessonPage() {
       restoredDay.current = id;
       setTryIndex(clampTryIndex(slot?.tryIndex));
       setHint(clampHintLevel(slot?.hintLevel));
+      setHintFor(typeof slot?.answers.hintFor === "string" ? slot.answers.hintFor : undefined);
       setMessages(log);
       setTutorOpen(false);
       return;
@@ -266,9 +269,19 @@ export function LessonPage() {
     patchModel((m) => withLessonResume(m, id, { tryIndex: stored, hintLevel: 0 }));
   }
 
-  function rememberHint(level: 0 | 1 | 2 | 3) {
+  function hintLevelOf(exerciseId: string | undefined): 0 | 1 | 2 | 3 {
+    return exerciseId !== undefined && exerciseId === hintFor ? hint : 0;
+  }
+
+  function rememberHint(exerciseId: string, level: 0 | 1 | 2 | 3) {
     setHint(level);
-    patchModel((m) => withLessonResume(m, id, { hintLevel: level }));
+    setHintFor(exerciseId);
+    patchModel((m) => {
+      const open = m.current.lesson;
+      if (open?.dayId !== id) return m;
+      const lesson = { ...open, answers: { ...open.answers, hintFor: exerciseId } };
+      return withLessonResume({ ...m, current: { ...m.current, lesson } }, id, { hintLevel: level });
+    });
   }
 
   function record(
@@ -364,7 +377,7 @@ export function LessonPage() {
       conceptId,
       exerciseId,
       step,
-      hintLevel: hint,
+      hintLevel: hintLevelOf(exerciseId),
       minutesOnStep,
       failedRuns: current?.fails ?? 0,
       misconceptionIds: current?.misconceptionIds ?? [],
@@ -387,7 +400,7 @@ export function LessonPage() {
         conceptId: ex?.conceptIds[0] ?? day?.conceptIds[0] ?? "",
         exerciseId: ex?.id,
         step,
-        hintLevel: hint,
+        hintLevel: hintLevelOf(ex?.id),
         minutesOnStep: 0,
         failedRuns: lastAttempt?.fails ?? 0,
         misconceptionIds: lastAttempt?.misconceptionIds,
@@ -826,8 +839,8 @@ export function LessonPage() {
         }
         dark={dark}
         fontSize={fontSize}
-        hintLevel={hint}
-        onHintLevel={rememberHint}
+        hintLevel={hintLevelOf(ex.id)}
+        onHintLevel={(level) => rememberHint(ex.id, level)}
         onTutor={pushTutor}
         requirePredict={requirePredict}
         predicted={lesson?.predictedExampleIds.includes(ex.id)}
