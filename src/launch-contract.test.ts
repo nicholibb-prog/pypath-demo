@@ -60,6 +60,14 @@ describe("local launch contract", () => {
     expect(vercel).toContain('"/index.html"');
   });
 
+  it("names build:pages as the only build for GitHub Pages", () => {
+    for (const file of ["README.md", "docs/INSTALL.md"]) {
+      const text = readFileSync(file, "utf8");
+      expect(text, file).toContain("npm run build:pages");
+      expect(text, file).not.toMatch(/VITE_BASE=\S+ npm run build(?!:pages)/);
+    }
+  });
+
   it("starts the dev server from start-pypath.cmd at the canonical URL", () => {
     const lines = linesOf("start-pypath.cmd");
     const text = lines.join("\n");

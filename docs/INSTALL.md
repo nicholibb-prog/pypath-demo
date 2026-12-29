@@ -29,11 +29,11 @@ Add `--dry-run` to see the steps without running them.
 
 ## Put it on a website
 
-The build is a folder of plain files in `dist/`. There is no server part.
+The build is a folder of plain files. There is no server part.
 
-- **Netlify or Vercel:** `netlify.toml` and `vercel.json` hold the settings. The app sits at the root, so no extra step is needed.
-- **GitHub Pages under a project name:** tell the build which folder it lives in, for example
-  `VITE_BASE=/pypath-demo/ npm run build`, then publish `dist/` including its `404.html` and `.nojekyll` files.
+- **Netlify or Vercel:** `npm run build` makes `dist/`. `netlify.toml` and `vercel.json` hold the settings. The app sits at the root, so no extra step is needed.
+- **GitHub Pages:** run `npm run build:pages` and publish `dist-pages/`, including its `404.html` and `.nojekyll` files.
+  Do not publish `dist/` there: it is made for the root of a site and opens as a blank page in a project folder.
 
 ## If something goes wrong
 

@@ -48,7 +48,8 @@ build, hosting and common problems.
 | The root of a site (Netlify, Vercel) | `npm run build` | `dist/` |
 | GitHub Pages, in the folder `/pypath-demo/` | `npm run build:pages` | `dist-pages/` |
 
-For a folder with another name, set it yourself: `VITE_BASE=/my-folder/ npm run build`.
+For GitHub Pages always use `npm run build:pages`. The other build opens as a blank page there.
+For a folder with another name, set it yourself: `VITE_BASE=/my-folder/ npm run build:pages`.
 
 ## Check your changes
 
