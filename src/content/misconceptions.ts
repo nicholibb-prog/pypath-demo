@@ -80,7 +80,7 @@ export const MISCONCEPTIONS: Misconception[] = [
     beginnerExplanation:
       "Strings cannot be edited. Methods like `.upper()` return a new string. You must capture it: `s = s.upper()`.",
     repairExample: "s = 'hi'\ns = s.upper()\nprint(s)  # HI",
-    transferPrompt: "After s = 'cat'; s.replace('c','b'); print(s) — what prints?",
+    transferPrompt: "After s = 'cat'; s.replace('c','b'); print(s). What prints?",
     notionalMachine: "The old str stays; a new str is created; the name still points at the old one unless you reassign.",
     detect: { unusedResultPatterns: [String.raw`\w+\.(upper|lower|strip|replace|title)\(`] },
   }),
@@ -100,7 +100,7 @@ export const MISCONCEPTIONS: Misconception[] = [
     beginnerExplanation:
       "`b = a` makes `b` another name for the same list. Mutating through either name is visible through both. Copy with `a.copy()` or `a[:]`.",
     repairExample: "b = a.copy()\nb.append(9)  # a unchanged",
-    transferPrompt: "team = roster; team.append('Kai') — does roster change?",
+    transferPrompt: "team = roster; team.append('Kai'). Does roster change?",
     notionalMachine: "One list object, two arrows.",
     // The whole of a list under a second name.
     detect: { sourcePatterns: [String.raw`^\s*(\w+)\s*=\s*\[[\s\S]*^\s*\w+\s*=\s*\1\s*$`] },
@@ -141,7 +141,7 @@ export const MISCONCEPTIONS: Misconception[] = [
     beginnerExplanation:
       "After a `for`, the loop variable still holds the last value. The loop does not copy the list; it walks names of items.",
     repairExample: "for pet in pets:\n    print(pet)\nprint('last was', pet)",
-    transferPrompt: "After for i in range(3): pass — what is i?",
+    transferPrompt: "After for i in range(3): pass. What is i?",
     notionalMachine: "Each cycle rebinds the loop name to the next item. The name remains afterward.",
     detect: {},
   }),
@@ -194,7 +194,7 @@ export const MISCONCEPTIONS: Misconception[] = [
     beginnerExplanation:
       "Positional arguments fill parameters left to right. Swap them and you swap meanings. Keywords (`end=' '`) name the slot.",
     repairExample: "def greet(name, mood):\n    print(name, 'is', mood)\ngreet('Dev', 'curious')",
-    transferPrompt: "pow(2, 3) vs pow(3, 2) — same?",
+    transferPrompt: "pow(2, 3) vs pow(3, 2). Same?",
     notionalMachine: "The call builds a mapping: first value → first parameter, unless you use keywords.",
     detect: {},
   }),
@@ -352,7 +352,7 @@ export const MISCONCEPTIONS: Misconception[] = [
     beginnerExplanation:
       "`xs[:]` copies the outer list. Inner lists are still shared. Nested copies need `copy.deepcopy` (Level-Up).",
     repairExample: "outer = [row[:] for row in grid]",
-    transferPrompt: "a = [[1]]; b = a[:]; b[0].append(2) — is a changed?",
+    transferPrompt: "a = [[1]]; b = a[:]; b[0].append(2). Is a changed?",
     notionalMachine: "The new list holds copies of the arrows, not copies of the inner objects.",
     detect: {},
   }),
@@ -520,7 +520,7 @@ export const MISCONCEPTIONS: Misconception[] = [
     beginnerExplanation:
       "Quotes tell Python “this is text.” They are not part of what print shows, unless you put an extra quote character inside the string.",
     repairExample: 'print("coffee")  # shows coffee, not "coffee"',
-    transferPrompt: 'What does print("tea") show — tea, or "tea" with quote marks?',
+    transferPrompt: 'What does print("tea") show: tea, or "tea" with quote marks?',
     notionalMachine: "The quotes are syntax. The string object inside them is what goes to the screen.",
     detect: {},
   }),

@@ -54,7 +54,7 @@ export function PracticePage() {
   return (
     <main id="main" tabIndex={-1} className="mx-auto max-w-3xl px-4 py-6 pb-24">
       <h1 className="text-3xl font-semibold">Practice lab</h1>
-      <p className="muted mt-1">Short drills for ideas that are due or still sticky. Open anytime — not a punishment for missing a day.</p>
+      <p className="muted mt-1">Short drills for ideas that are due or still sticky. Open anytime. Not a punishment for missing a day.</p>
       <label className="mt-3 flex min-h-11 items-center gap-2">
         <input type="checkbox" checked={weakOnly} onChange={(e) => filterWeak(e.target.checked)} />
         Weak spots only
@@ -68,7 +68,7 @@ export function PracticePage() {
                   .filter((m) => !m.repaired)
                   .map((m) => conceptLabel(m.id))
                   .join(", ")} still needs a repair.`
-              : " — keep it warm with a retrieval item."}
+              : ". Keep it warm with a retrieval item."}
           </li>
         ))}
       </ul>

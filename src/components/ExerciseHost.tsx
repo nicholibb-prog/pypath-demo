@@ -346,7 +346,7 @@ export function ExerciseHost({
           return;
         }
         if (requirePredict && !predicted) {
-          showLocal("Predict first — Submit stays off until you do.", "empty");
+          showLocal("Predict first. Submit stays off until you do.", "empty");
           return;
         }
         const live = runnerAdapter.status();
@@ -606,7 +606,7 @@ export function ExerciseHost({
 
       {(ex.kind === "blank" || ex.kind === "fix-bug" || ex.kind === "modify" || ex.kind === "completion") && (
         <div className="grid min-h-[16rem] gap-2" style={{ gridTemplateRows: "1fr auto" }}>
-          {runLocked ? <p className="text-warn text-sm">Predict first — Run stays off until you do.</p> : null}
+          {runLocked ? <p className="text-warn text-sm">Predict first. Run stays off until you do.</p> : null}
           <Suspense fallback={<p className="muted text-sm">Loading editor…</p>}>
             <CodeEditor value={draft} onChange={onDraft} onRun={() => void runCode(draft)} fontSize={fontSize} dark={dark} />
           </Suspense>

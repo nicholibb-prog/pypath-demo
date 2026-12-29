@@ -27,7 +27,7 @@ export const day02: DayContent = {
       predict: {
         code: "print(\"ok\")\nprint(\"ok\")",
         choices: [
-          { id: "a", text: "ok once", misconceptionId: "print.newline", whyWrong: "The second print still runs. You get ok, then ok again on the next line — not once." },
+          { id: "a", text: "ok once", misconceptionId: "print.newline", whyWrong: "The second print still runs. You get ok, then ok again on the next line, not once." },
           { id: "b", text: "ok\nok", correct: true },
           { id: "c", text: "error", whyWrong: "Repeating print is legal. Nothing here is an error; each call shows ok on its own line." },
         ],
@@ -75,12 +75,12 @@ export const day02: DayContent = {
   learn: {
     bigIdea: "A variable is a name that points at a value.",
     plainEnglish:
-      "When you write score = 10, you create (or reuse) the name score and point it at the number 10. print(score) follows the arrow and shows 10. The name is not a locked box; later score = 11 just moves the arrow. We will treat lists as shared objects in week 2 — today, numbers and text feel like they copy because they cannot be edited in place.",
+      "When you write score = 10, you create (or reuse) the name score and point it at the number 10. print(score) follows the arrow and shows 10. The name is not a locked box; later score = 11 just moves the arrow. We will treat lists as shared objects in week 2. Today, numbers and text feel like they copy because they cannot be edited in place.",
     analogy: {
       setup: "A name is a sticky note on a jar. Two notes can sit on the same jar.",
       mapping: "The jar is the value. The note is the variable name. Assignment peels a note and sticks it on a jar.",
     },
-    whyItMatters: "Every later idea — input, loops, functions — is just moving names around.",
+    whyItMatters: "Every later idea (input, loops, functions) is just moving names around.",
     workedExample: {
       id: "d2-ex",
       title: "A pet's age",
@@ -309,7 +309,7 @@ export const day02: DayContent = {
       kind: "predict",
       conceptIds: ["var.box"],
       title: "Two names, one number",
-      prompt: "After a = 1; b = a; a = 2 — does b change?",
+      prompt: "After a = 1; b = a; a = 2. Does b change?",
       estimatedMinutes: 8,
       hintLadder: ladder({
         nudge: "b = a happened while a was 1. The next line moves only a.",

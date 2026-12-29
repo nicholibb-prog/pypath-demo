@@ -96,7 +96,7 @@ export function TutorPanel({
       </form>
       <div className="min-h-[8rem] flex-1 space-y-2 overflow-auto" aria-live="polite" aria-relevant="additions" role="log">
         {messages.length === 0 ? (
-          <p className="muted text-sm">I'll ask before I tell. Try the exercise — I'll watch this attempt.</p>
+          <p className="muted text-sm">I'll ask before I tell. Try the exercise. I'll watch this attempt.</p>
         ) : (
           messages.map((m) => (
             <div key={`${m.id}:${m.at}`} className="card p-3 text-sm">

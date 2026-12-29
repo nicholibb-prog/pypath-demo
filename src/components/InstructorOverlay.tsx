@@ -287,7 +287,7 @@ export function InstructorOverlay(props: {
             </div>
           ) : null}
           {state.captionsOnly ? (
-            <p className="muted mt-2 text-sm">Sound unavailable — read the steps instead.</p>
+            <p className="muted mt-2 text-sm">Sound unavailable. Read the steps instead.</p>
           ) : null}
           {nextBlocked ? (
             <p className="muted mt-2 text-sm" id={`${titleId}-speaking`}>

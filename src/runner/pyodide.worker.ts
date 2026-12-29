@@ -77,7 +77,7 @@ async function warmRuntime(base: string): Promise<void> {
       type: "progress",
       phase: "download",
       fraction,
-      message: `Downloading Python runtime… ${mb} / ${totalMb} MB. First visit only — then it stays cached.`,
+      message: `Downloading Python runtime… ${mb} / ${totalMb} MB. First visit only, then it stays cached.`,
     });
   };
   await Promise.all(

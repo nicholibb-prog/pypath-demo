@@ -63,7 +63,7 @@ export const day05: DayContent = {
         full: "if n == 1 or 2: is (n == 1) or 2. It is not “n is 1 or n is 2,” and it is not a string.",
       }),
       choices: [
-        { id: "a", text: "(n == 1) or 2 — and 2 is always truthy.", correct: true },
+        { id: "a", text: "(n == 1) or 2, and 2 is always truthy.", correct: true },
         { id: "b", text: "whether n is 1 or n is 2.", misconceptionId: "and.or.chain", whyWrong: "That reading would be n == 1 or n == 2. As written, the leftover 2 is always true." },
         { id: "c", text: "whether n is the string '1 or 2'.", misconceptionId: "and.or.chain", whyWrong: "or does not build the string '1 or 2'. It combines two questions, and here the second one is the number 2." },
       ],
@@ -85,7 +85,7 @@ export const day05: DayContent = {
         code: "if 0:\n    print(\"yes\")\nelse:\n    print(\"no\")",
         choices: [
           { id: "a", text: "no", correct: true },
-          { id: "b", text: "yes — 0 exists, so it is True.", misconceptionId: "bool.truthy", whyWrong: "0 is not True just because it exists. if 0: skips the body, so the else prints no." },
+          { id: "b", text: "yes, 0 exists, so it is True.", misconceptionId: "bool.truthy", whyWrong: "0 is not True just because it exists. if 0: skips the body, so the else prints no." },
           { id: "c", text: "Error", misconceptionId: "truthy.zero", whyWrong: "if 0 is legal. 0 is simply false, so the program prints no instead of crashing." },
         ],
       },
@@ -94,7 +94,7 @@ export const day05: DayContent = {
   learn: {
     bigIdea: "if chooses a path using a True/False question. = stores; == compares.",
     plainEnglish:
-      "Comparisons like == != < > <= >= produce True or False — those two words are capitalized. if question: runs the indented body only when the question is true; else: is the other path. A single = still means “point this name at that value,” so if score = 10 is illegal. Empty text '' and the number 0 are falsy: if bag: skips an empty bag without writing == True. And/or chain the long way: n == 1 or n == 2. Writing n == 1 or 2 leaves a leftover 2, which is always truthy, so the if almost never fails. This chapter is a known drop-off — we will fade from a filled line, to shuffled lines, to a blank editor.",
+      "Comparisons like == != < > <= >= produce True or False. Those two words are capitalized. if question: runs the indented body only when the question is true; else: is the other path. A single = still means “point this name at that value,” so if score = 10 is illegal. Empty text '' and the number 0 are falsy: if bag: skips an empty bag without writing == True. And/or chain the long way: n == 1 or n == 2. Writing n == 1 or 2 leaves a leftover 2, which is always truthy, so the if almost never fails. This chapter is a known drop-off. We will fade from a filled line, to shuffled lines, to a blank editor.",
     analogy: {
       setup: "A climbing gym gate: a clipboard question, then one of two hallways.",
       mapping:
@@ -181,7 +181,7 @@ export const day05: DayContent = {
         full: "if name: skips when name is \"\". It does not crash, and you do not need == True.",
       }),
         choices: [
-          { id: "a", text: "Skips the body — empty text is falsy.", correct: true },
+          { id: "a", text: "Skips the body: empty text is falsy.", correct: true },
           { id: "b", text: "Runs the body, because the name exists.", misconceptionId: "bool.truthy", whyWrong: "An empty string is a value, and it is falsy. if name: skips the body even though the name exists." },
           { id: "c", text: "Crashes unless you write if name == True.", misconceptionId: "bool.truthy", whyWrong: "if name: does not crash on empty text. It simply skips. You do not need == True." },
         ],
@@ -294,7 +294,7 @@ export const day05: DayContent = {
     conceptIds: ["if.else"],
     title: "Your pass mark",
     prompt:
-      "Store a whole-number rating in rating. If it is at least 8 print keep, else print skip. Pick a movie, snack, or climb — tests only need one of those two words.",
+      "Store a whole-number rating in rating. If it is at least 8 print keep, else print skip. Pick a movie, snack, or climb. Tests only need one of those two words.",
     estimatedMinutes: 5,
     fromScratch: true,
     contextTag: "personal",
@@ -317,7 +317,7 @@ export const day05: DayContent = {
       "= points a name; == asks whether two values match.",
       "if/else: colon, then indent the body. else is the other hallway.",
       "0 and '' are falsy; you do not need == True.",
-      "Write n == 1 or n == 2 — never n == 1 or 2.",
+      "Write n == 1 or n == 2, never n == 1 or 2.",
     ],
     explainBack: {
       prompt: "Why does if n == 1 or 2 almost always take the True path?",
@@ -370,7 +370,7 @@ export const day05: DayContent = {
         kind: "mcq",
         conceptIds: ["bool.truthy"],
         title: "Truthy leftover",
-        prompt: "if \"\": print(\"hi\")  — does hi appear?",
+        prompt: "if \"\": print(\"hi\"). Does hi appear?",
         estimatedMinutes: 1,
         hintLadder: ladder({
         nudge: "if \"\": has an empty string as the condition.",

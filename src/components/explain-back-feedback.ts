@@ -3,11 +3,11 @@ import { explainCoverage } from "../tutor/grade";
 export function explainBackStatus(text: string, ideas: string[]): string {
   if (!text.trim()) return "Write a sentence first. Mentioned ideas show up here after you type.";
   const { covered, missing } = explainCoverage(text, ideas);
-  if (!missing.length) return `Key ideas you touched: ${covered.join(", ")} — you touched every idea.`;
+  if (!missing.length) return `Key ideas you touched: ${covered.join(", ")}. You touched every idea.`;
   if (covered.length === 0) {
-    return "Key ideas you touched: none yet — say what happens, and where, in your own words.";
+    return "Key ideas you touched: none yet. Say what happens, and where, in your own words.";
   }
-  return `Key ideas you touched: ${covered.join(", ")} — still open: ${missing.join(", ")}.`;
+  return `Key ideas you touched: ${covered.join(", ")}. Still open: ${missing.join(", ")}.`;
 }
 
 export interface ExplainBackResult {

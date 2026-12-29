@@ -138,7 +138,7 @@ export function gradeNonCode(
     if (ex.kind === "predict") {
       return gradeChoice(choice, "You predicted the actual output.", "That output is not what Python does.");
     }
-    return gradeChoice(choice, "That matches the idea.", "Not that one — ask the tutor for a nudge.");
+    return gradeChoice(choice, "That matches the idea.", "Not that one. Ask the tutor for a nudge.");
   }
   if (ex.kind === "explain") {
     const text = String(answer ?? "").trim();
@@ -276,7 +276,7 @@ function clip(value: string | undefined, limit = 70): string {
  */
 function describeFailedTest(tests: Array<{ id: string; passed: boolean; expected?: string; actual?: string; error?: string }>): string {
   const failed = tests.find((test) => !test.passed);
-  if (!failed) return "A test failed or the run errored — check Output below.";
+  if (!failed) return "A test failed or the run errored. Check Output below.";
   const label = failed.id ? `Test "${failed.id}"` : "A test";
   const error = clip(failed.error, 90);
   if (error) return `${label} stopped with an error: ${error}. Check Output below.`;

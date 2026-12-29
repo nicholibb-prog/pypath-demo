@@ -225,8 +225,8 @@ export function SettingsPage() {
       <section className="mt-6">
         <h2 className="font-semibold">Shortcuts</h2>
         <ul className="mt-2 text-sm">
-          <li>Ctrl/Cmd + Enter — Run</li>
-          <li>Escape — leave the editor</li>
+          <li>Ctrl/Cmd + Enter: Run</li>
+          <li>Escape: leave the editor</li>
         </ul>
       </section>
       <section className="mt-6">

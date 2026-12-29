@@ -62,7 +62,7 @@ describe("player feedback", () => {
 
   it("hides explain-back ideas until the learner types", () => {
     expect(explainBackStatus("", ["input", "print"])).toMatch(/after you type/);
-    expect(explainBackStatus("we print", ["input", "print"])).toMatch(/still open: input/);
+    expect(explainBackStatus("we print", ["input", "print"])).toMatch(/Still open: input/);
     expect(explainBackStatus("input then print", ["input", "print"])).toMatch(/every idea/);
   });
 

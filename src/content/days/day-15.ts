@@ -100,7 +100,7 @@ export const day15: DayContent = {
       "def points(goals): creates a machine with a parameter named goals. points(3) runs it with 3 in that slot. return goals * 2 hands 6 back so the caller can print it, store it, or add it. If you only print inside the function, the caller receives None. If you write return print(6), you still hand back None. Argument order matters: the first value fills the first parameter.",
     analogy: {
       setup: "A scorekeeper booth: you slide a card with goals under the glass and a card with points slides back.",
-      mapping: "The booth is the function. The incoming card is the argument. The outgoing card is return. A loudspeaker is print — the crowd hears it, but no card comes back.",
+      mapping: "The booth is the function. The incoming card is the argument. The outgoing card is return. A loudspeaker is print: the crowd hears it, but no card comes back.",
     },
     whyItMatters: "Every later day decomposes programs into functions. Mixing print and return is the number-one week-3 bug.",
     workedExample: {
@@ -161,7 +161,7 @@ export const day15: DayContent = {
         full: "Output is tired is Dev. Python does not reorder by meaning, and strings are allowed.",
       }),
         choices: [
-          { id: "a", text: "tired is Dev — order filled left to right.", correct: true },
+          { id: "a", text: "tired is Dev: order filled left to right.", correct: true },
           { id: "b", text: "Dev is tired because names are magic.", misconceptionId: "func.arg.order", whyWrong: "Python does not match arguments by meaning. tired fills name, and Dev fills mood." },
           { id: "c", text: "Error: arguments cannot be strings.", misconceptionId: "func.arg.order", whyWrong: "String arguments are legal. The surprise is the order: tired is Dev." },
         ],

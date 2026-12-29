@@ -20,7 +20,7 @@ export const day29: DayContent = {
       estimatedMinutes: 1,
       hintLadder: ladder({
         nudge: "print shows a value and gives back None. return hands the value to the caller.",
-        clue: "If the function prints, the caller receives None. If it returns, the caller receives the value. Not this: 13 then 13; only None.",
+        clue: "The 13 appears while the function runs. The outer print then shows what came back, and nothing was returned.",
         partial: "The inner print shows 13. The outer print shows the return value, which is None.",
         full: "You see 13 then None. total_miles printed 13 and returned None, so the second line is not another 13.",
       }),
@@ -42,7 +42,7 @@ export const day29: DayContent = {
       estimatedMinutes: 1,
       hintLadder: ladder({
         nudge: "An assert is a contract on the returned total. An empty log totals 0, not None.",
-        clue: "Guard the empty case with total_miles([]) == 0. Not this: assert total_miles([]) == None; assert 0.1 + 0.2 == 0.3.",
+        clue: "No trips means no miles, and the total of nothing is 0. The third line is about decimals, not about the log.",
         partial: "The empty list still returns an int. Compare that int to 0.",
         full: "A useful empty-log contract is assert total_miles([]) == 0.",
       }),
@@ -61,7 +61,7 @@ export const day29: DayContent = {
       estimatedMinutes: 1,
       hintLadder: ladder({
         nudge: "A missing journal.json raises FileNotFoundError. Catch that error and return [].",
-        clue: "Name FileNotFoundError. A bare except hides other bugs, and a crash is not the contract. Not this: except: return [].; crash so you notice.",
+        clue: "On the very first day there is no file yet. That is normal, so start with an empty list, but let other errors show.",
         partial: "except FileNotFoundError, then hand back an empty list.",
         full: "load_trips should except FileNotFoundError and return [].",
       }),
@@ -75,7 +75,7 @@ export const day29: DayContent = {
   learn: {
     bigIdea: "Tests freeze yesterday's verbs. Debugging is changing the program until the contracts pass.",
     plainEnglish:
-      "You will repair a Trail Journal that prints instead of returning, looks up the wrong dict key, and uses a bare except on load. Then you will write asserts: empty total is 0, empty longest is \"\", a two-hike total matches. Writing load_trips from scratch (return [] when the file is missing) is Level Up, after those two tasks. Still no live API — journal.json is sandbox text.",
+      "You will repair a Trail Journal that prints instead of returning, looks up the wrong dict key, and uses a bare except on load. Then you will write asserts: empty total is 0, empty longest is \"\", a two-hike total matches. Writing load_trips from scratch (return [] when the file is missing) is Level Up, after those two tasks. Still no live API; journal.json is sandbox text.",
     analogy: {
       setup: "A trail crew walking the path you built, marking potholes with orange flags.",
       mapping: "Flags are asserts. Filling potholes is the fix-bug. The missing map kiosk is FileNotFoundError.",
@@ -103,7 +103,7 @@ export const day29: DayContent = {
       estimatedMinutes: 2,
       hintLadder: ladder({
         nudge: "A JSON file starts as text. json.loads turns that text into a dict or list.",
-        clue: "Until you call json.loads, you still have a string. Not this: {'name': 'oslo'}; oslo.",
+        clue: "There are quotes around the whole of raw, so it is text. Index 0 of a text is one character.",
         partial: "raw[0] is the first character of the text. loads has not run yet.",
         full: "print(raw[0]) shows [. The string is still text until json.loads.",
       }),
@@ -144,7 +144,7 @@ export const day29: DayContent = {
       conceptIds: ["func.print.return", "dict.key.missing", "except.bare"],
       title: "Three bugs in the journal",
       prompt:
-        "Fix so the program prints 13 then nbo. Bugs: total_miles prints; longest uses key 'mile'; load uses bare except (still must return [] if missing — tests always provide journal.json after you fix load to FileNotFoundError, but the run uses in-memory trips).",
+        "Fix so the program prints 13 then nbo. Bugs: total_miles prints; longest uses key 'mile'; load uses bare except (still must return [] if missing; tests always provide journal.json after you fix load to FileNotFoundError, but the run uses in-memory trips).",
       estimatedMinutes: 12,
       bugDescription:
         "func.print.return in total_miles; dict key 'mile' vs 'miles'; except.bare on load.",
@@ -220,7 +220,7 @@ print(longest_name(log))
       hintLadder: ladder({
         nudge: "Three bugs: return the total instead of printing it, look up miles not mile, and catch FileNotFoundError.",
         clue: "print gives the caller None. The key spelling is miles. A bare except should be FileNotFoundError, then return [].",
-        partial: "A line from this solution:\nreturn total",
+        partial: "One line you need:\nreturn total",
         full: "Return the total, use the miles key, and catch FileNotFoundError.\n\nAnswer:\nimport json\n\ndef add_trip(trips, name, miles):\n    trips.append({\"name\": name, \"miles\": miles})\n    return trips\n\ndef total_miles(trips):\n    total = 0\n    for t in trips:\n        total = total + t[\"miles\"]\n    return total\n\ndef longest_name(trips):\n    if not trips:\n        return \"\"\n    best = trips[0]\n    for t in trips:\n        if t[\"miles\"] > best[\"miles\"]:\n            best = t\n    return best[\"name\"]\n\ndef load_trips(path):\n    try:\n        with open(path) as f:\n            return json.loads(f.read())\n    except FileNotFoundError:\n        return []\n\nlog = []\nadd_trip(log, \"oslo\", 4)\nadd_trip(log, \"nbo\", 9)\nprint(total_miles(log))\nprint(longest_name(log))",
       }),
     },
@@ -239,7 +239,7 @@ print(longest_name(log))
       hintLadder: ladder({
         nudge: "Asserts check return values. Empty total is 0, empty longest name is \"\", and two hikes sum to 13.",
         clue: "return the miles. Then assert total_miles([]) == 0, longest_name([]) == \"\", and the two-hike total == 13. Print ok.",
-        partial: "A line from this solution:\nassert total_miles([]) == 0",
+        partial: "One line you need:\nassert total_miles([]) == 0",
         full: "Contracts on the returned totals, then print ok.\n\nAnswer:\ndef total_miles(trips):\n    total = 0\n    for t in trips:\n        total = total + t[\"miles\"]\n    return total\n\ndef longest_name(trips):\n    if not trips:\n        return \"\"\n    best = trips[0]\n    for t in trips:\n        if t[\"miles\"] > best[\"miles\"]:\n            best = t\n    return best[\"name\"]\n\nassert total_miles([]) == 0\nassert longest_name([]) == \"\"\nassert total_miles([{\"miles\": 4}, {\"miles\": 9}]) == 13\nprint(\"ok\")",
       }),
     },
@@ -260,7 +260,7 @@ print(longest_name(log))
       hintLadder: ladder({
         nudge: "Same assert contracts, music names. Empty total_plays is 0, empty top_track is \"\", and two tracks sum to 13.",
         clue: "return the play counts. Assert total_plays([]) == 0, top_track([]) == \"\", and the two-track total == 13. Print ok.",
-        partial: "A line from this solution:\nassert total_plays([]) == 0",
+        partial: "One line you need:\nassert total_plays([]) == 0",
         full: "Playlist contracts use plays and track names, then print ok.\n\nAnswer:\ndef total_plays(tracks):\n    total = 0\n    for t in tracks:\n        total = total + t[\"plays\"]\n    return total\n\ndef top_track(tracks):\n    if not tracks:\n        return \"\"\n    best = tracks[0]\n    for t in tracks:\n        if t[\"plays\"] > best[\"plays\"]:\n            best = t\n    return best[\"name\"]\n\nassert total_plays([]) == 0\nassert top_track([]) == \"\"\nassert total_plays([{\"plays\": 4}, {\"plays\": 9}]) == 13\nprint(\"ok\")",
       }),
     },
@@ -274,10 +274,10 @@ print(longest_name(log))
     estimatedMinutes: 5,
     keywordRule: ["None", "KeyError", "except"],
     hintLadder: ladder({
-      nudge: "Name which bug you fixed first: a None return, a KeyError on the miles key, or a bare except.",
-      clue: "A printed total hands back None. A misspelled key raises KeyError. A bare except hides the real error.",
-      partial: "Mention None, KeyError, and except, and say which one you repaired first.",
-      full: "Which bug did you fix first in the long file, and why that one first? A clear answer mentions None, KeyError, except.",
+      nudge: "Think of the three bugs: a helper that prints and hands back None, a misspelled key, and a bare except. Which one did you repair first?",
+      clue: "Give a reason for your order. One bug can hide another: a bare except can swallow the KeyError that would have shown you the wrong key.",
+      partial: "Start with: I fixed the helper that returned None first, because the lines after it need a real value. Then say where the KeyError and the except came in.",
+      full: "One good answer: I fixed the helper that returned None first, because the total needs a real number to work with. Then I fixed the KeyError by using the key miles. Last, I changed the bare except to name FileNotFoundError, so it can't hide other bugs.",
     }),
     explainBack: {
       prompt: "return before keys before except",
@@ -303,8 +303,8 @@ print(longest_name(log))
         prompt: "assert total_miles([]) == 0 fails with None because…",
         estimatedMinutes: 1,
         hintLadder: ladder({
-          nudge: "print shows a value and gives back None. return hands the value to the caller.",
-          clue: "If the function prints, the caller receives None. If it returns, the caller receives the value. Not this: None equals 0.; assert cannot see 0..",
+          nudge: "None is what the call handed back. Which line is missing in the function?",
+          clue: "The error says that None came back. A function gives None when it has no return line.",
           partial: "assert compares the returned value to 0. print does not hand that value back.",
           full: "The assert fails because the function printed instead of returning.",
         }),
@@ -323,7 +323,7 @@ print(longest_name(log))
         estimatedMinutes: 1,
         hintLadder: ladder({
           nudge: "json.loads already built a list of dicts. Index the object, not the original text.",
-          clue: "After loads, [0] is the first dict and [\"n\"] is the value stored under that key. Not this: [; n.",
+          clue: "After loads, [0] is the first dict and [\"n\"] is the value stored under that key.",
           partial: "The value under the key n is the number this line prints.",
           full: "json.loads already turned the text into objects, so the printed value is 1.",
         }),
@@ -349,7 +349,7 @@ print(longest_name(log))
         hintLadder: ladder({
           nudge: "assert checks a contract and stays quiet when the claim is true. Then print ok.",
           clue: "Write assert 2 + 2 == 4. A passing assert prints nothing, so add print(\"ok\") on the next line.",
-          partial: "A line from this solution:\nassert 2 + 2 == 4",
+          partial: "One line you need:\nassert 2 + 2 == 4",
           full: "One passing assert, then a visible ok.\n\nAnswer:\nassert 2 + 2 == 4\nprint(\"ok\")",
         }),
       },
@@ -378,7 +378,7 @@ print(longest_name(log))
       hintLadder: ladder({
         nudge: "json.loads turns the file text into a list. On FileNotFoundError, return [].",
         clue: "try: open the path and return json.loads of the text. except FileNotFoundError: return []. Then print the call.",
-        partial: "A line from this solution:\nexcept FileNotFoundError:",
+        partial: "One line you need:\nexcept FileNotFoundError:",
         full: "loads on a hit, [] when the file is missing.\n\nAnswer:\nimport json\n\ndef load_trips(path):\n    try:\n        with open(path) as f:\n            return json.loads(f.read())\n    except FileNotFoundError:\n        return []\n\nprint(load_trips(\"journal.json\"))",
       }),
     },
@@ -397,7 +397,7 @@ print(longest_name(log))
       hintLadder: ladder({
         nudge: "json.dumps turns the list into text you can write. json.loads turns that text back into objects.",
         clue: "Write json.dumps(trips) into journal.json, read it back with json.loads, then print the first trip's name.",
-        partial: "A line from this solution:\nf.write(json.dumps(trips))",
+        partial: "One line you need:\nf.write(json.dumps(trips))",
         full: "dumps saves the trips as text. loads reads them back so you can print the name.\n\nAnswer:\nimport json\ntrips = [{\"name\": \"lis\", \"miles\": 2}]\nwith open(\"journal.json\", \"w\") as f:\n    f.write(json.dumps(trips))\nwith open(\"journal.json\") as f:\n    data = json.loads(f.read())\nprint(data[0][\"name\"])",
       }),
     },

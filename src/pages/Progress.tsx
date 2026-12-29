@@ -24,7 +24,7 @@ export function ProgressPage() {
     <main id="main" tabIndex={-1} className="mx-auto max-w-4xl px-4 py-6 pb-24">
       <h1 className="text-3xl font-semibold">Progress</h1>
       <p className="muted mt-1">
-        Where you are on the path — skills, checkpoints, and wins. Missing a day never erases practiced days.
+        Where you are on the path: skills, checkpoints, and wins. Missing a day never erases practiced days.
       </p>
 
       <section className="card mt-6 grid gap-2 p-4 sm:grid-cols-3">
@@ -56,7 +56,7 @@ export function ProgressPage() {
               ? "Not yet"
               : result.passed
                 ? "Passed"
-                : `Review — ${result.reviewPlan ?? "try again when ready"}`;
+                : `Review: ${result.reviewPlan ?? "try again when ready"}`;
             return (
               <li key={k} className="card p-4">
                 <p className="muted text-xs uppercase tracking-wide">Day {meta.day}</p>
@@ -85,7 +85,7 @@ export function ProgressPage() {
 
       <section className="mt-8">
         <h2 className="font-semibold">Skills map</h2>
-        <p className="muted text-sm">Ideas you have touched — not a grade, a memory aid.</p>
+        <p className="muted text-sm">Ideas you have touched. Not a grade, a memory aid.</p>
         {concepts.length === 0 ? (
           <p className="mt-2">Skills show up here as you practice.</p>
         ) : (
@@ -114,7 +114,7 @@ export function ProgressPage() {
             <div>
               <h3 className="text-sm font-medium">Still open</h3>
               {open.length === 0 ? (
-                <p className="muted text-sm">None — nice.</p>
+                <p className="muted text-sm">None. Nice.</p>
               ) : (
                 <ul className="mt-1 grid gap-1 text-sm">
                   {open.map((m) => (
@@ -178,16 +178,16 @@ export function ProgressPage() {
       <section className="mt-8">
         <h2 className="font-semibold">Quiet milestones</h2>
         <ul className="mt-2 grid gap-1 text-sm">
-          {model.streak.daysPracticed >= 1 ? <li>First practice day</li> : <li className="muted">First practice day — soon</li>}
+          {model.streak.daysPracticed >= 1 ? <li>First practice day</li> : <li className="muted">First practice day: soon</li>}
           {model.streak.daysPracticed >= 7 ? (
             <li>Seven days practiced (not a punish-streak)</li>
           ) : (
-            <li className="muted">Seven days practiced — {Math.max(0, 7 - model.streak.daysPracticed)} to go</li>
+            <li className="muted">Seven days practiced: {Math.max(0, 7 - model.streak.daysPracticed)} to go</li>
           )}
           {days.filter((d) => d.id < dayId && d.kind === "project").length > 0 ? (
             <li>Shipped a weekly project</li>
           ) : (
-            <li className="muted">Weekly project — unlocks on project days</li>
+            <li className="muted">Weekly project: unlocks on project days</li>
           )}
         </ul>
       </section>

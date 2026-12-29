@@ -70,12 +70,12 @@ export function normalizeLearnerModel(model: LearnerModel): LearnerModel {
 /** Calm gentler; Push brisk. Same pass bars — copy only. */
 export function verdictHeadline(mode: PaceMode, passed: boolean): string {
   if (passed) return mode === "calm" ? "Nice work." : "Correct.";
-  return mode === "calm" ? "Not yet — you're close." : "Not yet.";
+  return mode === "calm" ? "Not yet. You're close." : "Not yet.";
 }
 
 export function failNudge(mode: PaceMode): string {
   return mode === "calm"
-    ? "Change one thing, then Submit again — or tap Hint if you want a nudge."
+    ? "Change one thing, then Submit again, or tap Hint if you want a nudge."
     : "Make one change and try again.";
 }
 

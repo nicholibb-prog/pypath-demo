@@ -56,7 +56,7 @@ describe("InstructorOverlay visibility", () => {
     expect(screen.getByRole("heading", { name: "Run a file" })).toBeInTheDocument();
     expect(screen.getByText(/Type a line and run it/)).toBeInTheDocument();
     expect(screen.getByText("Step 2 of 3")).toBeInTheDocument();
-    expect(screen.getByText("Sound unavailable — read the steps instead.")).toBeInTheDocument();
+    expect(screen.getByText("Sound unavailable. Read the steps instead.")).toBeInTheDocument();
   });
 });
 

@@ -19,17 +19,17 @@ export const day06: DayContent = {
       prompt: "What does this code print? Read every line, then pick the matching output.",
       estimatedMinutes: 1,
       hintLadder: ladder({
-        nudge: "if chooses one indented path. == compares; = stores.",
-        clue: "Apply the lesson idea to “Yesterday's fork”. Not this: cave; garden cave.",
-        partial: "The matching choice for “Yesterday's fork” is:\ngarden",
-        full: "Yesterday's fork\nif chooses one indented path. == compares; = stores.\n\nAnswer:\ngarden",
+        nudge: "door holds \"left\". Ask the if question with that value.",
+        clue: "\"left\" == \"left\" is True, so only the first indented print runs. else is skipped.",
+        partial: "The if branch runs and prints garden. Nothing else runs.",
+        full: "Answer:\ngarden\n\n\"left\" == \"left\" is True, so only the first indented print runs. else is skipped.",
       }),
       predict: {
         code: "door = \"left\"\nif door == \"left\":\n    print(\"garden\")\nelse:\n    print(\"cave\")",
         choices: [
           { id: "a", text: "garden", correct: true },
-          { id: "b", text: "cave", misconceptionId: "assign.eq" },
-          { id: "c", text: "garden\ncave", misconceptionId: "assign.eq" },
+          { id: "b", text: "cave", whyWrong: "cave is under else. else runs only when the question is False, and here door really is \"left\"." },
+          { id: "c", text: "garden\ncave", whyWrong: "An if with an else picks one path, never both. The question is True, so cave is skipped." },
         ],
       },
     },
@@ -38,18 +38,18 @@ export const day06: DayContent = {
       kind: "mcq",
       conceptIds: ["input.str"],
       title: "A name is text",
-      prompt: "hero = input() — if the player types 7, what is hero?",
+      prompt: "hero = input(). If the player types 7, what is hero?",
       estimatedMinutes: 1,
       hintLadder: ladder({
-        nudge: "input() always hands you text. int() is what turns that text into a number.",
-        clue: "Keep the text as text until you actually need a number, then wrap it in int(). Not this: The integer 7, because it looks numeric.; True.",
-        partial: "The matching choice for “A name is text” is:\nThe string '7'. You only int() if you need math.",
-        full: "A name is text\nKeep the text as text until you actually need a number, then wrap it in int().\n\nAnswer:\nThe string '7'. You only int() if you need math.",
+        nudge: "What does input() always hand back, whatever keys were pressed?",
+        clue: "input() gives text, even for digits. The player's name can stay text because you never do maths with it.",
+        partial: "hero is the text '7'. It would only become a number with int(input()).",
+        full: "Answer:\nThe string '7'. You only int() if you need math.\n\ninput() gives text, even for digits. The player's name can stay text because you never do maths with it.",
       }),
       choices: [
         { id: "a", text: "The string '7'. You only int() if you need math.", correct: true },
-        { id: "b", text: "The integer 7, because it looks numeric.", misconceptionId: "input.str" },
-        { id: "c", text: "True", misconceptionId: "bool.truthy" },
+        { id: "b", text: "The integer 7, because it looks numeric.", misconceptionId: "input.str", whyWrong: "input() does not look at what was typed. Digits still arrive as the text '7' until you wrap the call in int()." },
+        { id: "c", text: "True", whyWrong: "True only comes from a yes-or-no question such as hero == \"7\". input() returns the typed text itself." },
       ],
     },
     {
@@ -60,22 +60,22 @@ export const day06: DayContent = {
       prompt: "To ask whether choice is the word left, you write…",
       estimatedMinutes: 1,
       hintLadder: ladder({
-        nudge: "One = stores a value. Two == asks whether two values match.",
-        clue: "Apply the lesson idea to “The fork question”. Not this: if choice = \"left\":; if choice == left: without quotes.",
-        partial: "The matching choice for “The fork question” is:\nif choice == \"left\":",
-        full: "The fork question\nOne = stores a value. Two == asks whether two values match.\n\nAnswer:\nif choice == \"left\":",
+        nudge: "You are asking a question about a word. Which sign asks, and how do you write a word?",
+        clue: "== asks whether two things are equal, and left needs quotes because it is a word, not a variable.",
+        partial: "Two equals signs, \"left\" in quotes, and a colon at the end.",
+        full: "Answer:\nif choice == \"left\":\n\n== asks whether two things are equal, and left needs quotes because it is a word, not a variable.",
       }),
       choices: [
         { id: "a", text: "if choice == \"left\":", correct: true },
-        { id: "b", text: "if choice = \"left\":", misconceptionId: "assign.eq" },
-        { id: "c", text: "if choice == left: without quotes", misconceptionId: "assign.eq" },
+        { id: "b", text: "if choice = \"left\":", misconceptionId: "assign.eq", whyWrong: "One = stores a value. Python will not accept it inside if, so this line is a SyntaxError." },
+        { id: "c", text: "if choice == left: without quotes", misconceptionId: "str.quotes.optional", whyWrong: "Without quotes Python looks for a variable called left. There is none, so you get a NameError." },
       ],
     },
   ],
   learn: {
     bigIdea: "A small project is last week's tools in one story: print, names, input, and one if/else.",
     plainEnglish:
-      "Today you build a story machine. First milestone is Mad Libs: read a couple of words, store them, print a sentence that uses those names. Second milestone adds a fork: the reader types left or anything else, and only one ending prints. That is a choose-your-own-adventure with a single junction. You already know every piece. The project is putting them in order — and not converting a hero's name with int(), and not writing = inside if. Tomorrow's checkpoint will ask for the same mix under a light clock.",
+      "Today you build a story machine. First milestone is Mad Libs: read a couple of words, store them, print a sentence that uses those names. Second milestone adds a fork: the reader types left or anything else, and only one ending prints. That is a choose-your-own-adventure with a single junction. You already know every piece. The project is putting them in order, and not converting a hero's name with int(), and not writing = inside if. Tomorrow's checkpoint will ask for the same mix under a light clock.",
     analogy: {
       setup: "A campfire: you collect two shouted words, tell a postcard, then let the group vote on the path.",
       mapping:
@@ -111,17 +111,17 @@ export const day06: DayContent = {
       prompt: "The player typed right. What prints?",
       estimatedMinutes: 2,
       hintLadder: ladder({
-        nudge: "Read input into a name, then print or branch using that name.",
-        clue: "Apply the lesson idea to “Predict before you run”. Not this: You reach the hall a garden; a garden a cave.",
-        partial: "The matching choice for “Predict before you run” is:\nYou reach the hall\na cave",
-        full: "Predict before you run\nRead input into a name, then print or branch using that name.\n\nAnswer:\nYou reach the hall\na cave",
+        nudge: "The first print is above the if, so it always runs. Then ask the question with door set to \"right\".",
+        clue: "\"right\" == \"left\" is False, so Python goes to the else branch.",
+        partial: "First the hall line, then the line under else.",
+        full: "Answer:\nYou reach the hall\na cave\n\n\"right\" == \"left\" is False, so Python goes to the else branch.",
       }),
       predict: {
         code: "print(\"You reach the hall\")\ndoor = \"right\"\nif door == \"left\":\n    print(\"a garden\")\nelse:\n    print(\"a cave\")",
         choices: [
           { id: "a", text: "You reach the hall\na cave", correct: true },
-          { id: "b", text: "You reach the hall\na garden", misconceptionId: "assign.eq" },
-          { id: "c", text: "a garden\na cave", misconceptionId: "assign.eq" },
+          { id: "b", text: "You reach the hall\na garden", whyWrong: "a garden needs door to be \"left\". The player typed right, so the else line prints instead." },
+          { id: "c", text: "a garden\na cave", whyWrong: "Only one of the two endings can run, and the hall line above them always prints first." },
         ],
       },
     },
@@ -134,15 +134,15 @@ export const day06: DayContent = {
         prompt: "If print(\"a cave\") is lined up with if, not indented…",
         estimatedMinutes: 2,
         hintLadder: ladder({
-          nudge: "The body under if, for, while, or def must be indented together.",
-          clue: "Apply the lesson idea to “Which line is the ending?”. Not this: indentation is only cosmetic, so nothing changes.; Python sorts the endings alphabetically..",
-          partial: "The matching choice for “Which line is the ending?” is:\nit always runs, even on the garden path.",
-          full: "Which line is the ending?\nThe body under if, for, while, or def must be indented together.\n\nAnswer:\nit always runs, even on the garden path.",
+          nudge: "Indentation shows which lines belong to if. What does a line with no indent belong to?",
+          clue: "A line at the left edge is not part of the if at all, so the answer to the question cannot switch it off.",
+          partial: "Lined up with if, the print runs on every path, even after the garden.",
+          full: "Answer:\nit always runs, even on the garden path.\n\nA line at the left edge is not part of the if at all, so the answer to the question cannot switch it off.",
         }),
         choices: [
           { id: "a", text: "it always runs, even on the garden path.", correct: true },
-          { id: "b", text: "indentation is only cosmetic, so nothing changes.", misconceptionId: "indent.decor" },
-          { id: "c", text: "Python sorts the endings alphabetically.", misconceptionId: "indent.decor" },
+          { id: "b", text: "indentation is only cosmetic, so nothing changes.", misconceptionId: "indent.decor", whyWrong: "Indentation decides which lines belong to the if. Move a line out and it stops depending on the question." },
+          { id: "c", text: "Python sorts the endings alphabetically.", misconceptionId: "exec.order", whyWrong: "Python runs lines from top to bottom, in the order you wrote them. It never sorts them." },
         ],
       },
     ],
@@ -157,10 +157,10 @@ export const day06: DayContent = {
         "Assemble a two-input postcard: read adj then noun (no prompts), then print A, the adjective, the noun. Do not int() a word.",
       estimatedMinutes: 5,
       hintLadder: ladder({
-        nudge: "Read input into a name, then print or branch using that name.",
-        clue: "Apply the lesson idea to “Milestone 1: Mad Libs postcard”. Assemble a two-input postcard: read adj then noun (no prompts), then print A, the adjective, the noun. Do not int() a word.",
-        partial: "A line from this solution:\nprint(\"A\", adj, noun)",
-        full: "Milestone 1: Mad Libs postcard\nRead input into a name, then print or branch using that name.\n\nAnswer:\nadj = input()\nnoun = input()\nprint(\"A\", adj, noun)",
+        nudge: "Both words must be read before the print can use them. Which one does the task ask for first?",
+        clue: "Read adj, then noun, then print. Two lines are traps: one turns a word into a number, one prints the letter A as a variable.",
+        partial: "Start with adj = input(). The last line is print(\"A\", adj, noun).",
+        full: "Answer:\nadj = input()\nnoun = input()\nprint(\"A\", adj, noun)\n\nRead adj, then noun, then print. Two lines are traps: one turns a word into a number, one prints the letter A as a variable.",
       }),
       parsons: {
         blocks: [
@@ -203,10 +203,10 @@ export const day06: DayContent = {
       referenceSolution:
         "choice = input()\nif choice == \"left\":\n    print(\"garden\")\nelse:\n    print(\"cave\")",
       hintLadder: ladder({
-        nudge: "One = stores a value. Two == asks whether two values match.",
-        clue: "Apply the lesson idea to “Milestone 2: the fork will not parse”. Read one choice (no prompt). If it equals left print garden, else print cave. Tests type left, then right. One = is sitting where ==…",
-        partial: "A line from this solution:\nif choice == \"left\":",
-        full: "Milestone 2: the fork will not parse\nOne = stores a value. Two == asks whether two values match.\n\nAnswer:\nchoice = input()\nif choice == \"left\":\n    print(\"garden\")\nelse:\n    print(\"cave\")",
+        nudge: "Look at the if line. Is it storing \"left\" or asking about it?",
+        clue: "Change the single = to ==. The two prints and the else are already right.",
+        partial: "if choice == \"left\":",
+        full: "Answer:\nchoice = input()\nif choice == \"left\":\n    print(\"garden\")\nelse:\n    print(\"cave\")\n\nChange the single = to ==. The two prints and the else are already right.",
       }),
     },
     {
@@ -227,10 +227,10 @@ export const day06: DayContent = {
       referenceSolution:
         "place = input()\nprint(\"You reach the\", place)\nchoice = input()\nif choice == \"left\":\n    print(\"a garden\")\nelse:\n    print(\"a cave\")",
       hintLadder: ladder({
-        nudge: "Read input into a name, then print or branch using that name.",
-        clue: "Apply the lesson idea to “Milestone 3: hall then fork”. From scratch, no prompt text. Read a place, print exactly You reach the <place> using print with a comma. Read a choice. If choice is left…",
-        partial: "A line from this solution:\nprint(\"You reach the\", place)",
-        full: "Milestone 3: hall then fork\nRead input into a name, then print or branch using that name.\n\nAnswer:\nplace = input()\nprint(\"You reach the\", place)\nchoice = input()\nif choice == \"left\":\n    print(\"a garden\")\nelse:\n    print(\"a cave\")",
+        nudge: "Follow the story in order: read the place, print it, read the choice, then fork.",
+        clue: "print(\"You reach the\", place) adds the space for you. The fork is one if with == and one else.",
+        partial: "place = input()\nprint(\"You reach the\", place)\nchoice = input()",
+        full: "Answer:\nplace = input()\nprint(\"You reach the\", place)\nchoice = input()\nif choice == \"left\":\n    print(\"a garden\")\nelse:\n    print(\"a cave\")\n\nprint(\"You reach the\", place) adds the space for you. The fork is one if with == and one else.",
       }),
     },
     {
@@ -252,10 +252,10 @@ export const day06: DayContent = {
       referenceSolution:
         "sport = input()\nprint(\"Today we play\", sport)\nchoice = input()\nif choice == \"home\":\n    print(\"stay\")\nelse:\n    print(\"travel\")",
       hintLadder: ladder({
-        nudge: "Read input into a name, then print or branch using that name.",
-        clue: "Apply the lesson idea to “Transfer: locker room fork”. Same shape, sports story. Read a sport, print Today we play <sport>. Read a choice. If choice is home print stay, else print travel.",
-        partial: "A line from this solution:\nprint(\"Today we play\", sport)",
-        full: "Transfer: locker room fork\nRead input into a name, then print or branch using that name.\n\nAnswer:\nsport = input()\nprint(\"Today we play\", sport)\nchoice = input()\nif choice == \"home\":\n    print(\"stay\")\nelse:\n    print(\"travel\")",
+        nudge: "It is the hall story with new words: read, print, read, fork.",
+        clue: "The sentence is Today we play plus the sport, joined with a comma. The question is whether choice is \"home\".",
+        partial: "sport = input()\nprint(\"Today we play\", sport)",
+        full: "Answer:\nsport = input()\nprint(\"Today we play\", sport)\nchoice = input()\nif choice == \"home\":\n    print(\"stay\")\nelse:\n    print(\"travel\")\n\nThe sentence is Today we play plus the sport, joined with a comma. The question is whether choice is \"home\".",
       }),
     },
   ],
@@ -273,10 +273,10 @@ export const day06: DayContent = {
     referenceSolution:
       "place = input()\nprint(\"You enter the\", place)\nchoice = input()\nif choice == \"left\":\n    print(\"moss\")\nelse:\n    print(\"stone\")",
     hintLadder: ladder({
-      nudge: "Read input into a name, then print or branch using that name.",
-      clue: "Apply the lesson idea to “Final milestone: your scene”. Invent a two-input story: read a word, print a sentence that uses it, read a choice, branch with if/else so two endings exist. Tests type…",
-      partial: "A line from this solution:\nprint(\"You enter the\", place)",
-      full: "Final milestone: your scene\nRead input into a name, then print or branch using that name.\n\nAnswer:\nplace = input()\nprint(\"You enter the\", place)\nchoice = input()\nif choice == \"left\":\n    print(\"moss\")\nelse:\n    print(\"stone\")",
+      nudge: "You need two input() lines, one print that uses the first word, and an if/else on the second.",
+      clue: "Pick any sentence and any two endings. The tests type forest, then left, so both reads must happen.",
+      partial: "print(\"You enter the\", place)",
+      full: "Answer:\nplace = input()\nprint(\"You enter the\", place)\nchoice = input()\nif choice == \"left\":\n    print(\"moss\")\nelse:\n    print(\"stone\")\n\nPick any sentence and any two endings. The tests type forest, then left, so both reads must happen.",
     }),
     explainBack: {
       prompt: "Which parts of your program print, remember, ask, and choose?",
@@ -303,17 +303,17 @@ export const day06: DayContent = {
         prompt: "What does this code print? Read every line, then pick the matching output.",
         estimatedMinutes: 1,
         hintLadder: ladder({
-          nudge: "Read input into a name, then print or branch using that name.",
-          clue: "Apply the lesson idea to “Predict the postcard”. Not this: Abravefox; brave fox.",
-          partial: "The matching choice for “Predict the postcard” is:\nA brave fox",
-          full: "Predict the postcard\nRead input into a name, then print or branch using that name.\n\nAnswer:\nA brave fox",
+          nudge: "Commas in print put something between the parts. What is it?",
+          clue: "print shows A, then the value of adj, then the value of noun, with one space between each.",
+          partial: "Three parts with two spaces: the letter A, then brave, then fox.",
+          full: "Answer:\nA brave fox\n\nprint shows A, then the value of adj, then the value of noun, with one space between each.",
         }),
         predict: {
           code: "adj = \"brave\"\nnoun = \"fox\"\nprint(\"A\", adj, noun)",
           choices: [
             { id: "a", text: "A brave fox", correct: true },
-            { id: "b", text: "Abravefox", misconceptionId: "print.sep.concat" },
-            { id: "c", text: "brave fox", misconceptionId: "print.sep.concat" },
+            { id: "b", text: "Abravefox", misconceptionId: "print.sep.concat", whyWrong: "The commas add a space between the parts. You would only get them stuck together with +." },
+            { id: "c", text: "brave fox", whyWrong: "\"A\" is the first thing in the brackets, so it prints too. It is text, not part of the sentence about the code." },
           ],
         },
       },
@@ -325,15 +325,15 @@ export const day06: DayContent = {
         prompt: "The adventure fork must use…",
         estimatedMinutes: 1,
         hintLadder: ladder({
-          nudge: "One = stores a value. Two == asks whether two values match.",
-          clue: "Apply the lesson idea to “Still = vs ==”. Not this: = inside if.; no colon after if..",
-          partial: "The matching choice for “Still = vs ==” is:\n== inside if.",
-          full: "Still = vs ==\nOne = stores a value. Two == asks whether two values match.\n\nAnswer:\n== inside if.",
+          nudge: "The fork asks a question. Which sign asks, and which one stores?",
+          clue: "One = gives a name a value. Two == compares and answers True or False, which is what if needs.",
+          partial: "Use the double sign, the one that compares.",
+          full: "Answer:\n== inside if.\n\nOne = gives a name a value. Two == compares and answers True or False, which is what if needs.",
         }),
         choices: [
           { id: "a", text: "== inside if.", correct: true },
-          { id: "b", text: "= inside if.", misconceptionId: "assign.eq" },
-          { id: "c", text: "no colon after if.", misconceptionId: "empty.body.pass" },
+          { id: "b", text: "= inside if.", misconceptionId: "assign.eq", whyWrong: "A single = stores a value. Inside if, Python stops with a SyntaxError before the story starts." },
+          { id: "c", text: "no colon after if.", misconceptionId: "empty.body.pass", whyWrong: "The colon is required. It tells Python that the indented lines below belong to the if." },
         ],
       },
       {
@@ -348,10 +348,10 @@ export const day06: DayContent = {
         referenceSolution:
           "choice = \"left\"\nif choice == \"left\":\n    print(\"moss\")\nelse:\n    print(\"stone\")",
         hintLadder: ladder({
-          nudge: "if chooses one indented path. == compares; = stores.",
-          clue: "Apply the lesson idea to “Tiny ending”. choice = \"left\". If it equals left print moss, else print stone.",
-          partial: "A line from this solution:\nprint(\"moss\")",
-          full: "Tiny ending\nif chooses one indented path. == compares; = stores.\n\nAnswer:\nchoice = \"left\"\nif choice == \"left\":\n    print(\"moss\")\nelse:\n    print(\"stone\")",
+          nudge: "Set choice first, then write one fork with two endings.",
+          clue: "Compare choice with \"left\" using ==. Put moss under if and stone under else, both indented.",
+          partial: "choice = \"left\"\nif choice == \"left\":",
+          full: "Answer:\nchoice = \"left\"\nif choice == \"left\":\n    print(\"moss\")\nelse:\n    print(\"stone\")\n\nCompare choice with \"left\" using ==. Put moss under if and stone under else, both indented.",
         }),
       },
     ],

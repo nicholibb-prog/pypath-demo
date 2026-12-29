@@ -137,7 +137,7 @@ export function buildCheckpointResult(
       ? parts.join(" · ")
       : "Retry the pass-bar items, then mark the day complete again.";
   } else if (weakSkills.length) {
-    reviewPlan = `Passed — keep drilling ${weakSkills.join(", ")}.`;
+    reviewPlan = `Passed. Keep drilling ${weakSkills.join(", ")}.`;
   }
 
   const submits = model.history.filter(
@@ -188,7 +188,7 @@ export function withCheckpointOnComplete(
         correct: result.passed,
         detail: result.passed
           ? `Checkpoint ${checkpointId} passed`
-          : `Checkpoint ${checkpointId} — ${result.reviewPlan ?? "review"}`,
+          : `Checkpoint ${checkpointId}: ${result.reviewPlan ?? "review"}`,
       },
     ],
   };

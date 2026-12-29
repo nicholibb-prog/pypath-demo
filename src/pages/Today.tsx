@@ -38,7 +38,7 @@ export function TodayPage() {
       <p className="muted mt-1">
         About {day.estimatedMinutes.core} minutes
         {day.estimatedMinutes.levelUp ? ` (Level Up +${day.estimatedMinutes.levelUp} if you want)` : ""}.{" "}
-        Pace: {learningPaceLabel(model.settings.paceMode)} — change in Settings.
+        Pace: {learningPaceLabel(model.settings.paceMode)}. Change in Settings.
       </p>
       {runnerProgress && runnerProgress.fraction < 1 ? (
         <div className="mt-2">

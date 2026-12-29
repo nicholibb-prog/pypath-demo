@@ -6,7 +6,7 @@ export const day03: DayContent = {
   week: 1,
   kind: "lesson",
   title: "Numbers that compute",
-  subtitle: "Divide, leftover, power — int versus float",
+  subtitle: "Divide, leftover, power: int versus float",
   skills: ["arithmetic", "int-vs-float", "floor-division", "modulo"],
   conceptIds: ["num.ops", "int.div", "modulo.sign"],
   estimatedMinutes: { core: 42, levelUp: 12 },
@@ -20,7 +20,7 @@ export const day03: DayContent = {
       estimatedMinutes: 1,
       hintLadder: ladder({
         nudge: "A name holds the value you last stored in it. print(n) shows the value, not the letters n.",
-        clue: "Read the value stored in the name, not the name's spelling. Not this: n; print(n).",
+        clue: "Line one stores 4 under the name n. print looks up the name and shows what is stored there.",
         partial: "n = 4 stores the number. print(n) follows that name to the value.",
         full: "print(n) shows 4. The output is the stored number, not the letter n and not the source print(n).",
       }),
@@ -42,13 +42,13 @@ export const day03: DayContent = {
       estimatedMinutes: 1,
       hintLadder: ladder({
         nudge: "One slash in 7 / 2 always makes a float. // would count whole groups.",
-        clue: "Use // when you want whole groups, and / when a decimal is right. Not this: 3 — / chops the decimal off.; 3.0 only if you write 7.0 / 2.0..",
+        clue: "7 cookies for 2 people is 3 each and one half more. / keeps that half.",
         partial: "7 / 2 keeps the half. You do not need .0 written on both sides.",
-        full: "In Python 3, 7 / 2 is 3.5 — a float, even though both sides look like whole numbers.",
+        full: "In Python 3, 7 / 2 is 3.5, a float, even though both sides look like whole numbers.",
       }),
       choices: [
-        { id: "a", text: "3.5 — a float, even though both sides look like whole numbers.", correct: true },
-        { id: "b", text: "3 — / chops the decimal off.", misconceptionId: "int.div", whyWrong: "A single slash does not drop the decimal. In Python 3, 7 / 2 is the float 3.5." },
+        { id: "a", text: "3.5, a float, even though both sides look like whole numbers.", correct: true },
+        { id: "b", text: "3: / chops the decimal off.", misconceptionId: "int.div", whyWrong: "A single slash does not drop the decimal. In Python 3, 7 / 2 is the float 3.5." },
         { id: "c", text: "3.0 only if you write 7.0 / 2.0.", misconceptionId: "int.div", whyWrong: "You do not need a decimal written on both sides. 7 / 2 is already the float 3.5." },
       ],
     },
@@ -61,12 +61,12 @@ export const day03: DayContent = {
       estimatedMinutes: 1,
       hintLadder: ladder({
         nudge: "% in 10 % 3 is the leftover after groups of 3, not percent.",
-        clue: "Divide into whole groups, then % is what is left over. Not this: 0.3, because % means percent.; 30, because 10 percent of 3 is scaled up..",
+        clue: "Three groups of 3 use up 9 of the 10. % gives what remains.",
         partial: "Three groups of 3 use up 9. % reports what is still left of 10.",
-        full: "10 % 3 is 1 — how much is left after groups of 3.",
+        full: "10 % 3 is 1: how much is left after groups of 3.",
       }),
       choices: [
-        { id: "a", text: "1 — how much is left after groups of 3.", correct: true },
+        { id: "a", text: "1: how much is left after groups of 3.", correct: true },
         { id: "b", text: "0.3, because % means percent.", misconceptionId: "modulo.sign", whyWrong: "The % operator is the leftover after whole groups, not percent. 10 % 3 leaves 1, not 0.3." },
         { id: "c", text: "30, because 10 percent of 3 is scaled up.", misconceptionId: "modulo.sign", whyWrong: "Python does not scale 10 and 3 into a percent. 10 % 3 is the leftover 1." },
       ],
@@ -80,7 +80,7 @@ export const day03: DayContent = {
       estimatedMinutes: 1,
       hintLadder: ladder({
         nudge: "Two slashes in 7 // 2 count how many whole groups of 2 fit.",
-        clue: "Use // when you want whole groups, and / when a decimal is right. Not this: 3.5; 4, because 3.5 rounds up..",
+        clue: "Three groups of 2 fit into 7. // counts the groups and drops the rest, it does not round up.",
         partial: "// drops the half. It does not round 3.5 up to 4.",
         full: "print(7 // 2) shows 3. Two slashes count whole groups; they do not keep 3.5.",
       }),
@@ -97,13 +97,13 @@ export const day03: DayContent = {
   learn: {
     bigIdea: "Python 3 keeps two divisions: / always floats; // and % talk about whole groups and leftovers.",
     plainEnglish:
-      "You already know names that point at numbers. Today those numbers do arithmetic: + - * / // % **. A single slash always gives a float in Python 3, so 4 / 2 is 2.0, not 2. Two slashes ask “how many whole groups fit?” and walk toward −∞, so 7 // 2 is 3. The percent sign is remainder, not a tip calculator — 17 % 5 is 2 muffins left after four boxes of 5. ** raises a power: 2 ** 3 is 8. Whole numbers are ints; anything with a decimal point is a float.",
+      "You already know names that point at numbers. Today those numbers do arithmetic: + - * / // % **. A single slash always gives a float in Python 3, so 4 / 2 is 2.0, not 2. Two slashes ask “how many whole groups fit?” and walk toward −∞, so 7 // 2 is 3. The percent sign is remainder, not a tip calculator: 17 % 5 is 2 muffins left after four boxes of 5. ** raises a power: 2 ** 3 is 8. Whole numbers are ints; anything with a decimal point is a float.",
     analogy: {
       setup: "A bakery packs muffins into boxes of four. You care about full boxes, crumbs left over, and the true half-batch if you split a box.",
       mapping:
         "// is full boxes. % is muffins still on the tray. / is the honest split, decimal and all. ** is “double the recipe, then double again.”",
     },
-    whyItMatters: "Games, change-making, and later loops all need leftovers and whole counts — mixing / with // is a classic silent bug.",
+    whyItMatters: "Games, change-making, and later loops all need leftovers and whole counts. Mixing / with // is a classic silent bug.",
     workedExample: {
       id: "d3-ex",
       title: "Seventeen muffins, boxes of four",
@@ -135,7 +135,7 @@ export const day03: DayContent = {
       estimatedMinutes: 2,
       hintLadder: ladder({
         nudge: "The first line is 5 / 2, a float. The second line is 5 // 2, whole groups.",
-        clue: "Use // when you want whole groups, and / when a decimal is right. Not this: 2 2; 2.5 2.5.",
+        clue: "Line one keeps the half of 5 divided by 2. Line two counts whole 2s in 5.",
         partial: "One slash keeps 2.5. Two slashes count 2 whole groups.",
         full: "print(5 / 2) then print(5 // 2) shows\n2.5\n2",
       }),
@@ -158,7 +158,7 @@ export const day03: DayContent = {
         estimatedMinutes: 2,
         hintLadder: ladder({
           nudge: "A tip is a fraction of the bill. % is leftover, not 15 percent.",
-          clue: "Divide into whole groups, then % is what is left over. Not this: tip = bill % 15; tip = bill // 15, because percent is whole groups..",
+          clue: "15 percent is 0.15 of the bill, so you multiply. % and // both cut the bill into groups, and that is not a tip.",
           partial: "Fifteen percent is 0.15 times the bill. Do not use % or //.",
           full: "Multiply for a tip: tip = bill * 0.15. % would be a leftover, not a percent.",
         }),
@@ -194,15 +194,15 @@ export const day03: DayContent = {
       kind: "completion",
       conceptIds: ["modulo.sign"],
       title: "Name the leftover",
-      prompt: "Fill the missing whole line so leftover muffins after boxes of 12 are printed. Use %.",
+      prompt: "Fill the missing whole line so it prints how many eggs are left over after filling cartons of 12. Use %.",
       estimatedMinutes: 4,
       starterCode: "eggs = 29\n# missing: leftover = ...\nprint(leftover)",
       blanks: [{ id: "b1", answer: "leftover = eggs % 12", label: "remainder after cartons of 12" }],
       hintLadder: ladder({
-        nudge: "% after boxes of 12 is the eggs still left, not a percent.",
+        nudge: "% gives what is left over after a division. It has nothing to do with percent here.",
         clue: "leftover is eggs % 12. That is what remains after whole cartons.",
-        partial: "A line from this solution:\nleftover = eggs % 12",
-        full: "Name the leftover with %.\n\nAnswer:\nleftover = eggs % 12",
+        partial: "One line you need:\nleftover = eggs % 12",
+        full: "Answer:\nleftover = eggs % 12\n\n29 eggs fill 2 cartons of 12, and 5 are left over.",
       }),
     },
     {
@@ -210,7 +210,7 @@ export const day03: DayContent = {
       kind: "fix-bug",
       conceptIds: ["int.div"],
       title: "Whole teams only",
-      prompt: "This should print how many complete teams of 4 you can make from 17 people — an int, not a decimal.",
+      prompt: "This should print how many complete teams of 4 you can make from 17 people: an int, not a decimal.",
       estimatedMinutes: 4,
       starterCode: "people = 17\nprint(people / 4)",
       bugDescription: "int.div: / always floats (4.25). Use // for whole groups.",
@@ -219,7 +219,7 @@ export const day03: DayContent = {
       hintLadder: ladder({
         nudge: "Complete teams are whole groups. / on people / 4 makes a float; // makes an int.",
         clue: "Replace the single slash with // so 17 people become a whole count of teams of 4.",
-        partial: "A line from this solution:\nprint(people // 4)",
+        partial: "One line you need:\nprint(people // 4)",
         full: "Whole teams use floor division.\n\nAnswer:\npeople = 17\nprint(people // 4)",
       }),
     },
@@ -229,7 +229,7 @@ export const day03: DayContent = {
       conceptIds: ["num.ops"],
       title: "Bakery boxes from scratch",
       prompt:
-        "From a blank editor: muffins = 23, box size 5. Print two lines — full boxes with //, then leftovers with %.",
+        "From a blank editor: muffins = 23, box size 5. Print two lines: full boxes with //, then leftovers with %.",
       estimatedMinutes: 6,
       fromScratch: true,
       starterCode: "",
@@ -238,7 +238,7 @@ export const day03: DayContent = {
       hintLadder: ladder({
         nudge: "Full boxes use //. Muffins still on the tray use %.",
         clue: "Name muffins = 23. Print muffins // 5, then muffins % 5, each on its own line.",
-        partial: "A line from this solution:\nprint(muffins // 5)",
+        partial: "One line you need:\nprint(muffins // 5)",
         full: "Bakery boxes: // for full boxes, % for leftovers.\n\nAnswer:\nmuffins = 23\nprint(muffins // 5)\nprint(muffins % 5)",
       }),
     },
@@ -258,7 +258,7 @@ export const day03: DayContent = {
       hintLadder: ladder({
         nudge: "Same two operators, a clock instead of boxes. Minutes are // 60. Leftover seconds are % 60.",
         clue: "Print 130 // 60, then 130 % 60, each on its own line.",
-        partial: "A line from this solution:\nprint(130 // 60)",
+        partial: "One line you need:\nprint(130 // 60)",
         full: "Ferry wait uses the same // and % split, in seconds.\n\nAnswer:\nprint(130 // 60)\nprint(130 % 60)",
       }),
     },
@@ -278,7 +278,7 @@ export const day03: DayContent = {
     hintLadder: ladder({
       nudge: "Full groups are pieces // group. Leftovers are pieces % group.",
       clue: "Store a tray count in pieces and a group size in group. Print those two results on their own lines.",
-      partial: "A line from this solution:\nprint(pieces // group)",
+      partial: "One line you need:\nprint(pieces // group)",
       full: "Your batch uses // for full groups and % for leftovers.\n\nAnswer:\npieces = 11\ngroup = 4\nprint(pieces // group)\nprint(pieces % group)",
     }),
     explainBack: {
@@ -307,7 +307,7 @@ export const day03: DayContent = {
         estimatedMinutes: 1,
         hintLadder: ladder({
           nudge: "One slash in 4 / 2 still makes a float, even when the split is even.",
-          clue: "Use // when you want whole groups, and / when a decimal is right. Not this: 2; 2.5.",
+          clue: "4 divides evenly by 2, but a single slash still writes the answer with a decimal point.",
           partial: "4 / 2 is exact, but / still returns a float, not the int 2.",
           full: "print(4 / 2) shows 2.0. One slash does not invent 2.5, and it does not return the int 2.",
         }),
@@ -329,7 +329,7 @@ export const day03: DayContent = {
         estimatedMinutes: 1,
         hintLadder: ladder({
           nudge: "17 % 5 is the leftover after groups of 5, not 17 divided by 5.",
-          clue: "Divide into whole groups, then % is what is left over. Not this: 3.4; 0.85, as a percent..",
+          clue: "Three groups of 5 make 15. How much is missing up to 17?",
           partial: "Three groups of 5 use 15. % is the 2 that remain.",
           full: "17 % 5 is 2. 3.4 would be 17 / 5, and % is not a percent.",
         }),
@@ -352,7 +352,7 @@ export const day03: DayContent = {
         hintLadder: ladder({
           nudge: "** raises a power. 3 ** 2 means 3 times 3, not division.",
           clue: "Two stars, not / or %. The base is 3 and the exponent is 2.",
-          partial: "A line from this solution:\nprint(3 ** 2)",
+          partial: "One line you need:\nprint(3 ** 2)",
           full: "A power uses **.\n\nAnswer:\nprint(3 ** 2)",
         }),
       },

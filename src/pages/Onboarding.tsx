@@ -34,7 +34,7 @@ export const PROBES = [
   {
     id: "p3",
     code: "print(2 == 2)",
-    question: "One more — no grades, just so Day 1 can meet you where you are.",
+    question: "One more. No grades, just so Day 1 can meet you where you are.",
     options: [
       { id: "a", text: "True", concept: "if.else", ok: true },
       { id: "b", text: "2", concept: "assign.eq", ok: false },
@@ -181,7 +181,7 @@ export function OnboardingPage() {
       </p>
       <h1 className="text-3xl font-semibold">Welcome to PyPath</h1>
       <p className="muted mt-2">
-        Stays on this device. No account. About {minutes} minutes a day for 30 days — you can change that later.
+        Stays on this device. No account. About {minutes} minutes a day for 30 days. You can change that later.
       </p>
       <BackupOffer />
       <ol className="mt-4 flex gap-1" aria-label="Onboarding progress">
@@ -314,7 +314,7 @@ export function OnboardingPage() {
 
       {step >= 1 && step <= 3 && (
         <div className="card mt-6 p-5">
-          <p className="muted text-sm">No pressure — answers only help Day 1 meet you. Wrong guesses are fine.</p>
+          <p className="muted text-sm">No pressure. Answers only help Day 1 meet you. Wrong guesses are fine.</p>
           <pre tabIndex={0} aria-label="Example code" className="mt-3 overflow-auto rounded-xl bg-ink-950 p-3 font-mono text-sm text-slate-100">
             {PROBES[step - 1]!.code}
           </pre>
@@ -375,11 +375,11 @@ export function OnboardingPage() {
             <div className="mt-2 grid gap-2">
               <label className="flex min-h-11 items-center gap-2 rounded-xl border px-3" style={{ borderColor: "var(--line)" }}>
                 <input type="radio" name="pace" checked={paceMode === "calm"} onChange={() => setPaceMode("calm")} />
-                <span><strong>Calm</strong> — shorter core path, stretch in Level Up, hints ready sooner</span>
+                <span><strong>Calm</strong>: shorter core path, stretch in Level Up, hints ready sooner</span>
               </label>
               <label className="flex min-h-11 items-center gap-2 rounded-xl border px-3" style={{ borderColor: "var(--line)" }}>
                 <input type="radio" name="pace" checked={paceMode === "push"} onChange={() => setPaceMode("push")} />
-                <span><strong>Push</strong> — transfers stay in core Try, Level Up prompted</span>
+                <span><strong>Push</strong>: transfers stay in core Try, Level Up prompted</span>
               </label>
             </div>
           </fieldset>
@@ -388,7 +388,7 @@ export function OnboardingPage() {
             type="button"
             onClick={() => void finish()}
           >
-            Start Day 1 — talk to the computer
+            Start Day 1: talk to the computer
           </button>
         </div>
       )}

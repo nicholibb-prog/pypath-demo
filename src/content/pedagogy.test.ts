@@ -36,6 +36,34 @@ describe("lesson pedagogy", () => {
     expect(missing, missing.join("\n")).toEqual([]);
   });
 
+  it("explains every wrong choice and leaves no filler hint on any day or drill", async () => {
+    const pack = await loadContent();
+    const filler = /The matching choice for|Stay on this task only|Apply the lesson idea|Not this:|this is a retrieval drill|A clear answer mentions|when you explain “|one binding is/;
+    const problems: string[] = [];
+    const groups: [string, Exercise[]][] = [
+      ...pack.days.map((d): [string, Exercise[]] => [`day ${d.id}`, exercisesOnDay(d)]),
+      ["drills", pack.drills],
+    ];
+    for (const [name, exercises] of groups) {
+      for (const ex of exercises) {
+        const rungs = Object.values(ex.hintLadder);
+        if (rungs.some((rung) => filler.test(rung))) problems.push(`${ex.id} has a filler hint`);
+        if (new Set(rungs.slice(0, 3)).size < 3) problems.push(`${ex.id} says the same thing twice`);
+        for (const choice of choicesOf(ex)) {
+          if (choice.correct) continue;
+          const why = choice.whyWrong?.trim() ?? "";
+          if (why.length < 24 || why === choice.text) problems.push(`${ex.id}/${choice.id} does not say why`);
+        }
+      }
+      for (const rung of [0, 1] as const) {
+        const texts = exercises.map((ex) => ex.hintLadder[rung]);
+        const shared = texts.filter((text, i) => texts.indexOf(text) !== i);
+        if (shared.length) problems.push(`${name} uses one hint for several exercises: ${shared[0]}`);
+      }
+    }
+    expect(problems, problems.join("\n")).toEqual([]);
+  });
+
   it("gives coding tasks a hint about that task", async () => {
     const pack = await loadContent();
     const problems: string[] = [];

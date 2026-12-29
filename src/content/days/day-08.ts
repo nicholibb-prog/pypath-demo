@@ -45,7 +45,7 @@ export const day08: DayContent = {
       }),
       choices: [
         { id: "a", text: "1, 2, 3", correct: true },
-        { id: "b", text: "1, 2, 3, 4", misconceptionId: "range.inclusive", whyWrong: "range(1, 4) stops before 4. The values are 1, 2, 3 — not 4." },
+        { id: "b", text: "1, 2, 3, 4", misconceptionId: "range.inclusive", whyWrong: "range(1, 4) stops before 4. The values are 1, 2, 3, not 4." },
         { id: "c", text: "0, 1, 2, 3, 4", misconceptionId: "range.inclusive", whyWrong: "This range starts at 1, not 0, and it still stops before 4. So 1, 2, 3." },
       ],
     },
@@ -67,7 +67,7 @@ export const day08: DayContent = {
         choices: [
           { id: "a", text: "3 lines, each lap", correct: true },
           { id: "b", text: "1 line: lap", misconceptionId: "loop.body.print", whyWrong: "The print is indented, so it repeats. range(3) is three turns, not one." },
-          { id: "c", text: "4 lines, because range includes 3", misconceptionId: "range.inclusive", whyWrong: "range(3) is 0, 1, 2 — three values. It does not include a fourth turn for 3." },
+          { id: "c", text: "4 lines, because range includes 3", misconceptionId: "range.inclusive", whyWrong: "range(3) is 0, 1, 2: three values. It does not include a fourth turn for 3." },
         ],
       },
     },
@@ -94,12 +94,12 @@ export const day08: DayContent = {
   learn: {
     bigIdea: "A for loop repeats an indented block once for each value range gives you.",
     plainEnglish:
-      "When you want the same idea several times — lap 1, lap 2, lap 3 — you do not paste print three times. You write for lap in range(1, 4): and indent the body. range never includes its stop value, so range(1, 4) is three laps, not four. After the loop, names like lap still hold the last value.",
+      "When you want the same idea several times (lap 1, lap 2, lap 3) you do not paste print three times. You write for lap in range(1, 4): and indent the body. range never includes its stop value, so range(1, 4) is three laps, not four. After the loop, names like lap still hold the last value.",
     analogy: {
       setup: "A coach clicks a lap counter that stops before the number written on the clipboard.",
       mapping: "range is the counter. The indented body is the swimmer’s lap. The stop number is the wall they do not pass.",
     },
-    whyItMatters: "Almost every later program — lists, files, quizzes — walks a sequence with for.",
+    whyItMatters: "Almost every later program (lists, files, quizzes) walks a sequence with for.",
     workedExample: {
       id: "d8-ex",
       title: "Three timed laps",
@@ -179,7 +179,7 @@ export const day08: DayContent = {
       }),
         choices: [
           { id: "a", text: "range(5)", correct: true },
-          { id: "b", text: "range(1, 5)", misconceptionId: "range.inclusive", whyWrong: "range(1, 5) is 1, 2, 3, 4 — four shouts, not five. range(5) is five turns." },
+          { id: "b", text: "range(1, 5)", misconceptionId: "range.inclusive", whyWrong: "range(1, 5) is 1, 2, 3, 4: four shouts, not five. range(5) is five turns." },
           { id: "c", text: "range(5 + 1) is required or you miss the last", misconceptionId: "offby.len", whyWrong: "You do not add 1 to get the last shout. range(5) already runs five times: 0 through 4." },
         ],
       },
@@ -326,7 +326,7 @@ export const day08: DayContent = {
         kind: "mcq",
         conceptIds: ["loop.var.scope"],
         title: "After the whistle",
-        prompt: "After for i in range(3): pass  — what is i?",
+        prompt: "After for i in range(3): pass. What is i?",
         estimatedMinutes: 1,
         hintLadder: ladder({
         nudge: "for i in range(3) finishes. What does i still point at?",
@@ -374,13 +374,13 @@ export const day08: DayContent = {
         nudge: "range(start, stop, step) jumps by step.",
         clue: "You want evens from 0 up to 6. Stop must be past 6.",
         partial: "for n in range(0, 7, 2):",
-        full: "for n in range(0, 7, 2):\n    print(n)\n# 0, 2, 4, 6 — 8 is not less than 7.",
+        full: "for n in range(0, 7, 2):\n    print(n)\n# 0, 2, 4, 6; 8 is not less than 7.",
       }),
     },
   ],
   tutor: {
     simpler:
-      "Write for n in range(how_many): then indent print. range(3) means 0, 1, 2 — three turns, stop not included.",
+      "Write for n in range(how_many): then indent print. range(3) means 0, 1, 2: three turns, stop not included.",
     anotherExample: {
       id: "d8-ex2",
       title: "Free-throw attempts",

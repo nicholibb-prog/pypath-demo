@@ -148,7 +148,7 @@ describe("levelUpOpenByDefault", () => {
 describe("pace feedback tone", () => {
   it("calm uses a gentler pass/fail headline than push", () => {
     expect(verdictHeadline("calm", true)).toBe("Nice work.");
-    expect(verdictHeadline("calm", false)).toBe("Not yet — you're close.");
+    expect(verdictHeadline("calm", false)).toBe("Not yet. You're close.");
     expect(verdictHeadline("push", true)).toBe("Correct.");
     expect(verdictHeadline("push", false)).toBe("Not yet.");
   });

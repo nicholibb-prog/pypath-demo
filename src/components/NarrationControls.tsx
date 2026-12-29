@@ -59,7 +59,7 @@ export function NarrationControls(): JSX.Element {
       ) : null}
       {unsupported && neural ? (
         <p className="text-sm" role="status">
-          The natural voice could not load, so your device voices are being used instead. Nothing is broken —
+          The natural voice could not load, so your device voices are being used instead. Nothing is broken:
           narration still works.
         </p>
       ) : null}
@@ -212,8 +212,9 @@ export function NarrationControls(): JSX.Element {
         Hearing nothing?{" "}
         <a className="underline" href={`${import.meta.env.BASE_URL}audio-test.html`}>
           Run the audio check
-        </a>{" "}
-        — a tone and a device voice, no model required.
+        </a>
+        .{" "}
+        It plays a tone and a device voice, no model required.
       </p>
     </section>
   );

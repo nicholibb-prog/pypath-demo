@@ -77,7 +77,7 @@ export function codeVerdictDetail(passed: boolean, result: RunResult): string {
     return result.tests?.length ? "Your code matched the hidden tests." : "That run finished without an error.";
   }
   if (result.timedOut) return result.stderr.trim() || "The run was stopped.";
-  if (result.tests?.some((t) => !t.passed)) return "A test failed — compare Expected and Actual in Output.";
-  if (result.stderr.trim()) return "The run hit an error — see Output for the details.";
-  return "A test failed or the run errored — check Output below.";
+  if (result.tests?.some((t) => !t.passed)) return "A test failed. Compare Expected and Actual in Output.";
+  if (result.stderr.trim()) return "The run hit an error. See Output for the details.";
+  return "A test failed or the run errored. Check Output below.";
 }
