@@ -103,7 +103,7 @@ if grep -q 'script-src[^;]*https\?://' public/_headers 2>/dev/null; then
 else
   pass "script-src grants no remote origin"
 fi
-if grep -q 'PYODIDE_INDEX = "/pyodide/"' src/runner/constants.ts 2>/dev/null; then
+if grep -qF 'PYODIDE_INDEX = `${import.meta.env?.BASE_URL ?? "/"}pyodide/`' src/runner/constants.ts 2>/dev/null; then
   pass "Pyodide is served from this origin"
 else
   fail "Pyodide still loads from a remote origin"
@@ -127,11 +127,13 @@ if grep -q 'localService === true' public/audio-test.js 2>/dev/null; then
 else
   fail "the audio check can speak through a cloud voice without consent"
 fi
-if git grep -nE 'serviceWorker' -- src public >/dev/null 2>&1; then
-  git grep -nE 'serviceWorker' -- src public
-  fail "a service worker is registered"
+if git grep -nE 'serviceWorker\.register' -- src public ':!src/offline/register.ts' >/dev/null 2>&1; then
+  git grep -nE 'serviceWorker\.register' -- src public ':!src/offline/register.ts'
+  fail "a second service worker is registered"
+elif grep -qE 'https?://' src/offline/service-worker.js; then
+  fail "the offline service worker names another site"
 else
-  pass "no service worker"
+  pass "the only service worker is the offline copy, and it stays on this site"
 fi
 
 echo "== build output =="

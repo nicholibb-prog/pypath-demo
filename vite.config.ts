@@ -214,7 +214,6 @@ export default defineConfig(({ command }) => ({
             if (id.includes("@codemirror") || id.includes("codemirror")) return "codemirror";
             if (id.includes("react-dom") || id.includes("/react/") || id.includes("\\react\\") || id.includes("scheduler"))
               return "react-vendor";
-            if (id.includes("zod")) return "zod";
           }
           // A few hundred bytes each and on nearly every page: one file compresses better than ten.
           const own = id.replaceAll("\\", "/").split("/src/")[1] ?? "";
@@ -222,11 +221,10 @@ export default defineConfig(({ command }) => ({
           if (/^(lib\/(a11y|interests|labels|reminders|theme)|learner\/(habit|model|path|scheduler)|components\/Flame)\.tsx?$/.test(own)) {
             return "helpers";
           }
-          // Keep the tiny hint helper out of the drills chunk so a day file
-          // does not download the whole drill bank.
-          if (id.includes("/content/ladder") || id.includes("\\content\\ladder")) return "ladder";
-          if (id.includes("/content/misconceptions") || id.includes("\\content\\misconceptions")) return "misconceptions";
-          if (id.includes("/content/drills") || id.includes("\\content\\drills")) return "drills";
+          // Every day file needs the tiny hint helper. It must not bring the drill bank with it.
+          if (/^content\/(ladder|day-loader)\.ts$/.test(own)) return "day-loader";
+          if (own === "content/misconceptions.ts") return "misconceptions";
+          if (own === "content/drills.ts") return "drills";
         },
       },
     },

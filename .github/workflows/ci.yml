@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # An optional voice package otherwise fetches several hundred MB of graphics card code on Linux.
+  ONNXRUNTIME_NODE_INSTALL_CUDA: skip
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint, types, tests, content, size
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run check:content
+      # The type check runs again inside this build. That is what `npm run build` ships with.
+      - run: npm run build
+      - run: npm run check:size
+      - name: Build for GitHub Pages
+        run: npm run build:pages
+        env:
+          VITE_BASE: /pypath-demo/
+      - run: npm run check:size -- dist-pages
+
+  browser:
+    name: Browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # Builds both versions itself: the default one, and the GitHub Pages one under /pypath-demo/.
+      - run: npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: ${{ failure() }}
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7

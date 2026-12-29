@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const dist = path.join(root, "dist");
+const dist = path.join(root, process.argv.slice(2).find((arg) => !arg.startsWith("--")) ?? "dist");
 const assets = path.join(dist, "assets");
 
 /** Limits in KB (1000 bytes) of gzip. Raise one only with a reason in the commit message. */

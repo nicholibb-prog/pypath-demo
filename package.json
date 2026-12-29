@@ -16,6 +16,7 @@
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "clean-install": "npm ci && npm run build && npm run preview",
     "lint": "eslint .",
+    "typecheck": "tsc -b",
     "test": "vitest run",
     "test:watch": "vitest",
     "check:size": "node scripts/check-size.mjs",
