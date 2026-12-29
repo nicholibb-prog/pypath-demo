@@ -10,6 +10,8 @@ describe("missing quotes advice", () => {
       "total=5\nprint(total)",
       'name = "Ada"\nprint(name)',
       "for item in cart:\n    print(item)",
+      "first, last = row\nprint(last)",
+      "for i, item in enumerate(cart):\n    print(item)",
     ]) {
       expect(read(code)?.id).not.toBe("missing-quotes");
     }

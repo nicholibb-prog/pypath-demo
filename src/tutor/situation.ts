@@ -97,7 +97,9 @@ function typoRead(token: string, suggestion: string, line: number | undefined, l
 
 function assigned(code: string, name: string): boolean {
   const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`(?:^|\\n)\\s*(?:for\\s+)?${escaped}(?:\\s*=(?!=)|\\s+in\\b)`).test(code);
+  // Covers `x = 1`, `a, x = row`, `for x in xs` and `for i, x in pairs`, but not `x == 1`.
+  const others = "[\\w ,*]*";
+  return new RegExp(`(?:^|\\n)\\s*(?:for\\s+)?(?:${others},\\s*)?${escaped}(?:\\s*,${others})?(?:\\s*=(?!=)|\\s+in\\b)`).test(code);
 }
 
 function missingQuotesRead(name: string, line: number | undefined): AttemptRead {
