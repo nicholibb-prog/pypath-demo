@@ -2,6 +2,7 @@
  * Runs every lesson program in the same Python the app ships (Pyodide), with the app's own grader.
  *   - every reference solution passes its own tests, and every starter fails them
  *   - every accepted ordering is accepted, and no other ordering that works is turned away
+ *   - the tutor never finds a slip in a program that works
  *   - every "what prints?" answer, trace and worked example matches what Python really does
  */
 import { loadPyodide } from "pyodide";
@@ -82,7 +83,15 @@ await withAppModules(async (load) => {
   const harness = await load("runner/harness.ts");
   const { gradeCodeResult, gradeNonCode, normalizeTraceValue, parsonsCode } = await load("tutor/grade.ts");
   const { solutionCode } = await load("tutor/solution.ts");
+  const { readAttempt } = await load("tutor/situation.ts");
   const squash = (text) => harness.normalizeOut(text).replace(/\s+/g, " ").trim();
+
+  /** Whatever the tutor would say about a program that works is wrong. */
+  const tutorIsQuiet = (id, code) => {
+    count("working programs read by the tutor");
+    const read = readAttempt({ code, hintLevel: 0 });
+    if (read) problems.push(`${id}: the tutor finds a slip in a working program: ${read.nextStep}`);
+  };
 
   /** Same steps as pressing Submit on a code exercise. */
   const submit = (ex, code) => {
@@ -107,6 +116,7 @@ await withAppModules(async (load) => {
       count("reference solutions");
       const solved = submit(ex, ex.referenceSolution ?? "");
       if (!solved.passed) bad(`the reference solution fails. ${solved.detail}`);
+      tutorIsQuiet(ex.id, ex.referenceSolution ?? "");
       if (submit(ex, ex.starterCode ?? "").passed) bad("the starter passes without a change");
     }
 
@@ -117,6 +127,7 @@ await withAppModules(async (load) => {
       if (gradeNonCode(ex, ex.starterCode).passed) bad("the starter passes without a change");
       const { stderr } = run(code, { stdin: "1\n1\n1\n" }, harness);
       if (stderr) bad(`the filled-in program stops: ${stderr.trim().split("\n").pop()}`);
+      tutorIsQuiet(ex.id, code);
     }
 
     const choices = ex.predict?.choices ?? ex.choices;
@@ -125,7 +136,8 @@ await withAppModules(async (load) => {
       const right = choices.filter((c) => c.correct);
       if (right.length !== 1) bad(`${right.length} choices are marked correct`);
       if (ex.predict) {
-        const { stdout } = run(ex.predict.code, {}, harness);
+        const { stdout, stderr } = run(ex.predict.code, {}, harness);
+        if (!stderr) tutorIsQuiet(ex.id, ex.predict.code);
         const matches = (c) => squash(c.text) === squash(stdout);
         const tempting = choices.find((c) => !c.correct && c.text === harness.normalizeOut(stdout));
         if (tempting) bad(`"${tempting.text}" is marked wrong, but that is what Python prints`);
@@ -136,6 +148,7 @@ await withAppModules(async (load) => {
     if (ex.trace) {
       count("traces");
       const { names } = run(ex.trace.code, {}, harness);
+      tutorIsQuiet(ex.id, ex.trace.code);
       const repr = py.globals.get("repr");
       for (const [name, value] of Object.entries(ex.trace.finalLocals)) {
         const real = names.has(name) ? repr(names.get(name)) : "(not set)";
@@ -156,6 +169,7 @@ await withAppModules(async (load) => {
       if (wanted.every((out) => out.startsWith("stopped"))) bad(`the solution stops. ${wanted[0]}`);
       for (const order of [solution, ...alternatives]) {
         count("accepted orderings");
+        tutorIsQuiet(ex.id, parsonsCode(ex, order));
         if (!gradeNonCode(ex, order).passed) bad(`an accepted order is turned away: ${order.join(" ")}`);
         if (behaviour(order).join("\0") !== wanted.join("\0")) bad(`an accepted order does something else: ${order.join(" ")}`);
       }
@@ -171,6 +185,7 @@ await withAppModules(async (load) => {
     for (const example of [day.learn.workedExample, day.tutor.anotherExample]) {
       if (example.precomputedOutput === undefined) continue;
       count("worked example outputs");
+      tutorIsQuiet(example.id, example.code);
       const { stdout } = run(example.code, { files: EXAMPLE_FILES[example.id] }, harness);
       if (squash(stdout) !== squash(example.precomputedOutput)) {
         problems.push(`${example.id}: shows "${squash(example.precomputedOutput)}" but prints "${squash(stdout)}"`);
