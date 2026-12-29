@@ -218,6 +218,7 @@ export const day13: DayContent = {
           { id: "p8", text: "print(total)", indent: 1, distractor: true, misconceptionId: "loop.body.print" },
         ],
         solution: ["p1", "p2", "p3", "p4", "p5", "p6"],
+        alternatives: [["p1", "p3", "p2", "p4", "p5", "p6"], ["p2", "p1", "p3", "p4", "p5", "p6"], ["p2", "p3", "p1", "p4", "p5", "p6"], ["p3", "p1", "p2", "p4", "p5", "p6"], ["p3", "p2", "p1", "p4", "p5", "p6"]],
       },
     },
     {

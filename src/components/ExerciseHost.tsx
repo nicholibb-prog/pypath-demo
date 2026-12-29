@@ -359,6 +359,8 @@ export function ExerciseHost({
         if (my !== gradeGen.current) return;
         const graded = gradeCodeResult(result, {
           runnerUnavailable: runnerAdapter.status().kind === "unavailable",
+          exercise: ex,
+          code: draft,
         });
         if (!result || result.blocked || graded.blocked === "unavailable" || graded.blocked === "needs-input") {
           if (graded.blocked === "needs-input") {
@@ -376,7 +378,8 @@ export function ExerciseHost({
         const dets = detectMisconceptions({
           code: draft,
           traceback: result.stderr,
-        });
+          // The program works; only talk about the change this exercise is for.
+        }).filter((d) => !graded.unmetRule || ex.conceptIds.includes(d.id));
         const misconceptionIds = dets.map((d) => d.id);
         let failures = fails;
         let sameCount: number | undefined;
@@ -405,7 +408,7 @@ export function ExerciseHost({
             }),
           );
         }
-        finishGrade(passed, codeVerdictDetail(passed, result), misconceptionIds, failures, {
+        finishGrade(passed, graded.unmetRule ? graded.detail : codeVerdictDetail(passed, result), misconceptionIds, failures, {
           code: draft,
           stderr: result.stderr,
           sameMistakeCount: sameCount,

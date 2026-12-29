@@ -250,6 +250,7 @@ export const day11: DayContent = {
           { id: "p7", text: "roster.append(\"Kai\")", indent: 0, distractor: true, misconceptionId: "list.alias" },
         ],
         solution: ["p1", "p2", "p3", "p4", "p5"],
+        alternatives: [["p1", "p2", "p4", "p3", "p5"], ["p1", "p4", "p2", "p3", "p5"]],
       },
     },
 {

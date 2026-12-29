@@ -191,6 +191,7 @@ export const day25: DayContent = {
           { id: "p6", text: "print(data[0])", indent: 0, distractor: true, misconceptionId: "dict.order.index" },
         ],
         solution: ["p1", "p2", "p3", "p4"],
+        alternatives: [["p2", "p1", "p3", "p4"]],
       },
     },
     {

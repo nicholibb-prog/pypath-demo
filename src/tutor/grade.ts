@@ -64,12 +64,30 @@ export function ideaMentioned(text: string, idea: string): boolean {
   return aliases.some((alias) => paraphraseHit(text, alias));
 }
 
+/** Drop comments, so a note such as "# missing: x = 1" never counts as the learner's code. A # inside quotes stays. */
+export function withoutComments(code: string): string {
+  return code.replace(/("""|''')[\s\S]*?\1|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|#[^\n]*/g, (part) =>
+    part.startsWith("#") ? "" : part,
+  );
+}
+
 function compactCode(s: string): string {
-  return s.replace(/\r\n/g, "\n").replace(/'/g, '"').replace(/\s+/g, "");
+  return withoutComments(s).replace(/\r\n/g, "\n").replace(/'/g, '"').replace(/\s+/g, "");
 }
 
 function sameIds(order: string[], solution: string[]): boolean {
   return order.length === solution.length && order.every((id, i) => id === solution[i]);
+}
+
+/** The usual order, or another one that works just as well. */
+export function acceptedOrders(ex: Exercise): string[][] {
+  return ex.parsons ? [ex.parsons.solution, ...(ex.parsons.alternatives ?? [])] : [];
+}
+
+/** What the task asked for in the code itself, when the output alone cannot show it. Returns the first rule not met. */
+export function unmetCodeRule(ex: Exercise | undefined, code: string): string | undefined {
+  const source = withoutComments(code);
+  return ex?.codeRules?.find((rule) => !new RegExp(rule.mustMatch).test(source))?.message;
 }
 
 function gradeChoice(
@@ -143,14 +161,14 @@ export function gradeNonCode(
   if (ex.kind === "parsons" && ex.parsons) {
     const order = Array.isArray(answer) ? (answer as string[]) : [];
     const solution = ex.parsons.solution;
-    const passed = sameIds(order, solution);
+    const passed = acceptedOrders(ex).some((accepted) => sameIds(order, accepted));
     const extra = order.filter((id) => ex.parsons!.blocks.find((b) => b.id === id)?.distractor);
     const missing = solution.filter((id) => !order.includes(id));
     const misconceptionIds = extra
       .map((id) => ex.parsons!.blocks.find((b) => b.id === id)?.misconceptionId)
       .filter((x): x is string => Boolean(x));
-    let detail = "The order does not match the usual solution.";
-    if (passed) detail = "Common-form solution. Nice.";
+    let detail = "That order does not match yet. Ask what has to exist before each line can run.";
+    if (passed) detail = "That order works. Nice.";
     else if (!order.length) detail = "Put the real lines back into the program, then Submit.";
     else if (extra.length && missing.length) detail = "Leave out the extra line and include every needed line.";
     else if (extra.length) detail = "A line that does not belong is still in the program.";
@@ -193,11 +211,16 @@ export interface CodeGrade {
   misconceptionIds: string[];
   /** Set when the attempt should not count as a wrong program. */
   blocked?: "unavailable" | "needs-input" | "timeout";
+  /** The output is right, but the change the task asked for is not in the code. */
+  unmetRule?: boolean;
 }
 
 const UNAVAILABLE_STDERR = /unavailable|could not start|blocked the Python|Web Worker|offline first load|Precomputed examples|quizzes still work/i;
 
-export function gradeCodeResult(result: RunResult | null | undefined, opts?: { runnerUnavailable?: boolean }): CodeGrade {
+export function gradeCodeResult(
+  result: RunResult | null | undefined,
+  opts?: { runnerUnavailable?: boolean; exercise?: Exercise; code?: string },
+): CodeGrade {
   if (!result) {
     return { passed: false, misconceptionIds: [], detail: "Python did not return a result. Check the output panel." };
   }
@@ -219,6 +242,8 @@ export function gradeCodeResult(result: RunResult | null | undefined, opts?: { r
   }
   if (result.tests && result.tests.length > 0) {
     const passed = result.tests.every((t) => t.passed);
+    const unmet = passed && opts?.code !== undefined ? unmetCodeRule(opts.exercise, opts.code) : undefined;
+    if (unmet) return { passed: false, misconceptionIds: [], detail: unmet, unmetRule: true };
     return {
       passed,
       misconceptionIds: [],

@@ -172,19 +172,19 @@ export const DRILLS: Exercise[] = [
     kind: "parsons",
     conceptIds: ["if.else"],
     title: "Sign check",
-    prompt: "Print pos if n > 0 else nonpos. n is already set.",
+    prompt: "Set n to 2. Print pos if n is above 0, else print nonpos. Leave out the line that uses a single =.",
     estimatedMinutes: 3,
-    starterCode: "n = 2",
     hintLadder: L,
     parsons: {
       blocks: [
+        { id: "n", text: "n = 2", indent: 0 },
         { id: "a", text: "if n > 0:", indent: 0 },
         { id: "b", text: "print(\"pos\")", indent: 1 },
         { id: "c", text: "else:", indent: 0 },
         { id: "d", text: "print(\"nonpos\")", indent: 1 },
         { id: "e", text: "if n = 0:", indent: 0, distractor: true, misconceptionId: "assign.eq" },
       ],
-      solution: ["a", "b", "c", "d"],
+      solution: ["n", "a", "b", "c", "d"],
     },
   },
 ];

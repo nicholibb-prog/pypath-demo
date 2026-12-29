@@ -157,6 +157,12 @@ export const day20: DayContent = {
           expectedStdout: "15\n",
         },
       ],
+      codeRules: [
+        {
+          mustMatch: "\\bwith\\s+open\\s*\\(",
+          message: "The total is right, but the file is never closed. Start the block with: with open(\"expenses.txt\") as f:",
+        },
+      ],
       referenceSolution:
         "total = 0\nwith open(\"expenses.txt\") as f:\n    for line in f:\n        parts = line.split()\n        total = total + int(parts[1])\nprint(total)",
       hintLadder: ladder({

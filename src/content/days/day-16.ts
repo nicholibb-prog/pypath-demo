@@ -191,6 +191,7 @@ export const day16: DayContent = {
           { id: "p7", text: "print(slower)", indent: 0, distractor: true, misconceptionId: "func.call.paren" },
         ],
         solution: ["p1", "p2", "p3", "p4", "p5"],
+        alternatives: [["p3", "p1", "p2", "p4", "p5"]],
       },
     },
     {

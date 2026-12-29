@@ -158,6 +158,12 @@ export const day19: DayContent = {
         { id: "t1", files: { "journal.txt": "rain\n" }, expectedStdout: "rain\n" },
         { id: "t2", expectedStdout: "missing\n" },
       ],
+      codeRules: [
+        {
+          mustMatch: "except[^:\\n]*FileNotFoundError",
+          message: "The output is right, but the net is still too wide. Name the error: except FileNotFoundError:",
+        },
+      ],
       referenceSolution:
         "try:\n    with open(\"journal.txt\") as f:\n        print(f.read())\nexcept FileNotFoundError:\n    print(\"missing\")",
       hintLadder: ladder({

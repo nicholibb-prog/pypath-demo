@@ -157,7 +157,7 @@ test("day 1 through a later day covers every exercise kind", async ({ page }) =>
   await card.getByRole("button", { name: /Next challenge/i }).click();
 
   await expect(page.getByText(/Challenge 2 of 3/i)).toBeVisible();
-  card = await showMe(page, /Put the lines in order/i, /Common-form solution/i);
+  card = await showMe(page, /Put the lines in order/i, /That order works/i);
   await card.getByRole("button", { name: /Next challenge/i }).click();
 
   await expect(page.getByText(/Challenge 3 of 3/i)).toBeVisible();
@@ -297,7 +297,7 @@ test("when Pyodide cannot start, non-run kinds still pass and code is saved", as
 
   let card = await showMe(page, /Finish the greeting/i, /Those lines are in/i);
   await card.getByRole("button", { name: /Next challenge/i }).click();
-  card = await showMe(page, /Put the lines in order/i, /Common-form solution/i);
+  card = await showMe(page, /Put the lines in order/i, /That order works/i);
   await card.getByRole("button", { name: /Next challenge/i }).click();
 
   await expect(page.getByRole("heading", { name: /Your first blank editor/i })).toBeVisible();
