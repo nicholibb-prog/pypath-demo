@@ -40,6 +40,8 @@ describe("missing quotes advice", () => {
       "print(None)",
       "print(True)",
       "print(__name__)",
+      "print(hex)",
+      "print(bytes)",
     ]) {
       expect(read(code), code).toBeNull();
     }
@@ -87,5 +89,48 @@ describe("missing quotes advice", () => {
     expect(read("print(hello)")?.id).toBe("missing-quotes");
     expect(read("total = 5\nprint(hello)", "hello")?.id).toBe("missing-quotes");
     expect(read("if hello == 5:\n    print(hello)")?.id).toBe("missing-quotes");
+  });
+
+  it("asks for quotes around a plain word that only looks a little like Python", () => {
+    for (const [code, word] of [
+      ["print(tea)", "tea"],
+      ["print(Dev)", "Dev"],
+      ["name = input(name_please)", "name_please"],
+      ["answer = input()\nif answer == yes:\n    print('ok')", "yes"],
+      ["pet = cat", "cat"],
+      ["drink = mint", "mint"],
+      ["print(tree)", "tree"],
+      ["print(nine)", "nine"],
+      ["print(stir)", "stir"],
+      ["prices = {'rice': 2}\nprint(prices[rice])", "rice"],
+    ] as const) {
+      const found = read(code, word);
+      expect(found?.id, code).toBe("missing-quotes");
+      expect(found?.nextStep).toBe(`Put quote marks around ${word}, then run again.`);
+    }
+    expect(read("print(tea)")?.id).toBe("missing-quotes");
+  });
+
+  it("still knows a real slip in one of Python's own words", () => {
+    for (const [code, slip, meant] of [
+      ["pint('hi')", "pint", "print"],
+      ["pritn('hi')", "pritn", "print"],
+      ["Print('hi')", "Print", "print"],
+      ["x = imput()", "imput", "input"],
+      ["print(lne([1]))", "lne", "len"],
+      ["print(lenn([1]))", "lenn", "len"],
+      ["for i in rnage(3):\n    print(i)", "rnage", "range"],
+      ["words = ['1']\nprint(list(map(itn, words)))", "itn", "int"],
+      ["ready = true", "true", "True"],
+      ["ready = Flase", "Flase", "False"],
+      ["ready = Tru", "Tru", "True"],
+      ["best = none", "none", "None"],
+    ] as const) {
+      expect(read(code, slip)?.nextStep, code).toBe(`Change ${slip} to ${meant}, then run again.`);
+    }
+    expect(read("pets = []\npets.appned('cat')")?.nextStep).toMatch(/to append/);
+    // Two slips away is another word, also when it is called.
+    expect(read("tea(1)", "tea")).toBeNull();
+    expect(read("ridge(1)", "ridge")).toBeNull();
   });
 });

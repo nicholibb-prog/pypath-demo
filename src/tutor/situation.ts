@@ -55,28 +55,31 @@ export function editDistance(a: string, b: string): number {
   return prev[b.length] ?? a.length;
 }
 
-/** A near miss of a beginner builtin, or a case slip such as `Print` / `true`. */
-export function nearestBuiltin(name: string): string | null {
-  if (name.length < 3) return null;
-  const lower = name.toLowerCase();
-  let caseHit: string | null = null;
-  for (const word of BUILTINS) {
-    if (word === name) return null;
-    if (word.toLowerCase() === lower) caseHit = word;
-  }
-  if (caseHit) return caseHit;
+/** Built-in words that stand on their own. All the others only make sense as a call, such as `len(...)`. */
+const BUILTIN_VALUES: readonly string[] = ["True", "False", "None"];
 
-  let best: string | null = null;
-  let bestDist = 3;
-  for (const word of BUILTINS) {
-    const dist = editDistance(lower, word.toLowerCase());
-    const close = dist === 1 || (dist === 2 && name.length === word.length);
-    if (close && dist < bestDist) {
-      best = word;
-      bestDist = dist;
-    }
-  }
-  return best;
+/** Two letters that stand next to each other changed places, as in `pritn`. */
+function isSwappedPair(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  const at = [...a].findIndex((letter, i) => letter !== b[i]);
+  return at >= 0 && a[at] === b[at + 1] && a[at + 1] === b[at] && a.slice(at + 2) === b.slice(at + 2);
+}
+
+/**
+ * The beginner builtin that `name` is one small slip away from, or a case slip such as `Print` / `true`.
+ * Short words are one letter away from a lot of things, so `tea` is a word and not `len`. A word that is
+ * not called can only be True, False or None, and never by another letter: `tree` is a word and not `True`.
+ */
+export function nearestBuiltin(name: string, called: boolean): string | null {
+  if (name.length < 3 || (BUILTINS as readonly string[]).includes(name)) return null;
+  const words = called ? BUILTINS : BUILTIN_VALUES;
+  const typed = name.toLowerCase();
+  const find = (matches: (word: string) => boolean) => words.find((word) => matches(word.toLowerCase())) ?? null;
+  const oneLetter = (word: string) =>
+    editDistance(typed, word) === 1 &&
+    (typed.length >= 4 || word.startsWith(typed)) &&
+    (called || (typed.length !== word.length && typed[0] === word[0]));
+  return find((word) => word === typed) ?? find((word) => isSwappedPair(typed, word)) ?? find(oneLetter);
 }
 
 function where(line: number | undefined): string {
@@ -95,13 +98,15 @@ function typoRead(token: string, suggestion: string, line: number | undefined, l
   };
 }
 
-/** Python's own names that a beginner program may use. Never a missing quote and never a misspelling. */
+/** Python's own names. Never a missing quote and never a misspelling. */
 const PYTHON_NAMES = new Set(
   (
-    "True False None Exception abs all any bool chr dict dir divmod enumerate filter float format help id input int " +
-    "isinstance iter len list map max min next object open ord pow print range repr reversed round set sorted str sum " +
-    "super tuple type zip and as assert break class continue def del elif else except finally for from global if import " +
-    "in is lambda nonlocal not or pass raise return try while with yield"
+    "True False None Ellipsis NotImplemented Exception StopIteration KeyboardInterrupt abs all any ascii bin bool " +
+    "bytearray bytes callable chr classmethod compile complex delattr dict dir divmod enumerate eval exec filter float " +
+    "format frozenset getattr globals hasattr hash help hex id input int isinstance issubclass iter len list locals map " +
+    "max memoryview min next object oct open ord pow print property range repr reversed round set setattr slice sorted " +
+    "staticmethod str sum super tuple type vars zip and as assert break class continue def del elif else except finally " +
+    "for from global if import in is lambda nonlocal not or pass raise return try while with yield"
   ).split(" "),
 );
 
@@ -165,7 +170,9 @@ function misspelledFrom(token: string, names: Set<string>): string | null {
     let distance = editDistance(token.toLowerCase(), name.toLowerCase());
     if (distance === 2 && letters(token) === letters(name)) distance = 1; // Two letters swapped.
     const size = Math.max(token.length, name.length);
-    const close = distance === 0 || (distance === 1 && size >= 3) || (distance === 2 && size >= 6);
+    // Two slips need two long words, so `rice` next to `prices` stays a word.
+    const long = size >= 6 && Math.min(token.length, name.length) >= 5;
+    const close = distance === 0 || (distance === 1 && size >= 3) || (distance === 2 && long);
     // item1 and item2 are two names, not one name with a slip.
     if (!close || (distance > 0 && withoutDigits(token) === withoutDigits(name))) continue;
     if (distance < bestDistance) {
@@ -186,8 +193,9 @@ function misspelledRead(token: string, name: string, line: number | undefined): 
 
 const escaped = (name: string) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+/** `len(x)`, and `map(int, words)`, where the function is handed over without being called. */
 function isCalled(code: string, name: string): boolean {
-  return new RegExp(`(?:^|[^\\w.])${escaped(name)}\\s*\\(`).test(withoutText(code));
+  return new RegExp(`(?:^|[^\\w.])(?:${escaped(name)}\\s*\\(|(?:map|filter)\\s*\\(\\s*${escaped(name)}\\s*,)`).test(withoutText(code));
 }
 
 /** Only a word that stands alone can be text without its quotes. `total(2)`, `math.pi` and `row[0]` need something else. */
@@ -248,7 +256,7 @@ export function classifyUtterance(utterance: string): "why" | "give-up" | "short
 /** The first call in the code. A method keeps its dot, because only `append` can be a slip there. */
 function bareCall(code: string): string | null {
   const match = code.match(/(\.\s*)?\b([A-Za-z_][A-Za-z0-9_]*)\s*\(/);
-  if (!match?.[2] || (match[1] && nearestBuiltin(match[2]) !== "append")) return null;
+  if (!match?.[2] || (match[1] && nearestBuiltin(match[2], true) !== "append")) return null;
   return match[2];
 }
 
@@ -285,23 +293,23 @@ export function readAttempt(opts: {
   if (named?.[1] && !known(named[1])) {
     const token = named[1];
     const slip = misspelled(token);
-    const suggestion = nearestBuiltin(token);
-    // `pint(...)` is print, whatever else the program holds. `price` next to `prices` is not print.
-    const slipOfBuiltin = suggestion && isCalled(code, token) && editDistance(token.toLowerCase(), suggestion.toLowerCase()) <= 1;
-    if (suggestion && (!slip || slipOfBuiltin)) return typoRead(token, suggestion, line, opts.hintLevel);
+    const called = isCalled(code, token);
+    const suggestion = nearestBuiltin(token, called);
+    // `pint(...)` is print, whatever else the program holds.
+    if (suggestion && (!slip || called)) return typoRead(token, suggestion, line, opts.hintLevel);
     const read = slip ?? unquoted(token);
     if (read) return read;
   }
 
   const call = bareCall(code);
   if (call && !known(call)) {
-    const suggestion = nearestBuiltin(call);
+    const suggestion = nearestBuiltin(call, true);
     if (suggestion) return typoRead(call, suggestion, line, opts.hintLevel);
   }
 
   const bare = quotedBare(code);
   if (bare && !known(bare)) {
-    const read = misspelled(bare) ?? (nearestBuiltin(bare) ? null : unquoted(bare));
+    const read = misspelled(bare) ?? (nearestBuiltin(bare, false) ? null : unquoted(bare));
     if (read) return read;
   }
 
