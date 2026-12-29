@@ -16,6 +16,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "check:content": "node scripts/check-content.mjs",
     "prepare": "git config core.hooksPath .githooks || true",
     "audit:local": "bash scripts/local-only-audit.sh",
     "e2e": "playwright test"
