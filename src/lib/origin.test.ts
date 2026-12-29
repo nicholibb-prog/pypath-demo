@@ -34,6 +34,10 @@ describe("describeOriginMismatch", () => {
     }
   });
 
+  it("is quiet on a hosted copy", () => {
+    expect(describeOriginMismatch("https://nicholibb-prog.github.io/pypath-demo/today")).toBeNull();
+  });
+
   it("warns when the address cannot be parsed", () => {
     expect(describeOriginMismatch("not a url")).toContain("http://127.0.0.1:4173");
   });
