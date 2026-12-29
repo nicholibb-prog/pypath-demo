@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { RunResult } from "../interfaces/runner";
 import type { WorkerIn, WorkerOut } from "./protocol";
 import { PyodideAdapter, type PyodideWorkerHandle } from "./pyodide-adapter";
@@ -23,9 +23,9 @@ class FakeWorker implements PyodideWorkerHandle {
   }
 }
 
-function adapterWith(workers: FakeWorker[]) {
+function adapterWith(workers: FakeWorker[], isolated = false) {
   return new PyodideAdapter({
-    isolated: false,
+    isolated,
     createWorker: () => {
       const worker = new FakeWorker();
       workers.push(worker);
@@ -148,5 +148,64 @@ describe("PyodideAdapter", () => {
     if (!runMsg || runMsg.type !== "run") throw new Error("missing run");
     workers[0]!.emit({ type: "result", id: runMsg.id, result: passed });
     await expect(pending).resolves.toMatchObject({ ok: true, stdout: "1\n" });
+  });
+
+  describe("the time limit around input()", () => {
+    afterEach(() => void vi.useRealTimers());
+
+    async function started(isolated: boolean, code: string) {
+      vi.useFakeTimers();
+      const workers: FakeWorker[] = [];
+      const adapter = adapterWith(workers, isolated);
+      await adapter.init();
+      let result: RunResult | undefined;
+      void adapter.run(code, { timeoutMs: 5_000 }).then((r) => (result = r));
+      await vi.advanceTimersByTimeAsync(0);
+      const ask = () => workers[0]!.emit({ type: "need-input", prompt: "", stdout: "" });
+      return { adapter, workers, ask, result: () => result };
+    }
+
+    it("stops an endless loop after an answer, with the true reason", async () => {
+      const { adapter, ask, result } = await started(true, "name = input()\nwhile True:\n    pass");
+      ask();
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(result()).toBeUndefined();
+      adapter.provideInput("Maya");
+      await vi.advanceTimersByTimeAsync(4_900);
+      expect(result()).toBeUndefined();
+      await vi.advanceTimersByTimeAsync(200);
+      expect(result()).toMatchObject({ timedOut: true, durationMs: 5_000 });
+      expect(result()?.stderr).toBe("Stopped after 5 seconds. Infinite loop? Check your while condition on line 2.");
+      expect(adapter.status().kind).toBe("ready");
+    });
+
+    it("counts no waiting time, also with one question after another", async () => {
+      const { adapter, workers, ask, result } = await started(true, "while True:\n    input()");
+      for (let i = 0; i < 4; i += 1) {
+        ask();
+        await vi.advanceTimersByTimeAsync(30_000);
+        adapter.provideInput("x");
+        await vi.advanceTimersByTimeAsync(2_000);
+      }
+      expect(result()).toBeUndefined();
+      workers[0]!.emit({ type: "result", id: 1, result: passed });
+      await vi.advanceTimersByTimeAsync(400_000);
+      expect(result()).toMatchObject({ ok: true });
+    });
+
+    it("stops a question that nobody answers, and says so", async () => {
+      const { ask, result } = await started(true, "input()");
+      ask();
+      await vi.advanceTimersByTimeAsync(179_000);
+      expect(result()).toBeUndefined();
+      await vi.advanceTimersByTimeAsync(1_100);
+      expect(result()?.stderr).toMatch(/^Stopped after waiting for input\(\)/);
+    });
+
+    it("stops an endless loop without shared memory, where the answer starts the program again", async () => {
+      const { result } = await started(false, "name = input()\nwhile True:\n    pass");
+      await vi.advanceTimersByTimeAsync(5_100);
+      expect(result()?.stderr).toMatch(/^Stopped after 5 seconds.*line 2/);
+    });
   });
 });

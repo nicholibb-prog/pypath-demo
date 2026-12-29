@@ -103,6 +103,8 @@ export function ExerciseHost({
   const [runnerKind, setRunnerKind] = useState(runnerAdapter.status().kind);
   const gradeGen = useRef(0);
   const submitLock = useRef(false);
+  // Without shared memory, every answer runs the program again with all answers so far. A fresh Run forgets them.
+  const answersSoFar = useRef<string | undefined>(undefined);
   const queuedSubmit = useRef(false);
   const submitRef = useRef<() => Promise<void>>(async () => {});
   const lastGraded = useRef<{ key: string; passed: boolean } | null>(null);
@@ -193,7 +195,7 @@ export function ExerciseHost({
   const showMeNoteId = useId();
   const canShowAnswer = showJustShowMe(paceMode, hintsShown);
 
-  async function runCode(code: string, queueOverride?: string, useTests = false) {
+  async function runCode(code: string, answers?: string, useTests = false) {
     if (requirePredict && !predicted) return;
     const live = runnerAdapter.status();
     if (live.kind !== "ready" && live.kind !== "running") {
@@ -217,7 +219,8 @@ export function ExerciseHost({
     setLiveStdout("");
     setOutput(null);
     try {
-      const queueText = queueOverride !== undefined ? queueOverride : queued;
+      if (!useTests) answersSoFar.current = answers;
+      const queueText = answersSoFar.current ?? queued;
       const result = await runnerAdapter.run(code, {
         timeoutMs,
         // Run is exploratory (inline input()). Submit grades with hidden tests + stdin.
@@ -261,12 +264,11 @@ export function ExerciseHost({
       setLiveStdout((prev) => `${prev}${line}\n`);
       return;
     }
-    // terminate-only / EOF path: append to queue and re-run (exploratory, no tests)
+    // terminate-only / EOF path: add the answer and re-run (exploratory, no tests)
     // Every answer ends its own line, so an empty answer counts as one too.
-    const nextQueue = `${queued}${queued && !queued.endsWith("\n") ? "\n" : ""}${line}\n`;
-    setQueued(nextQueue);
+    const before = answersSoFar.current ?? queued;
     setAwaitingInput(false);
-    void runCode(draft, nextQueue, false);
+    void runCode(draft, `${before}${before && !before.endsWith("\n") ? "\n" : ""}${line}\n`, false);
   }
 
   function showLocal(detail: string, tone: VerdictTone) {
@@ -641,7 +643,10 @@ export function ExerciseHost({
               className="min-h-16 rounded-xl border p-2 font-mono"
               style={{ borderColor: "var(--line)", background: "var(--bg-elev)" }}
               value={queued}
-              onChange={(e) => setQueued(e.target.value)}
+              onChange={(e) => {
+                answersSoFar.current = undefined;
+                setQueued(e.target.value);
+              }}
             />
           </label>
         </div>

@@ -294,6 +294,41 @@ describe("ExerciseHost", () => {
     expect(screen.getByLabelText("Program output")).toHaveTextContent("hi");
   });
 
+  it("without shared memory, a fresh Run asks again, and Submit still gets the answers", async () => {
+    const waiting: RunResult = { ...passedRun(), ok: false, stdout: "", tests: undefined, needsInput: true, inputPrompt: "input()" };
+    const done: RunResult = { ...passedRun(), tests: undefined };
+    const { run } = runner;
+    run.mockResolvedValueOnce(waiting).mockResolvedValueOnce(done).mockResolvedValueOnce(done).mockResolvedValueOnce(waiting).mockResolvedValue(done);
+    host(make("blank"), { draft: "print(input())" });
+    const answer = async (text: string) => {
+      fireEvent.change(await screen.findByTestId("inline-input"), { target: { value: text } });
+      fireEvent.click(screen.getByTestId("inline-input-send"));
+      await waitFor(() => expect(screen.getByRole("button", { name: "Run" })).toBeEnabled());
+    };
+    fireEvent.click(screen.getByRole("button", { name: "Run" }));
+    await answer("Ada");
+    expect(screen.getByLabelText(/Queued inputs/)).toHaveValue("");
+    fireEvent.click(screen.getByRole("button", { name: "Submit" }));
+    await waitFor(() => expect(run).toHaveBeenCalledTimes(3));
+    expect(run.mock.calls[2]![1].queuedInputs).toEqual(["Ada"]);
+    await waitFor(() => expect(screen.getByRole("button", { name: "Run" })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: "Run" }));
+    await answer("Grace");
+    expect(run.mock.calls.slice(3).map(([, options]) => options.stdin)).toEqual([undefined, "Grace\n"]);
+  });
+
+  it("keeps the inputs that the learner prepared for every Run", async () => {
+    runner.run.mockResolvedValue({ ...passedRun(), tests: undefined });
+    host(make("blank"), { draft: "print(input())" });
+    fireEvent.change(screen.getByLabelText(/Queued inputs/), { target: { value: "Ada" } });
+    for (const times of [1, 2]) {
+      fireEvent.click(screen.getByRole("button", { name: "Run" }));
+      await waitFor(() => expect(runner.run).toHaveBeenCalledTimes(times));
+      await waitFor(() => expect(screen.getByRole("button", { name: "Run" })).toBeEnabled());
+    }
+    expect(runner.run.mock.calls.map(([, options]) => options.stdin)).toEqual(["Ada", "Ada"]);
+  });
+
   it("makes Stop look switched off while nothing runs", () => {
     host(make("blank"), { draft: "print(1)" });
     const stop = screen.getByRole("button", { name: /^Stop/ });
