@@ -6,12 +6,17 @@ import type { WorkerIn, WorkerOut } from "./protocol";
 
 type LoadPyodide = (opts: { indexURL: string }) => Promise<Pyodide>;
 
+interface PyNamespace {
+  set: (name: string, v: unknown) => void;
+  destroy: () => void;
+}
+
 interface Pyodide {
   setInterruptBuffer(buf: Uint8Array | Int32Array): void;
   setStdin(opts: { stdin?: () => string | undefined; read?: (buf: Uint8Array) => number }): void;
   setStdout(opts: { batched?: (s: string) => void; write?: (buf: Uint8Array) => number }): void;
   setStderr(opts: { batched?: (s: string) => void; write?: (buf: Uint8Array) => number }): void;
-  runPythonAsync(code: string): Promise<unknown>;
+  runPythonAsync(code: string, opts?: { globals?: PyNamespace }): Promise<unknown>;
   FS: {
     writeFile: (path: string, data: string) => void;
     mkdirTree: (path: string) => void;
@@ -214,8 +219,11 @@ async function runOnce(py: Pyodide, code: string, options: RunOptions): Promise<
   let timedOut = false;
   let cancelled = false;
   let needsInput = false;
+  // Each run gets its own names, so `sum = 0` in one exercise cannot break the next one.
+  const namespace = (py.globals.get("dict") as () => PyNamespace)();
+  namespace.set("__name__", "__main__");
   try {
-    await py.runPythonAsync(code);
+    await py.runPythonAsync(code, { globals: namespace });
   } catch (err) {
     const text = err instanceof Error ? err.message : String(err);
     stderr = stderr ? `${stderr}\n${text}` : text;
@@ -232,6 +240,7 @@ async function runOnce(py: Pyodide, code: string, options: RunOptions): Promise<
       needsInput = true;
     }
   } finally {
+    namespace.destroy();
     stdinStdoutSnap = null;
     stdinAwaitingLine = false;
   }
