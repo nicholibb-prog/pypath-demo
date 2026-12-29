@@ -9,7 +9,7 @@ import { showRuntimeStatus } from "../lib/runtime-status";
 import { useAppState } from "../store/app-store";
 import { useNarrator } from "../voice";
 
-const Tour = lazy(() => import("../instructor/Tour"));
+const Tour = lazy(() => import("../instructor/TourDialog"));
 
 const links = [
   { to: "/today", label: "Today", hint: "Today's mission" },
