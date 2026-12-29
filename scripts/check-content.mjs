@@ -175,6 +175,10 @@ await withAppModules(async (load) => {
       if (squash(stdout) !== squash(example.precomputedOutput)) {
         problems.push(`${example.id}: shows "${squash(example.precomputedOutput)}" but prints "${squash(stdout)}"`);
       }
+      const lastStep = example.precomputedTrace?.at(-1);
+      if (lastStep && squash(lastStep.stdout) !== squash(stdout)) {
+        problems.push(`${example.id}: the step-by-step trace ends at "${squash(lastStep.stdout)}", before the program does`);
+      }
     }
   }
 });

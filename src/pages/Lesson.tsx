@@ -11,6 +11,7 @@ import type { DayContent, Exercise } from "../interfaces/content";
 import type { LessonStepId } from "../interfaces/learner";
 import { orderByInterest } from "../lib/interests";
 import { lessonStepLabel } from "../lib/labels";
+import { prefersDark } from "../lib/theme";
 import type { TutorMessage } from "../interfaces/tutor";
 import { exerciseCompletedOnDay, requiredCheckpointExercises, withCheckpointOnComplete } from "../learner/checkpoint";
 import { markPracticed } from "../learner/model";
@@ -33,6 +34,7 @@ import {
   levelUpExercises,
   levelUpOpenByDefault,
 } from "../learner/pace";
+import { PROJECT_TIMEOUT_MS } from "../runner/constants";
 import { runnerAdapter } from "../runner/pyodide-adapter";
 import { patchModel, setRunnerProgress, useAppState } from "../store/app-store";
 import { tutorProvider } from "../tutor/rule-tutor";
@@ -114,9 +116,7 @@ export function LessonPage() {
   const lesson = model?.current.lesson?.dayId === id ? model.current.lesson : undefined;
   const explainBackSaved = lesson?.answers["explain-back"] as { passed?: boolean; at?: string } | undefined;
   const rawStep = lesson?.step ?? "warmup";
-  const dark =
-    model?.settings.theme === "dark" ||
-    (model?.settings.theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  const dark = prefersDark(model?.settings.theme);
 
   useEffect(() => {
     void runnerAdapter.init((p) => setRunnerProgress({ fraction: p.fraction, message: p.message }));
@@ -518,7 +518,8 @@ export function LessonPage() {
         <main id="main" ref={mainRef} tabIndex={-1} className="min-w-0 p-4">
           <p className="sr-only" aria-live="polite">{stepAnnounce}</p>
           {messages.length ? (
-            <p className="mb-4 rounded-xl bg-indigo-600/10 p-3 text-sm" role="status" aria-live="polite">
+            // The tutor log below announces this. A second live region would read it twice.
+            <p className="mb-4 rounded-xl bg-indigo-600/10 p-3 text-sm">
               {messages[messages.length - 1]!.text}
             </p>
           ) : null}
@@ -813,7 +814,7 @@ export function LessonPage() {
               : m,
           )
         }
-        dark={Boolean(dark)}
+        dark={dark}
         fontSize={fontSize}
         hintLevel={hint}
         onHintLevel={rememberHint}
@@ -840,6 +841,7 @@ export function LessonPage() {
         onContinue={onContinue}
         continueLabel={continueLabel}
         paceMode={paceMode}
+        timeoutMs={day?.kind === "lesson" ? undefined : PROJECT_TIMEOUT_MS}
       />
     );
   }

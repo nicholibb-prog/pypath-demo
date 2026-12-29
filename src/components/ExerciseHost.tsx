@@ -59,6 +59,8 @@ interface Props {
   onContinue?: () => void;
   continueLabel?: string;
   paceMode?: PaceMode;
+  /** Project and capstone days get longer than a lesson exercise. */
+  timeoutMs?: number;
 }
 
 export function ExerciseHost({
@@ -77,6 +79,7 @@ export function ExerciseHost({
   onContinue,
   continueLabel = "Continue",
   paceMode = "calm",
+  timeoutMs = DEFAULT_TIMEOUT_MS,
 }: Props) {
   const [choice, setChoice] = useState("");
   const [explain, setExplain] = useState("");
@@ -211,7 +214,7 @@ export function ExerciseHost({
     try {
       const queueText = queueOverride !== undefined ? queueOverride : queued;
       const result = await runnerAdapter.run(code, {
-        timeoutMs: DEFAULT_TIMEOUT_MS,
+        timeoutMs,
         // Run is exploratory (inline input()). Submit grades with hidden tests + stdin.
         tests: useTests ? tests : undefined,
         queuedInputs: queueText ? splitStdin(queueText) : undefined,
@@ -590,7 +593,7 @@ export function ExerciseHost({
               </ul>
             </div>
           ) : null}
-          <pre className="muted mt-2 text-xs">{parsonsPreview}</pre>
+          <pre className="muted mt-2 text-xs" aria-hidden="true">{parsonsPreview}</pre>
         </div>
       )}
 
@@ -655,7 +658,7 @@ export function ExerciseHost({
                 void runnerAdapter.cancel();
               }}
             >
-              Stop
+              Stop<span className="sr-only"> the program</span>
             </button>
             <button type="button" className="min-h-11 rounded-xl border px-4" style={{ borderColor: "var(--line)" }} onClick={() => onDraft(ex.starterCode ?? "")}>
               Reset

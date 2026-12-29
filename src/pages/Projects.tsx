@@ -10,7 +10,7 @@ export function ProjectsPage() {
   return (
     <main id="main" tabIndex={-1} className="mx-auto max-w-3xl px-4 py-6 pb-24">
       <h1 className="text-3xl font-semibold">Projects</h1>
-      <p className="muted mt-2">Four weekly builds plus the capstone. Starter code fades; tests stay honest.</p>
+      <p className="muted mt-2">Three weekly builds plus the capstone. Starter code fades; tests stay honest.</p>
       <ul className="mt-4 grid gap-3">
         {days.map((d) => (
           <li key={d.id} className="card p-4">

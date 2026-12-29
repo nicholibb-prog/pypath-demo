@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { ExerciseHost } from "../components/ExerciseHost";
 import { DRILLS } from "../content/drills";
 import { markPracticed } from "../learner/model";
@@ -6,8 +6,17 @@ import { dueConcepts, emptyConcept, applyReview } from "../learner/scheduler";
 import { runnerAdapter } from "../runner/pyodide-adapter";
 import { patchModel, setRunnerProgress, useAppState } from "../store/app-store";
 import { conceptLabel, formatConceptList, masteryLabel } from "../lib/labels";
-import { tutorProvider } from "../tutor/rule-tutor";
+import { prefersDark } from "../lib/theme";
+import type { Exercise } from "../interfaces/content";
+import type { ConceptState } from "../interfaces/learner";
 import type { TutorMessage } from "../interfaces/tutor";
+
+/** Drills for the ideas that are due now, or every drill. */
+function pickDrills(due: ConceptState[], weakOnly: boolean): Exercise[] {
+  const ids = new Set(due.flatMap((c) => [c.conceptId, ...c.misconceptions.filter((m) => !m.repaired).map((m) => m.id)]));
+  const list = weakOnly ? DRILLS.filter((d) => d.conceptIds.some((c) => ids.has(c))) : [...DRILLS];
+  return list.sort((a, b) => a.conceptIds[0]!.localeCompare(b.conceptIds[0]!));
+}
 
 export function PracticePage() {
   const { model } = useAppState();
@@ -15,16 +24,8 @@ export function PracticePage() {
   const [hint, setHint] = useState<0 | 1 | 2 | 3>(0);
   const [msgs, setMsgs] = useState<TutorMessage[]>([]);
   const due = dueConcepts(model?.concepts ?? {}, new Date(), 12);
-  const drills = useMemo(() => {
-    let list = [...DRILLS];
-    if (weakOnly) {
-      const ids = new Set(due.flatMap((c) => [c.conceptId, ...c.misconceptions.filter((m) => !m.repaired).map((m) => m.id)]));
-      list = list.filter((d) => d.conceptIds.some((c) => ids.has(c)) || d.id.includes("drill"));
-      list = list.filter((d) => d.conceptIds.some((c) => due.some((x) => x.conceptId === c || x.misconceptions.some((m) => m.id === c))));
-    }
-    const mixed = list.sort((a, b) => a.conceptIds[0]!.localeCompare(b.conceptIds[0]!));
-    return mixed;
-  }, [due, weakOnly]);
+  // Picked once per filter choice. Passing a drill makes its idea less due, and the list must not shift under the learner.
+  const [drills, setDrills] = useState(() => pickDrills(due, false));
   const [i, setI] = useState(0);
 
   useEffect(() => {
@@ -32,22 +33,30 @@ export function PracticePage() {
   }, []);
   const ex = drills[i];
   const [draft, setDraft] = useState(ex?.starterCode ?? "");
-  const dark = model?.settings.theme === "dark";
 
-  function openDrill(next: number) {
-    if (next < 0 || next >= drills.length) return;
+  function openDrill(next: number, from = drills) {
+    if (next < 0 || (next > 0 && next >= from.length)) return;
     setHint(0);
+    setMsgs([]);
     setI(next);
-    setDraft(drills[next]?.starterCode ?? "");
+    setDraft(from[next]?.starterCode ?? "");
   }
 
+  function filterWeak(on: boolean) {
+    const next = pickDrills(due, on);
+    setWeakOnly(on);
+    setDrills(next);
+    openDrill(0, next);
+  }
+
+  const latest = msgs[msgs.length - 1];
   if (!model) return null;
   return (
     <main id="main" tabIndex={-1} className="mx-auto max-w-3xl px-4 py-6 pb-24">
       <h1 className="text-3xl font-semibold">Practice lab</h1>
       <p className="muted mt-1">Short drills for ideas that are due or still sticky. Open anytime — not a punishment for missing a day.</p>
       <label className="mt-3 flex min-h-11 items-center gap-2">
-        <input type="checkbox" checked={weakOnly} onChange={(e) => setWeakOnly(e.target.checked)} />
+        <input type="checkbox" checked={weakOnly} onChange={(e) => filterWeak(e.target.checked)} />
         Weak spots only
       </label>
       <ul className="mt-3 grid gap-2">
@@ -77,7 +86,7 @@ export function PracticePage() {
             exercise={ex}
             draft={draft}
             onDraft={setDraft}
-            dark={dark || window.matchMedia("(prefers-color-scheme: dark)").matches}
+            dark={prefersDark(model.settings.theme)}
             fontSize={model.settings.codeFontSize}
             hintLevel={hint}
             onHintLevel={setHint}
@@ -96,9 +105,8 @@ export function PracticePage() {
                 }
                 return markPracticed(next);
               });
-              if (!r.passed) setMsgs((x) => [...x, tutorProvider.explain(ex.conceptIds[0]!, hint)]);
             }}
-            onContinue={() => openDrill(i + 1)}
+            onContinue={i < drills.length - 1 ? () => openDrill(i + 1) : undefined}
             continueLabel="Next drill"
           />
           <div className="mt-3 flex gap-2">
@@ -109,10 +117,16 @@ export function PracticePage() {
               Next drill
             </button>
           </div>
-          <div className="sr-only" aria-live="polite">{msgs[msgs.length - 1]?.text}</div>
+          <div role="status" className={latest ? "mt-4 whitespace-pre-wrap rounded-xl bg-indigo-600/10 p-3 text-sm" : undefined}>
+            {latest ? (
+              <>
+                <span className="font-semibold">Tutor:</span> {latest.text}
+              </>
+            ) : null}
+          </div>
         </div>
       ) : (
-        <p className="mt-4" role="status">No drills match that filter. Turn off weak spots to see every drill.</p>
+        <p className="mt-4" role="status">Nothing is weak or due right now. Turn off weak spots to see every drill.</p>
       )}
     </main>
   );
