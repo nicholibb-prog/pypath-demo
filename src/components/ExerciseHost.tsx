@@ -645,6 +645,7 @@ export function ExerciseHost({
               type="button"
               className="min-h-11 rounded-xl border px-4"
               style={{ borderColor: "var(--line)" }}
+              disabled={!running && !awaitingInput}
               onClick={() => {
                 setAwaitingInput(false);
                 setInlineInput("");
