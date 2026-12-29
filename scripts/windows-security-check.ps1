@@ -1,6 +1,6 @@
 # windows-security-check.ps1 — read-only checks for the Windows host.
 #
-# Run in an ordinary PowerShell on the local machine:
+# Run in an ordinary PowerShell window:
 #     powershell -ExecutionPolicy Bypass -File scripts\windows-security-check.ps1
 #
 # This is the half of the boundary WSL cannot see. WSL2 mirrored networking

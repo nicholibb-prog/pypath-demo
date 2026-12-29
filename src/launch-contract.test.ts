@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const pkg = JSON.parse(readFileSync("package.json", "utf8")) as {
@@ -51,7 +51,6 @@ describe("local launch contract", () => {
     const lines = linesOf("start-pypath.cmd");
     const text = lines.join("\n");
     expect(text).toContain(origin);
-    expect(text).toContain("WORKSTATION");
     const dryGoto = lineNumber(lines, 'if /I "%~1"=="--dry-run" goto :dryrun');
     const callStart = lineNumber(lines, "call npm start");
     const dryLabel = lineNumber(lines, ":dryrun");
@@ -77,7 +76,6 @@ describe("local launch contract", () => {
     expect(ci).toBeLessThan(build);
     expect(build).toBeLessThan(preview);
     expect(text).toContain(origin);
-    expect(text).toContain("WORKSTATION");
     const dryLabel = lineNumber(lines, ":dryrun");
     const dryExit = lines.findIndex((line, index) => index > dryLabel && line === "exit /b 0");
     const dryBlock = lines.slice(dryLabel, dryExit).join("\n");
@@ -94,15 +92,25 @@ describe("local launch contract", () => {
     expect(rebuild).toContain("%*");
   });
 
-  it("documents the local machine hostname and the same three install commands", () => {
-    const doc = readFileSync("docs/local machine-INSTALL.md", "utf8");
-    expect(doc).toContain("WORKSTATION");
+  it("documents the same commands the scripts run", () => {
+    const doc = readFileSync("docs/INSTALL.md", "utf8");
     expect(doc).toContain(origin);
-    expect(doc).toContain("C:\\Users\\<user>\\Projects\\pypath");
+    expect(doc).toContain("npm start");
     indexInOrder(doc, ["npm ci", "npm run build", "npm run preview"]);
-    expect(doc).toContain("netlify.toml");
-    expect(doc).toContain("vercel.json");
-    expect(doc).toContain("start-pypath.cmd");
+    for (const file of ["start-pypath.cmd", "rebuild-pypath.cmd", "scripts/clean-install.sh", "netlify.toml", "vercel.json"]) {
+      expect(doc).toContain(file);
+      expect(existsSync(file), file).toBe(true);
+    }
     expect(doc).not.toMatch(/api[_-]?key|secret|password|token/i);
+  });
+
+  it("only sends people to install notes that exist, and names nobody's computer", () => {
+    for (const script of ["start-pypath.cmd", "rebuild-pypath.cmd", "scripts/clean-install.cmd", "scripts/clean-install.sh"]) {
+      const text = readFileSync(script, "utf8");
+      for (const [, name] of text.matchAll(/docs[\\/]([^\r\n"]*?\.md)/g)) {
+        expect(existsSync(`docs/${name}`), `${script} points to docs/${name}`).toBe(true);
+      }
+      expect(text, script).not.toMatch(/Expected PC|hostname/i);
+    }
   });
 });
