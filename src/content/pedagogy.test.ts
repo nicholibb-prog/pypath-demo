@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { exercisesOnDay, loadContent } from "./pack";
-import { MISCONCEPTION_BY_ID } from "./misconceptions";
+import { MISCONCEPTIONS, MISCONCEPTION_BY_ID } from "./misconceptions";
+import { learnerIssueText } from "../lib/labels";
 import { requiredCheckpointExercises } from "../learner/checkpoint";
 import { tutorProvider } from "../tutor/rule-tutor";
 import type { DayContent, Exercise } from "../interfaces/content";
@@ -34,6 +35,36 @@ describe("lesson pedagogy", () => {
       }
     }
     expect(missing, missing.join("\n")).toEqual([]);
+  });
+
+  it("explains every wrong choice and leaves no filler hint on any day or drill", async () => {
+    const pack = await loadContent();
+    const filler = /The matching choice for|Stay on this task only|Apply the lesson idea|Not this:|this is a retrieval drill|A clear answer mentions|when you explain “|one binding is/;
+    const problems: string[] = [];
+    const groups: [string, Exercise[]][] = [
+      ...pack.days.map((d): [string, Exercise[]] => [`day ${d.id}`, exercisesOnDay(d)]),
+      ["drills", pack.drills],
+    ];
+    for (const [name, exercises] of groups) {
+      for (const ex of exercises) {
+        const rungs = Object.values(ex.hintLadder);
+        const issue = "bugDescription" in ex ? learnerIssueText(ex.bugDescription ?? "") : "";
+        if (MISCONCEPTIONS.some((m) => m.id.includes(".") && issue.includes(m.id))) problems.push(`${ex.id} shows a tag name`);
+        if (rungs.some((rung) => filler.test(rung))) problems.push(`${ex.id} has a filler hint`);
+        if (new Set(rungs.slice(0, 3)).size < 3) problems.push(`${ex.id} says the same thing twice`);
+        for (const choice of choicesOf(ex)) {
+          if (choice.correct) continue;
+          const why = choice.whyWrong?.trim() ?? "";
+          if (why.length < 24 || why === choice.text) problems.push(`${ex.id}/${choice.id} does not say why`);
+        }
+      }
+      for (const rung of [0, 1] as const) {
+        const texts = exercises.map((ex) => ex.hintLadder[rung]);
+        const shared = texts.filter((text, i) => texts.indexOf(text) !== i);
+        if (shared.length) problems.push(`${name} uses one hint for several exercises: ${shared[0]}`);
+      }
+    }
+    expect(problems, problems.join("\n")).toEqual([]);
   });
 
   it("gives coding tasks a hint about that task", async () => {
@@ -242,6 +273,22 @@ describe("lesson pedagogy", () => {
     expect(parsons.parsons?.blocks.find((b) => b.id === "p2")?.misconceptionId).toBeUndefined();
     expect(parsons.parsons?.blocks.find((b) => b.id === "p4")?.misconceptionId).toBe("offby.len");
     expect(parsons.parsons?.solution).toEqual(["p1", "p2", "p3"]);
+  });
+
+  it("keeps a dash, not a full stop, between code and the question about it", async () => {
+    const pack = await loadContent();
+    const ids = ["d2-lu", "d5-c3", "d6-w2", "d8-c2", "d10-w2", "d11-c2", "d13-c2", "d16-w2", "d17-w2", "d28-c1", "d30-pred", "d30-q2"];
+    const prompts = pack.days.flatMap(exercisesOnDay).filter((ex) => ids.includes(ex.id)).map((ex) => ex.prompt);
+    expect(prompts).toHaveLength(ids.length);
+    for (const prompt of prompts) expect(prompt).toMatch(/[^.] \u2014 [a-z]/);
+    for (const m of MISCONCEPTIONS) expect(m.transferPrompt).not.toMatch(/(\)|pass)\. [A-Z]/);
+  });
+
+  it("does not say the answer in the second hint of d10-w2 and d25-pred", async () => {
+    const all = (await loadContent()).days.flatMap(exercisesOnDay);
+    const clue = (id: string) => all.find((ex) => ex.id === id)!.hintLadder[1];
+    expect(clue("d10-w2")).not.toMatch(/cumin is/i);
+    expect(clue("d25-pred")).not.toMatch(/brace|\{/i);
   });
 
   it("tutor leads with the choice-specific repair", async () => {

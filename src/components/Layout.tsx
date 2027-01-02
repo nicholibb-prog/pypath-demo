@@ -1,15 +1,15 @@
-import { useEffect, useLayoutEffect } from "react";
+import { Suspense, lazy, useEffect, useLayoutEffect, useState } from "react";
 import { NavLink, Navigate, Outlet, useLocation } from "react-router-dom";
 import { currentRun, levelInfo, localDay, totalXp } from "../learner/habit";
 import { applyA11y } from "../lib/a11y";
 import { formatHour, nextReminderDelayMs } from "../lib/reminders";
 import { applyTheme } from "../lib/theme";
-import { Flame } from "./Habit";
-import { InstructorOverlay } from "./InstructorOverlay";
+import { Flame } from "./Flame";
 import { showRuntimeStatus } from "../lib/runtime-status";
 import { useAppState } from "../store/app-store";
-import { useInstructor } from "../instructor/useInstructor";
 import { useNarrator } from "../voice";
+
+const Tour = lazy(() => import("../instructor/TourDialog"));
 
 const links = [
   { to: "/today", label: "Today", hint: "Today's mission" },
@@ -26,7 +26,8 @@ export function Layout() {
   const loc = useLocation();
   const theme = model?.settings.theme ?? "system";
   const { prefs: voicePrefs, setPrefs: setVoicePrefs, status: voiceStatus } = useNarrator();
-  const { state: tourState, start: startTour, next, back, skipStep, skipAll } = useInstructor();
+  const [tourRequest, setTourRequest] = useState(0);
+  const startTour = () => setTourRequest((n) => n + 1);
 
   useEffect(() => applyTheme(theme), [theme]);
   useEffect(() => {
@@ -69,13 +70,11 @@ export function Layout() {
 
   return (
     <div className="min-h-screen">
-      <InstructorOverlay
-        state={tourState}
-        onNext={next}
-        onBack={back}
-        onSkipStep={skipStep}
-        onSkipAll={skipAll}
-      />
+      {tourRequest > 0 ? (
+        <Suspense fallback={null}>
+          <Tour request={tourRequest} />
+        </Suspense>
+      ) : null}
       <a className="skip-link" href="#main">
         Skip to content
       </a>

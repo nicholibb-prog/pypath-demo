@@ -2,7 +2,7 @@
 
 ## Scope
 
-- Repo: `nicholibb-prog/pypath`
+- Repo: `pypath`
 - Mode: STUDY QA only (no SaaS usage)
 - Bind: `127.0.0.1` (Playwright `baseURL` + `webServer.url` both on `127.0.0.1:4173`)
 - Command used per run:

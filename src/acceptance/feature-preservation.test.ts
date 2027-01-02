@@ -127,7 +127,7 @@ describe("feature preservation", () => {
     expect(lesson).toContain("tutorLog:");
 
     expect(read("src/pages/Onboarding.tsx")).toContain("Welcome to PyPath");
-    expect(read("src/pages/Onboarding.tsx")).toContain("Start Day 1 — talk to the computer");
+    expect(read("src/pages/Onboarding.tsx")).toContain("Start Day 1: talk to the computer");
     expect(read("src/pages/Today.tsx")).toContain("Start today's mission");
     expect(read("src/pages/Today.tsx")).toContain("Continue where you left off");
     expect(read("src/pages/Today.tsx")).toContain("Already finished earlier days?");

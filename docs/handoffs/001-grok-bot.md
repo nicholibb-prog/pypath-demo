@@ -13,7 +13,7 @@ Keep PyPath running, pick up the ranked gaps below, and if you merge this into a
 
 ## How to run
 
-Workspace: `C:\Users\<user>\OneDrive\Desktop\Major Projects\Python sensei`
+Workspace: the root of this repo
 
 ```text
 npm start
@@ -25,7 +25,7 @@ Canonical URL: **http://127.0.0.1:4173**
 
 Use `127.0.0.1`, not `localhost`. On Windows, `localhost` can bind `::1` while the browser hits `127.0.0.1`, which splits IndexedDB and looks like lost progress. `ERR_CONNECTION_REFUSED` means nothing is listening — start the server, then reload.
 
-Double-click `start-pypath.cmd` if npm is not on the shell PATH. Node v24.19.0 and npm 11.17.0 are installed. Python 3.12.10 is installed but the in-browser runner is Pyodide, not the system Python.
+Double-click `start-pypath.cmd` if npm is not on the shell PATH. The in-browser runner is Pyodide, not a Python installed on the computer.
 
 Checks:
 

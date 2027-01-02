@@ -227,7 +227,7 @@ export class NeuralNarrator implements Narrator {
 
     const source = context.createBufferSource();
     source.buffer = buffer;
-    source.playbackRate.value = this.rate;
+    // The engine already generated the speech at `this.rate`.
     this.source = source;
 
     await new Promise<void>((resolve) => {

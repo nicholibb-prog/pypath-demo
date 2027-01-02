@@ -2,7 +2,8 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { createLearner } from "../learner/model";
 import { localDay } from "../learner/habit";
-import { Celebration, Flame, HabitCard } from "./Habit";
+import { Flame } from "./Flame";
+import { Celebration, HabitCard } from "./Habit";
 
 const profile = {
   name: "Maya",

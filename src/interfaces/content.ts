@@ -72,9 +72,13 @@ export interface Exercise {
   parsons?: {
     blocks: { id: string; text: string; indent: number; distractor?: boolean; misconceptionId?: string }[];
     solution: string[];
+    /** Other orders that work just as well. scripts/check-content.mjs finds any that are missing. */
+    alternatives?: string[][];
   };
   bugDescription?: string;
   tests?: TestCase[];
+  /** For a change the output cannot show, such as closing a file. Each mustMatch is a regular expression. */
+  codeRules?: { mustMatch: string; message: string }[];
   referenceSolution?: string;
   transferOf?: string;
   isTransfer?: boolean;

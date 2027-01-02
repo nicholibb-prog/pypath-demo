@@ -6,12 +6,17 @@ import type { WorkerIn, WorkerOut } from "./protocol";
 
 type LoadPyodide = (opts: { indexURL: string }) => Promise<Pyodide>;
 
+interface PyNamespace {
+  set: (name: string, v: unknown) => void;
+  destroy: () => void;
+}
+
 interface Pyodide {
   setInterruptBuffer(buf: Uint8Array | Int32Array): void;
   setStdin(opts: { stdin?: () => string | undefined; read?: (buf: Uint8Array) => number }): void;
   setStdout(opts: { batched?: (s: string) => void; write?: (buf: Uint8Array) => number }): void;
   setStderr(opts: { batched?: (s: string) => void; write?: (buf: Uint8Array) => number }): void;
-  runPythonAsync(code: string): Promise<unknown>;
+  runPythonAsync(code: string, opts?: { globals?: PyNamespace }): Promise<unknown>;
   FS: {
     writeFile: (path: string, data: string) => void;
     mkdirTree: (path: string) => void;
@@ -72,7 +77,7 @@ async function warmRuntime(base: string): Promise<void> {
       type: "progress",
       phase: "download",
       fraction,
-      message: `Downloading Python runtime… ${mb} / ${totalMb} MB. First visit only — then it stays cached.`,
+      message: `Downloading Python runtime… ${mb} / ${totalMb} MB. First visit only, then it stays cached.`,
     });
   };
   await Promise.all(
@@ -201,6 +206,8 @@ async function runOnce(py: Pyodide, code: string, options: RunOptions): Promise<
         ? splitStdin(options.stdin)
         : [];
   const hasPreparedInput = options.queuedInputs !== undefined || options.stdin !== undefined;
+  // Without shared memory Python cannot wait for an answer. The page asks for it and runs again with all answers so far.
+  const canAskForMore = !hasPreparedInput || (!stdinView && !options.tests?.length);
   stdinStdoutSnap = () => stdout;
   stdinAwaitingLine = false;
   if (!hasPreparedInput && stdinView && stdinBytes) {
@@ -214,8 +221,11 @@ async function runOnce(py: Pyodide, code: string, options: RunOptions): Promise<
   let timedOut = false;
   let cancelled = false;
   let needsInput = false;
+  // Each run gets its own names, so `sum = 0` in one exercise cannot break the next one.
+  const namespace = (py.globals.get("dict") as () => PyNamespace)();
+  namespace.set("__name__", "__main__");
   try {
-    await py.runPythonAsync(code);
+    await py.runPythonAsync(code, { globals: namespace });
   } catch (err) {
     const text = err instanceof Error ? err.message : String(err);
     stderr = stderr ? `${stderr}\n${text}` : text;
@@ -228,10 +238,11 @@ async function runOnce(py: Pyodide, code: string, options: RunOptions): Promise<
       if (interrupted && !/KeyboardInterrupt/i.test(text)) {
         stderr = "Stopped.";
       }
-    } else if (!hasPreparedInput && /EOFError/i.test(text)) {
+    } else if (canAskForMore && /EOFError/i.test(text)) {
       needsInput = true;
     }
   } finally {
+    namespace.destroy();
     stdinStdoutSnap = null;
     stdinAwaitingLine = false;
   }

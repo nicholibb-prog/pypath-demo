@@ -32,6 +32,8 @@ export function CodeEditor({ value, onChange, onRun, fontSize, dark, label = "Py
           return true;
         },
       },
+    ]);
+    const leaveKey = keymap.of([
       {
         key: "Escape",
         run: (v) => {
@@ -47,8 +49,10 @@ export function CodeEditor({ value, onChange, onRun, fontSize, dark, label = "Py
         highlightActiveLine(),
         history(),
         python(),
-        keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
+        // Before the default keys, where Mod-Enter adds an empty line.
         runKey,
+        keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
+        leaveKey,
         EditorView.updateListener.of((u) => {
           if (u.docChanged) onChangeRef.current(u.state.doc.toString());
         }),

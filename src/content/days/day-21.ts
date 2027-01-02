@@ -1,13 +1,6 @@
 import type { DayContent } from "../../interfaces/content";
 import { ladder } from "../ladder";
 
-const L = ladder({
-  nudge: "Split work into small functions that return values. Catch FileNotFoundError. Fix three planted bugs in the long file.",
-  clue: "clean(line) returns stripped text. load(path) returns a list. count(rows, word) returns an int. report(n) prints.",
-  partial: "def load(path):\n    try:\n        with open(path) as f:\n            return [line.strip() for line in f if line.strip()]\n    except FileNotFoundError:\n        return []",
-  full: "Checkpoint d21: five predicts, a 3–5 function decomposition, a playlist transfer of the same decompose pattern, and a ~30-line debug with off-by-one, print-vs-return, and a bare except.",
-});
-
 export const day21: DayContent = {
   id: 21,
   week: 3,
@@ -26,13 +19,18 @@ export const day21: DayContent = {
       title: "Predict 1: print vs return",
       prompt: "What does the second print show?",
       estimatedMinutes: 1,
-      hintLadder: L,
+      hintLadder: ladder({
+        nudge: "inc prints, but look for a return line.",
+        clue: "The call shows 4 while it runs. Nothing is returned, so the second print shows the empty answer.",
+        partial: "First the number from inside inc, then the value of x.",
+        full: "Answer:\n4 then None\n\nThe call shows 4 while it runs. Nothing is returned, so the second print shows the empty answer.",
+      }),
       predict: {
         code: "def inc(n):\n    print(n + 1)\nx = inc(3)\nprint(x)",
         choices: [
           { id: "a", text: "4 then None", correct: true },
-          { id: "b", text: "4 then 4", misconceptionId: "func.print.return" },
-          { id: "c", text: "only None", misconceptionId: "print.sep.concat" },
+          { id: "b", text: "4 then 4", misconceptionId: "func.print.return", whyWrong: "inc prints 4 but has no return, so the call gives back None. That is what x holds." },
+          { id: "c", text: "only None", whyWrong: "The print inside inc runs first and shows 4. Then the last line shows None." },
         ],
       },
     },
@@ -43,13 +41,18 @@ export const day21: DayContent = {
       title: "Predict 2: scope",
       prompt: "What prints?",
       estimatedMinutes: 1,
-      hintLadder: L,
+      hintLadder: ladder({
+        nudge: "Is the n inside bump the same n as outside?",
+        clue: "Giving n a value inside the function makes a local n, and that one is gone after the call.",
+        partial: "The outer n keeps the value from line one.",
+        full: "Answer:\n5\n\nGiving n a value inside the function makes a local n, and that one is gone after the call.",
+      }),
       predict: {
         code: "n = 5\ndef bump():\n    n = 6\nbump()\nprint(n)",
         choices: [
           { id: "a", text: "5", correct: true },
-          { id: "b", text: "6", misconceptionId: "func.scope.global" },
-          { id: "c", text: "Error", misconceptionId: "func.scope.global" },
+          { id: "b", text: "6", misconceptionId: "func.scope.global", whyWrong: "n = 6 makes a local n inside bump. The outer n stays 5." },
+          { id: "c", text: "Error", misconceptionId: "func.scope.global", whyWrong: "Using the same name inside a function is allowed. It is simply a second, local n." },
         ],
       },
     },
@@ -60,13 +63,18 @@ export const day21: DayContent = {
       title: "Predict 3: strings",
       prompt: "What prints?",
       estimatedMinutes: 1,
-      hintLadder: L,
+      hintLadder: ladder({
+        nudge: "Is the result of s.upper() stored under any name?",
+        clue: "The capitals are made and thrown away. s is the same text as before.",
+        partial: "The word in small letters.",
+        full: "Answer:\nwalk\n\nThe capitals are made and thrown away. s is the same text as before.",
+      }),
       predict: {
         code: "s = \"walk\"\ns.upper()\nprint(s)",
         choices: [
           { id: "a", text: "walk", correct: true },
-          { id: "b", text: "WALK", misconceptionId: "str.immutable" },
-          { id: "c", text: "Walk", misconceptionId: "str.immutable" },
+          { id: "b", text: "WALK", misconceptionId: "str.immutable", whyWrong: "upper() returned WALK, but the line did not store it. s still holds the old text." },
+          { id: "c", text: "Walk", whyWrong: "Nothing here makes only the first letter a capital, and no new text was stored anyway." },
         ],
       },
     },
@@ -77,13 +85,18 @@ export const day21: DayContent = {
       title: "Predict 4: missing file",
       prompt: "ghost.txt does not exist. Output?",
       estimatedMinutes: 1,
-      hintLadder: L,
+      hintLadder: ladder({
+        nudge: "open fails. Is there an except for exactly this error?",
+        clue: "The error is caught by name, so the print below it runs.",
+        partial: "The short word in the last line.",
+        full: "Answer:\nnope\n\nThe error is caught by name, so the print below it runs.",
+      }),
       predict: {
         code: "try:\n    open(\"ghost.txt\").read()\nexcept FileNotFoundError:\n    print(\"nope\")",
         choices: [
           { id: "a", text: "nope", correct: true },
-          { id: "b", text: "crash", misconceptionId: "except.bare" },
-          { id: "c", text: "None", misconceptionId: "dict.key.missing" },
+          { id: "b", text: "crash", whyWrong: "The error is caught by name, so the program carries on and prints nope." },
+          { id: "c", text: "None", whyWrong: "Nothing prints None. The missing file raises an error, and the except line answers it." },
         ],
       },
     },
@@ -119,13 +132,18 @@ export const day21: DayContent = {
       title: "Predict 5: extra index",
       prompt: "xs has two items. What happens?",
       estimatedMinutes: 2,
-      hintLadder: L,
+      hintLadder: ladder({
+        nudge: "How many turns does range(len(xs) + 1) give for two items?",
+        clue: "Three turns: 0, 1 and 2. There is nothing at index 2.",
+        partial: "Two letters appear, and then the third turn stops the program.",
+        full: "Answer:\nprints a, b, then IndexError\n\nThree turns: 0, 1 and 2. There is nothing at index 2.",
+      }),
       predict: {
         code: "xs = [\"a\", \"b\"]\nfor i in range(len(xs) + 1):\n    print(xs[i])",
         choices: [
           { id: "a", text: "prints a, b, then IndexError", correct: true },
-          { id: "b", text: "prints a and b only", misconceptionId: "offby.len" },
-          { id: "c", text: "prints nothing", misconceptionId: "offby.len" },
+          { id: "b", text: "prints a and b only", misconceptionId: "offby.len", whyWrong: "The + 1 makes the loop go one step too far. After a and b it asks for xs[2], which is not there." },
+          { id: "c", text: "prints nothing", misconceptionId: "offby.len", whyWrong: "The first two turns work and print. The error only comes on the third." },
         ],
       },
     },
@@ -137,11 +155,16 @@ export const day21: DayContent = {
         title: "Did you call it?",
         prompt: "print(load) versus print(load('habits.txt'))",
         estimatedMinutes: 2,
-        hintLadder: L,
+        hintLadder: ladder({
+          nudge: "One of the two has brackets after load. What do brackets do?",
+          clue: "Without them you only name the function. With them it runs and gives back its result.",
+          partial: "The first shows the function itself, the second shows the rows from the file.",
+          full: "Answer:\nFirst shows the function; second runs it.\n\nWithout them you only name the function. With them it runs and gives back its result.",
+        }),
         choices: [
           { id: "a", text: "First shows the function; second runs it.", correct: true },
-          { id: "b", text: "Same output.", misconceptionId: "func.call.paren" },
-          { id: "c", text: "print(load) reads the file.", misconceptionId: "func.call.paren" },
+          { id: "b", text: "Same output.", misconceptionId: "func.call.paren", whyWrong: "They differ. The first shows a line about the function itself, the second shows what the call returns." },
+          { id: "c", text: "print(load) reads the file.", misconceptionId: "func.call.paren", whyWrong: "Without brackets the function never runs, so no file is read." },
         ],
       },
     ],
@@ -162,7 +185,12 @@ export const day21: DayContent = {
       ],
       referenceSolution:
         "def clean(line):\n    return line.strip().lower()\n\ndef load(path):\n    rows = []\n    try:\n        with open(path) as f:\n            for line in f:\n                text = clean(line)\n                if text:\n                    rows.append(text)\n        return rows\n    except FileNotFoundError:\n        return []\n\ndef count_walks(rows):\n    n = 0\n    for row in rows:\n        if row == \"walk\":\n            n = n + 1\n    return n\n\nrows = load(\"habits.txt\")\nprint(count_walks(rows))",
-      hintLadder: L,
+      hintLadder: ladder({
+        nudge: "Three jobs, three functions: clean one line, load the file, count the rows.",
+        clue: "load calls clean for each line and keeps the lines that are not empty. count_walks goes through the list and returns a number.",
+        partial: "def clean(line):\n    return line.strip().lower()",
+        full: "Answer:\ndef clean(line):\n    return line.strip().lower()\n\ndef load(path):\n    rows = []\n    try:\n        with open(path) as f:\n            for line in f:\n                text = clean(line)\n                if text:\n                    rows.append(text)\n        return rows\n    except FileNotFoundError:\n        return []\n\ndef count_walks(rows):\n    n = 0\n    for row in rows:\n        if row == \"walk\":\n            n = n + 1\n    return n\n\nrows = load(\"habits.txt\")\nprint(count_walks(rows))\n\nload calls clean for each line and keeps the lines that are not empty. count_walks goes through the list and returns a number.",
+      }),
     },
     {
       id: "d21-x-playlist",
@@ -181,7 +209,12 @@ export const day21: DayContent = {
       ],
       referenceSolution:
         "def clean(line):\n    return line.strip().lower()\n\ndef load(path):\n    rows = []\n    try:\n        with open(path) as f:\n            for line in f:\n                text = clean(line)\n                if text:\n                    rows.append(text)\n        return rows\n    except FileNotFoundError:\n        return []\n\ndef count_loops(rows):\n    n = 0\n    for row in rows:\n        if row == \"loop\":\n            n = n + 1\n    return n\n\nrows = load(\"songs.txt\")\nprint(count_loops(rows))",
-      hintLadder: L,
+      hintLadder: ladder({
+        nudge: "You have built this for habits. Which two words change for songs?",
+        clue: "clean and load stay the same. The counting function looks for loop, and the file is songs.txt.",
+        partial: "if row == \"loop\":",
+        full: "Answer:\ndef clean(line):\n    return line.strip().lower()\n\ndef load(path):\n    rows = []\n    try:\n        with open(path) as f:\n            for line in f:\n                text = clean(line)\n                if text:\n                    rows.append(text)\n        return rows\n    except FileNotFoundError:\n        return []\n\ndef count_loops(rows):\n    n = 0\n    for row in rows:\n        if row == \"loop\":\n            n = n + 1\n    return n\n\nrows = load(\"songs.txt\")\nprint(count_loops(rows))\n\nclean and load stay the same. The counting function looks for loop, and the file is songs.txt.",
+      }),
     },
     {
       id: "d21-debug",
@@ -192,7 +225,7 @@ export const day21: DayContent = {
         "habits.txt will contain walk and tea lines. The program should print exactly walks 2. Three bugs are planted, one each: name FileNotFoundError instead of a bare except; stop the loop at len(habits), not len+1; return the count from count_walks instead of printing it. Keep load, count, and report as three functions.",
       estimatedMinutes: 12,
       bugDescription:
-        "except.bare; offby.len (range last+1); func.print.return (count_walks prints and returns None).",
+        "Three bugs: a bare except, a range that goes one past the last index, and count_walks, which prints but returns None.",
       starterCode: `def load_habits(path):
     rows = []
     try:
@@ -280,7 +313,12 @@ report(n)
     tests: [{ id: "t1", files: { "words.txt": "tea\nmint\ntea\n" }, expectedStdout: "2\n" }],
     referenceSolution:
       "def load(path):\n    rows = []\n    with open(path) as f:\n        for line in f:\n            rows.append(line.strip())\n    return rows\n\ndef count_tea(rows):\n    n = 0\n    for row in rows:\n        if row == \"tea\":\n            n = n + 1\n    return n\n\nprint(count_tea(load(\"words.txt\")))",
-    hintLadder: L,
+    hintLadder: ladder({
+      nudge: "One function loads the lines, another counts them. Which word do you count?",
+      clue: "Strip each line before you store it, or the hidden new line at its end spoils the comparison with \"tea\".",
+      partial: "rows.append(line.strip())",
+      full: "Answer:\ndef load(path):\n    rows = []\n    with open(path) as f:\n        for line in f:\n            rows.append(line.strip())\n    return rows\n\ndef count_tea(rows):\n    n = 0\n    for row in rows:\n        if row == \"tea\":\n            n = n + 1\n    return n\n\nprint(count_tea(load(\"words.txt\")))\n\nStrip each line before you store it, or the hidden new line at its end spoils the comparison with \"tea\".",
+    }),
     explainBack: {
       prompt: "Name the three bugs from the long file.",
       keyIdeas: ["except", "range", "return"],
@@ -304,11 +342,16 @@ report(n)
         title: "None on the scoreboard",
         prompt: "n = count_walks(rows) is None. Likely cause?",
         estimatedMinutes: 1,
-        hintLadder: L,
+        hintLadder: ladder({
+          nudge: "What does a function hand back when it has no return line?",
+          clue: "It hands back None, even if it printed the right number on the way.",
+          partial: "Look for a print where a return should be.",
+          full: "Answer:\nThe function printed and never returned.\n\nIt hands back None, even if it printed the right number on the way.",
+        }),
         choices: [
           { id: "a", text: "The function printed and never returned.", correct: true },
-          { id: "b", text: "print always returns the number.", misconceptionId: "func.print.return" },
-          { id: "c", text: "None means the file was empty only.", misconceptionId: "func.print.return" },
+          { id: "b", text: "print always returns the number.", misconceptionId: "func.print.return", whyWrong: "print shows a value on screen but hands back None. The function needs a return line." },
+          { id: "c", text: "None means the file was empty only.", whyWrong: "An empty file would give a count of 0. None means that nothing was returned." },
         ],
       },
       {
@@ -318,11 +361,16 @@ report(n)
         title: "except:",
         prompt: "Bare except: is bad because…",
         estimatedMinutes: 1,
-        hintLadder: L,
+        hintLadder: ladder({
+          nudge: "How many kinds of error does a bare except catch?",
+          clue: "All of them, also your own typing mistakes and a press of Stop.",
+          partial: "It swallows errors that you needed to see.",
+          full: "Answer:\nit swallows bugs and interrupts.\n\nAll of them, also your own typing mistakes and a press of Stop.",
+        }),
         choices: [
           { id: "a", text: "it swallows bugs and interrupts.", correct: true },
-          { id: "b", text: "it is required for files.", misconceptionId: "except.bare" },
-          { id: "c", text: "it only catches FileNotFoundError.", misconceptionId: "except.bare" },
+          { id: "b", text: "it is required for files.", misconceptionId: "except.bare", whyWrong: "Files do not need it. Use except FileNotFoundError so that only that problem is caught." },
+          { id: "c", text: "it only catches FileNotFoundError.", misconceptionId: "except.bare", whyWrong: "It catches every error, not just that one. That is why real bugs stay hidden." },
         ],
       },
       {
@@ -335,7 +383,12 @@ report(n)
         fromScratch: true,
         tests: [{ id: "t1", expectedStdout: "12\n" }],
         referenceSolution: "def twice(n):\n    return n * 2\nprint(twice(6))",
-        hintLadder: L,
+        hintLadder: ladder({
+          nudge: "The function gives back a value, and the print is outside it.",
+          clue: "Return n * 2 inside the function, then print the call with 6.",
+          partial: "print(twice(6))",
+          full: "Answer:\ndef twice(n):\n    return n * 2\nprint(twice(6))\n\nReturn n * 2 inside the function, then print the call with 6.",
+        }),
       },
     ],
   },
@@ -346,8 +399,14 @@ report(n)
       conceptIds: ["checkpoint.d21"],
       title: "How you hunt three bugs",
       prompt: "Describe your order: reproduce, locate, fix one, rerun. Two sentences.",
+      keywordRule: ["reproduce", "locate", "fix", "rerun"],
       estimatedMinutes: 8,
-      hintLadder: L,
+      hintLadder: ladder({
+        nudge: "You have just done it. What did you do first, and what did you do after each change?",
+        clue: "See the error with your own eyes, find the line, change one thing, and run it again before the next one.",
+        partial: "Try starting with: First I run the program to see the bug, then...",
+        full: "A good answer: run it to reproduce the bug, locate the line, fix one thing, and rerun. A wrong None at the end usually means that a return is missing.",
+      }),
       explainBack: {
         prompt: "Why fix return before celebrating the loop?",
         keyIdeas: ["None", "IndexError", "except"],

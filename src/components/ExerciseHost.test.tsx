@@ -279,6 +279,63 @@ describe("ExerciseHost", () => {
     expect(screen.getByTestId("exercise-verdict")).toHaveTextContent(/Put the real lines back/);
   });
 
+  it("without shared memory, asks for one input() after another and runs again with every answer", async () => {
+    const waiting: RunResult = { ...passedRun(), ok: false, stdout: "", tests: undefined, needsInput: true, inputPrompt: "input()" };
+    runner.run.mockResolvedValueOnce(waiting).mockResolvedValueOnce(waiting).mockResolvedValueOnce(waiting).mockResolvedValue({ ...passedRun(), tests: undefined });
+    host(make("blank"), { draft: "print(input(), input(), input())" });
+    fireEvent.click(screen.getByRole("button", { name: "Run" }));
+    for (const answer of ["Ada", "", "36"]) {
+      fireEvent.change(await screen.findByTestId("inline-input"), { target: { value: answer } });
+      fireEvent.click(screen.getByTestId("inline-input-send"));
+      await waitFor(() => expect(screen.queryByText("Running…")).not.toBeInTheDocument());
+    }
+    expect(runner.run.mock.calls.map(([, options]) => options.stdin)).toEqual([undefined, "Ada\n", "Ada\n\n", "Ada\n\n36\n"]);
+    expect(screen.queryByTestId("inline-input")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Program output")).toHaveTextContent("hi");
+  });
+
+  it("without shared memory, a fresh Run asks again, and Submit still gets the answers", async () => {
+    const waiting: RunResult = { ...passedRun(), ok: false, stdout: "", tests: undefined, needsInput: true, inputPrompt: "input()" };
+    const done: RunResult = { ...passedRun(), tests: undefined };
+    const { run } = runner;
+    run.mockResolvedValueOnce(waiting).mockResolvedValueOnce(done).mockResolvedValueOnce(done).mockResolvedValueOnce(waiting).mockResolvedValue(done);
+    host(make("blank"), { draft: "print(input())" });
+    const answer = async (text: string) => {
+      fireEvent.change(await screen.findByTestId("inline-input"), { target: { value: text } });
+      fireEvent.click(screen.getByTestId("inline-input-send"));
+      await waitFor(() => expect(screen.getByRole("button", { name: "Run" })).toBeEnabled());
+    };
+    fireEvent.click(screen.getByRole("button", { name: "Run" }));
+    await answer("Ada");
+    expect(screen.getByLabelText(/Queued inputs/)).toHaveValue("");
+    fireEvent.click(screen.getByRole("button", { name: "Submit" }));
+    await waitFor(() => expect(run).toHaveBeenCalledTimes(3));
+    expect(run.mock.calls[2]![1].queuedInputs).toEqual(["Ada"]);
+    await waitFor(() => expect(screen.getByRole("button", { name: "Run" })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: "Run" }));
+    await answer("Grace");
+    expect(run.mock.calls.slice(3).map(([, options]) => options.stdin)).toEqual([undefined, "Grace\n"]);
+  });
+
+  it("keeps the inputs that the learner prepared for every Run", async () => {
+    runner.run.mockResolvedValue({ ...passedRun(), tests: undefined });
+    host(make("blank"), { draft: "print(input())" });
+    fireEvent.change(screen.getByLabelText(/Queued inputs/), { target: { value: "Ada" } });
+    for (const times of [1, 2]) {
+      fireEvent.click(screen.getByRole("button", { name: "Run" }));
+      await waitFor(() => expect(runner.run).toHaveBeenCalledTimes(times));
+      await waitFor(() => expect(screen.getByRole("button", { name: "Run" })).toBeEnabled());
+    }
+    expect(runner.run.mock.calls.map(([, options]) => options.stdin)).toEqual(["Ada", "Ada"]);
+  });
+
+  it("makes Stop look switched off while nothing runs", () => {
+    host(make("blank"), { draft: "print(1)" });
+    const stop = screen.getByRole("button", { name: /^Stop/ });
+    expect(stop).toBeDisabled();
+    expect(stop).toHaveClass("disabled:opacity-50");
+  });
+
   it("shows an empty shell instead of a fake miss", () => {
     host(make("predict"), {
       exercise: { ...make("predict"), predict: { code: "print(1)", choices: [] } },

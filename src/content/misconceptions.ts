@@ -15,7 +15,8 @@ export const MISCONCEPTIONS: Misconception[] = [
     repairExample: "a = [1, 2]\nb = a\nb.append(3)\n# a is also [1, 2, 3]",
     transferPrompt: "After x = y = []; x.append(1), what is y?",
     notionalMachine: "Two arrows from two names into one list object.",
-    detect: { sourcePatterns: [String.raw`(\w+)\s*=\s*(\w+)\s*$`] },
+    // b = a, and then a is given something else. Plain assignments such as total = 0 are fine.
+    detect: { sourcePatterns: [String.raw`^\s*\w+\s*=\s*([A-Za-z_]\w*)\s*$[\s\S]*^\s*\1\s*=[^=]`] },
   }),
   m({
     id: "assign.direction",
@@ -37,7 +38,7 @@ export const MISCONCEPTIONS: Misconception[] = [
     notionalMachine: "if looks at a True/False value; `=` never produces one, it only rebinds a name.",
     detect: {
       tracebackIncludes: ["invalid syntax", "cannot assign"],
-      sourcePatterns: [String.raw`if\s+[^=\n]+=[^=]`],
+      sourcePatterns: [String.raw`\b(?:if|while)\s+[^=\n]*[^=!<>\n]=[^=]`],
     },
   }),
   m({
@@ -101,7 +102,8 @@ export const MISCONCEPTIONS: Misconception[] = [
     repairExample: "b = a.copy()\nb.append(9)  # a unchanged",
     transferPrompt: "team = roster; team.append('Kai') — does roster change?",
     notionalMachine: "One list object, two arrows.",
-    detect: { sourcePatterns: [String.raw`(\w+)\s*=\s*(\w+)\s*\n`] },
+    // The whole of a list under a second name.
+    detect: { sourcePatterns: [String.raw`^\s*(\w+)\s*=\s*\[[\s\S]*^\s*\w+\s*=\s*\1\s*$`] },
   }),
   m({
     id: "range.inclusive",
@@ -208,9 +210,9 @@ export const MISCONCEPTIONS: Misconception[] = [
   }),
   m({
     id: "bool.truthy",
-    name: "if x == True is required; empty list is truthy",
+    name: "if needs == True, and an empty list counts as True",
     beginnerExplanation:
-      "Empty values (`''`, `[]`, `0`, `None`) are falsy. You can write `if items:` instead of `if items == True`.",
+      "Empty values (`''`, `[]`, `0`, `None`) count as False. Write `if items:` instead of `if items == True`, and `if not items:` instead of `if items == False`.",
     repairExample: "if bag:\n    print('carrying', bag)\nelse:\n    print('empty')",
     transferPrompt: "Does `if []:` run the body?",
     notionalMachine: "if asks `bool(value)`. Empty containers and 0 become False.",
@@ -218,7 +220,7 @@ export const MISCONCEPTIONS: Misconception[] = [
   }),
   m({
     id: "and.or.chain",
-    name: "x == 1 or 2 means “1 or 2”",
+    name: "x == 1 or 2 checks both numbers",
     beginnerExplanation:
       "`x == 1 or 2` is `(x == 1) or 2`. The number 2 is always truthy, so the whole expression is usually 2. Write `x == 1 or x == 2`.",
     repairExample: "if x == 1 or x == 2:\n    print('small')",
@@ -342,7 +344,7 @@ export const MISCONCEPTIONS: Misconception[] = [
     repairExample: "ordered = sorted(names)\nnames.sort()",
     transferPrompt: "What is r after r = nums.sort()?",
     notionalMachine: "sort mutates the list object. sorted allocates a new list.",
-    detect: { unusedResultPatterns: [String.raw`\w+\.sort\(`], sourcePatterns: [String.raw`=\s*\w+\.sort\(`] },
+    detect: { sourcePatterns: [String.raw`(?:=\s*|print\(\s*)\w+\.sort\(`] },
   }),
   m({
     id: "copy.slice.shallow",
@@ -518,7 +520,7 @@ export const MISCONCEPTIONS: Misconception[] = [
     beginnerExplanation:
       "Quotes tell Python “this is text.” They are not part of what print shows, unless you put an extra quote character inside the string.",
     repairExample: 'print("coffee")  # shows coffee, not "coffee"',
-    transferPrompt: 'What does print("tea") show — tea, or "tea" with quote marks?',
+    transferPrompt: 'What does print("tea") show: tea, or "tea" with quote marks?',
     notionalMachine: "The quotes are syntax. The string object inside them is what goes to the screen.",
     detect: {},
   }),
@@ -564,6 +566,6 @@ export const MISCONCEPTIONS: Misconception[] = [
   }),
 ];
 
-export const MISCONCEPTION_BY_ID: Record<string, Misconception> = Object.fromEntries(
+export const MISCONCEPTION_BY_ID: Record<string, Misconception> = /* @__PURE__ */ Object.fromEntries(
   MISCONCEPTIONS.map((item) => [item.id, item]),
 );

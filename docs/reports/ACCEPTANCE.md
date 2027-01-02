@@ -111,4 +111,4 @@ Refresh restores the tutor panel from `tutorLog` (`src/pages/Lesson.rehydrate.te
 
 Already in the product, so they are not open gaps: inline `input()` widget, day-pack code-splitting (`import.meta.glob` in `src/content/pack.ts`), Day 14 transfer, Day 21 debug starter at 29 lines, reference concept-id aliases (`src/content/concept-aliases.ts`), checkpoint results on Progress.
 
-Still deferred on purpose in `docs/SECURITY-PASS-2026-09-24.md` and Renewal 7 (not regressions of this gate): learner Python can still read local progress via `import js`; Pyodide is still fetched from jsDelivr without SRI; no extra privacy sentence beyond the local-first copy; Day 30 is dense for a 30-minute day; tuple and set have no day of their own (Reference says so).
+Still deferred on purpose in `docs/reports/SECURITY-PASS-2026-09-24.md` and Renewal 7 (not regressions of this gate): learner Python can still read local progress via `import js`; Pyodide is still fetched from jsDelivr without SRI; no extra privacy sentence beyond the local-first copy; Day 30 is dense for a 30-minute day; tuple and set have no day of their own (Reference says so).

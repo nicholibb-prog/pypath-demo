@@ -59,7 +59,7 @@ async function readFeedback(page: Page): Promise<string[]> {
   const texts: string[] = [];
   const feedback = page.locator('[role="status"], .card, main');
   const body = await page.locator("main").innerText();
-  for (const needle of ["Not yet.", "Not yet — you're close.", "Nice work.", "Correct.", "Tests passed.", "That matches", "Not that one", "predicted", "ask the tutor"]) {
+  for (const needle of ["Not yet.", "Not yet. You're close.", "Nice work.", "Correct.", "Tests passed.", "That matches", "Not that one", "predicted", "ask the tutor"]) {
     if (body.includes(needle)) texts.push(needle);
   }
   // Also capture any visible hint / tutor lines near the exercise

@@ -83,6 +83,7 @@ function removeSpeech(): void {
 
 async function loadUseNarrator(): Promise<typeof import("./useNarrator").useNarrator> {
   const mod = await import("./useNarrator");
+  await mod.loadVoiceEngines();
   return mod.useNarrator;
 }
 

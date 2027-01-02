@@ -1,6 +1,8 @@
 import type { DailyMinutes, PaceMode } from "../interfaces/learner";
 
-export const ONBOARDING_DRAFT_KEY = "pypath.onboarding.draft.v1";
+import { ONBOARDING_DRAFT_KEY } from "./clear-onboarding-draft";
+
+export { ONBOARDING_DRAFT_KEY, clearOnboardingDraft } from "./clear-onboarding-draft";
 
 const PRIORS = ["none", "seen-code", "other-language", "some-python"] as const;
 const SCALES = [1, 1.15, 1.3] as const;
@@ -82,13 +84,5 @@ export function saveOnboardingDraft(draft: OnboardingDraft): void {
     localStorage.setItem(ONBOARDING_DRAFT_KEY, serializeOnboardingDraft(draft));
   } catch {
     /* a full disk must not block the wizard */
-  }
-}
-
-export function clearOnboardingDraft(): void {
-  try {
-    localStorage.removeItem(ONBOARDING_DRAFT_KEY);
-  } catch {
-    /* ignore */
   }
 }

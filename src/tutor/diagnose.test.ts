@@ -58,6 +58,10 @@ describe("diagnosisLead", () => {
     expect(diagnosisLead(orderDiagnoses(["print.as.input"]))).toContain(PRINT_AS_INPUT.name);
   });
 
+  it("quotes the mix-up, so it never reads as a fact", () => {
+    expect(diagnosisLead(orderDiagnoses(["list.alias"]))).toBe("This looks like a common mix-up: “b = a copies the list”.");
+  });
+
   it("tells the learner which of two ideas to fix first", () => {
     const lead = diagnosisLead(orderDiagnoses(["print.as.input", "print.as.file"], [
       { id: "print.as.input", confidence: 0.9, via: "choice" },

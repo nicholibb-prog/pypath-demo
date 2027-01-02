@@ -3,8 +3,8 @@
 PyPath is a static, local-first web app. This document states what it does with
 your data, what it deliberately cannot do, and where the remaining risks are.
 
-Status: **private repository, pre-release.** Nothing here is exposed publicly
-yet; the controls below are the ones the built app enforces.
+Status: public demo on GitHub Pages. The controls below are the ones the built
+app enforces there; section 3 says which part does the enforcing.
 
 ## 1. What leaves the device
 
@@ -12,6 +12,7 @@ yet; the controls below are the ones the built app enforces.
 |---|---|---|
 | Reading lessons, drills, checkpoints | none | All content is bundled. |
 | Running Python | none | Pyodide is self-hosted under `/pyodide/` (no CDN). |
+| Opening the app again | this site only | A service worker keeps the app and Python on the device. It asks for a newer version first and falls back to the copy. |
 | Progress, streaks, mastery | none | IndexedDB on this origin only. |
 | Export / import | none | A local file the learner downloads or selects. |
 | **Natural voice, first use** | `huggingface.co` | Kokoro-82M weights, ~90 MB, one time, only after an explicit opt-in. Cached afterwards; narration then works offline. |
@@ -35,13 +36,26 @@ Python cannot exfiltrate data through `import js`.
 
 ## 3. Enforced controls
 
-- **CSP**: `default-src 'self'`, no inline script, no `eval`, no third-party
-  script origin. `object-src 'none'`, `base-uri 'none'`, `frame-ancestors 'none'`.
-- **Headers**: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`,
-  `Referrer-Policy: no-referrer`, a restrictive `Permissions-Policy` (camera,
-  microphone, geolocation, payment, USB all denied), HSTS.
-- **Cross-origin isolation**: COOP `same-origin` + COEP `credentialless`, which
-  SharedArrayBuffer needs and which also blocks cross-origin embedding.
+GitHub Pages cannot send headers of its own, so the controls come from three places.
+
+| Control | GitHub Pages, first visit | GitHub Pages, later visits | Netlify, Vercel, local preview |
+|---|---|---|---|
+| Content policy | `<meta>` tag in the page | `<meta>` tag in the page | `<meta>` tag and header |
+| No framing, nosniff, no referrer, permissions | not available | added by the service worker | header |
+| Cross-origin isolation | not available | added by the service worker | header |
+| HTTPS only (HSTS) | set by GitHub for `github.io` | same | header |
+
+- **Content policy**: `default-src 'self'`, no inline script, no `eval`, no third-party
+  script origin, `object-src 'none'`, `base-uri 'none'`.
+- **Learner code**: Python runs in a worker started from a blob, because such a worker
+  follows the page's policy. A worker loaded from a file would follow only that file's
+  headers, which do not exist on GitHub Pages. A browser test checks that Python
+  cannot reach another site on a first visit with no headers at all.
+- **Cross-origin isolation** gives `SharedArrayBuffer`, which `input()` in the output
+  panel and an instant Stop need. Without it Stop restarts Python and `input()` asks
+  for the line and runs again.
+- **Offline copy**: every kept file is checked against the SHA-256 written at build
+  time, so an error page or half of an old deploy is refused.
 - **Supply chain**: runtime pinned (`pyodide@0.27.7`, exact), lockfile committed,
   ONNX runtime copied from `node_modules` so no remote JavaScript is imported.
 - **Single source of truth** for headers in `security-headers.ts`; a test fails
@@ -56,25 +70,21 @@ Python cannot exfiltrate data through `import js`.
 2. **`phonemizer` / eSpeak NG.** `kokoro-js` pulls `phonemizer`, which declares
    Apache-2.0 but wraps eSpeak NG (**GPL-3.0**). Verify the bundled wasm before
    claiming a permissively licensed distributed build.
-3. **Advisories with no upstream fix.** `npm audit --omit=dev` reports high
-   severity in `@huggingface/transformers`, `kokoro-js` and `sharp`. No patched
-   version exists as of 2026-11-23. They are confined to the optional natural
-   voice path, which only loads after an explicit opt-in; the core tutor does
-   not import them. Re-check on each Kokoro update.
-4. **End-to-end tests cannot run in this environment** until Chromium's system
-   libraries are installed (`libnspr4`, `libnss3`). Unit tests, lint and the
-   production build do run. On a machine with those libraries:
-   `npx playwright install --with-deps`.
-3. **Browser extensions.** An extension with host permissions can read the
+3. **Advisories.** `npm audit` reported 0 on 2026-12-29. Four packages deep in the
+   tree are lifted with `overrides` in `package.json`; drop each override when the
+   package above it moves on.
+4. **One shared address.** Every project page of a GitHub account has the same origin,
+   so another page on `*.github.io/` under that account could read this site's
+   storage. Put a real project on its own domain.
+5. **Browser extensions.** An extension with host permissions can read the
    IndexedDB contents. Out of scope for the app; relevant for shared machines.
-4. **iOS memory.** The natural voice needs a few hundred MB of heap; Safari may
+6. **iOS memory.** The natural voice needs a few hundred MB of heap; Safari may
    evict the tab. Not a security issue, but it is a reliability cliff.
-5. **No encrypted backup.** The JSON export is plaintext. Treat it like a
+7. **No encrypted backup.** The JSON export is plaintext. Treat it like a
    document, not a secret store.
 
 ## 5. Reporting
 
-While the repository is private, report concerns directly to the maintainer.
-Once public, use GitHub's private security advisory flow rather than a public
-issue. Please include the browser and version, the exact steps, and whether the
-natural voice was enabled at the time.
+Use GitHub's private security advisory form rather than a public issue. Please
+include the browser and version, the exact steps, and whether the natural voice was
+enabled at the time.

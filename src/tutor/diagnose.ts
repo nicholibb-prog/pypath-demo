@@ -53,9 +53,9 @@ export function orderDiagnoses(ids: string[], detections: Detection[] = []): Dia
 /** Name the idea before explaining it. A name is something the learner can hold onto. */
 export function diagnosisLead(diagnoses: Diagnosis[]): string {
   if (diagnoses.length === 0) return "";
-  if (diagnoses.length === 1) return `This looks like ${diagnoses[0]!.entry.name}.`;
+  if (diagnoses.length === 1) return `This looks like a common mix-up: “${diagnoses[0]!.entry.name}”.`;
   const [first, second] = diagnoses;
-  return `Two ideas are getting mixed up here: ${first!.entry.name}, and ${second!.entry.name}. Fix the first one before the second.`;
+  return `Two common mix-ups show up here: “${first!.entry.name}”, and “${second!.entry.name}”. Fix the first one before the second.`;
 }
 
 /**
@@ -77,7 +77,7 @@ export function nextStepFor(diagnoses: Diagnosis[], level: HintLevel, exercise?:
   const first = diagnoses[0];
   if (first && level >= 3) return `Answer the variant above, then change your line and run again.`;
   if (first && level >= 2) return `Copy the shape of the repair, then run again.`;
-  if (first) return `Find the one line that shows ${first.entry.name.toLowerCase()}. Change it, then run again.`;
+  if (first) return `Find the line where that mix-up happens. Change it, then run again.`;
   if (exercise) return "Change one line, then run again.";
   return "Say the idea in your own words, then try a small example.";
 }

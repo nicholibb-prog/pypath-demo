@@ -1,13 +1,6 @@
 import type { Exercise } from "../interfaces/content";
 import { ladder } from "./ladder";
 
-const L = ladder({
-  nudge: "Answer from memory — this is a retrieval drill.",
-  clue: "Look at types, arrows, and indentation before changing code.",
-  partial: "Try the smallest example that still uses the idea.",
-  full: "Work a 3-line example, then the variant with new names.",
-});
-
 export const DRILLS: Exercise[] = [
   {
     id: "drill-input-str",
@@ -16,13 +9,18 @@ export const DRILLS: Exercise[] = [
     title: "input type",
     prompt: "What type does input() return?",
     estimatedMinutes: 1,
-    hintLadder: L,
+    hintLadder: ladder({
+      nudge: "input() does not look at what was typed. What does it always hand back?",
+      clue: "Even 42 arrives as text. Only int() or float() turns it into a number.",
+      partial: "It is the type for text, whatever was typed.",
+      full: "Answer:\nAlways str\n\nEven 42 arrives as text. Only int() or float() turns it into a number.",
+    }),
     predict: {
       code: "x = input()\nprint(type(x))",
       choices: [
         { id: "a", text: "Always str", correct: true },
-        { id: "b", text: "int if you type digits", misconceptionId: "input.str" },
-        { id: "c", text: "float" },
+        { id: "b", text: "int if you type digits", misconceptionId: "input.str", whyWrong: "The digits arrive as the text \"42\". You need int(input()) to get a number." },
+        { id: "c", text: "float", misconceptionId: "input.str", whyWrong: "input() never makes a number, with or without a decimal point. float(input()) would." },
       ],
     },
   },
@@ -31,12 +29,17 @@ export const DRILLS: Exercise[] = [
     kind: "mcq",
     conceptIds: ["assign.eq"],
     title: "Equals which?",
-    prompt: "In `if n == 3:` what does == do?",
+    prompt: "In the line if n == 3: what does == do?",
     estimatedMinutes: 1,
-    hintLadder: L,
+    hintLadder: ladder({
+      nudge: "One sign stores, two signs ask. How many are there here?",
+      clue: "== looks at both sides and answers True or False. n does not change.",
+      partial: "It asks whether n and 3 are equal.",
+      full: "Answer:\nCompares values\n\n== looks at both sides and answers True or False. n does not change.",
+    }),
     choices: [
       { id: "a", text: "Compares values", correct: true },
-      { id: "b", text: "Stores 3 into n", misconceptionId: "assign.eq" },
+      { id: "b", text: "Stores 3 into n", misconceptionId: "assign.eq", whyWrong: "That is what a single = does. == only asks and leaves n alone." },
     ],
   },
   {
@@ -46,12 +49,17 @@ export const DRILLS: Exercise[] = [
     title: "range stop",
     prompt: "How many times does this print?",
     estimatedMinutes: 1,
-    hintLadder: L,
+    hintLadder: ladder({
+      nudge: "Write the numbers down: start at 1, stop before 5.",
+      clue: "The numbers are 1, 2, 3 and 4. The 5 is where it stops.",
+      partial: "Count them: one, two, three, four.",
+      full: "Answer:\n4 times (1-4)\n\nThe numbers are 1, 2, 3 and 4. The 5 is where it stops.",
+    }),
     predict: {
       code: "for i in range(1, 5):\n    print(i)",
       choices: [
         { id: "a", text: "4 times (1-4)", correct: true },
-        { id: "b", text: "5 times (1-5)", misconceptionId: "range.inclusive" },
+        { id: "b", text: "5 times (1-5)", misconceptionId: "range.inclusive", whyWrong: "The second number is left out. range(1, 5) ends at 4." },
       ],
     },
   },
@@ -62,12 +70,17 @@ export const DRILLS: Exercise[] = [
     title: "Two names, one list",
     prompt: "After b = a; b.append(9) what is a?",
     estimatedMinutes: 2,
-    hintLadder: L,
+    hintLadder: ladder({
+      nudge: "b = a does not copy. How many lists are there?",
+      clue: "Both names stand for one list, so what you add through b is also in a.",
+      partial: "The 1 it had, and the 9 that came through b.",
+      full: "Answer:\n[1, 9]\n\nBoth names stand for one list, so what you add through b is also in a.",
+    }),
     predict: {
       code: "a = [1]\nb = a\nb.append(9)\nprint(a)",
       choices: [
         { id: "a", text: "[1, 9]", correct: true },
-        { id: "b", text: "[1]", misconceptionId: "list.alias" },
+        { id: "b", text: "[1]", misconceptionId: "list.alias", whyWrong: "b is a second name for the same list, not a copy. The 9 shows up in a too." },
       ],
     },
   },
@@ -78,12 +91,17 @@ export const DRILLS: Exercise[] = [
     title: "print vs return",
     prompt: "What is x?",
     estimatedMinutes: 2,
-    hintLadder: L,
+    hintLadder: ladder({
+      nudge: "f prints, but look for a return line.",
+      clue: "Calling f shows 3. With no return, x is given None.",
+      partial: "Two lines: the 3 from inside f, then the value of x.",
+      full: "Answer:\nprints 3 then None\n\nCalling f shows 3. With no return, x is given None.",
+    }),
     predict: {
       code: "def f():\n    print(3)\nx = f()\nprint(x)",
       choices: [
         { id: "a", text: "prints 3 then None", correct: true },
-        { id: "b", text: "x is 3", misconceptionId: "func.print.return" },
+        { id: "b", text: "x is 3", misconceptionId: "func.print.return", whyWrong: "3 is shown, but it is not handed back. x would only be 3 with return 3." },
       ],
     },
   },
@@ -94,12 +112,17 @@ export const DRILLS: Exercise[] = [
     title: "upper in place?",
     prompt: "What does this print after s.upper()?",
     estimatedMinutes: 1,
-    hintLadder: L,
+    hintLadder: ladder({
+      nudge: "upper() makes a new text. Is it stored anywhere?",
+      clue: "Nobody keeps the new text, so s is as it was.",
+      partial: "The small letters from line one.",
+      full: "Answer:\nhi\n\nNobody keeps the new text, so s is as it was.",
+    }),
     predict: {
       code: "s = \"hi\"\ns.upper()\nprint(s)",
       choices: [
         { id: "a", text: "hi", correct: true },
-        { id: "b", text: "HI", misconceptionId: "str.immutable" },
+        { id: "b", text: "HI", misconceptionId: "str.immutable", whyWrong: "upper() does not change s. You would need s = s.upper()." },
       ],
     },
   },
@@ -110,10 +133,15 @@ export const DRILLS: Exercise[] = [
     title: "First index",
     prompt: "The first item of xs is…",
     estimatedMinutes: 1,
-    hintLadder: L,
+    hintLadder: ladder({
+      nudge: "Python does not start counting at 1.",
+      clue: "The first position is 0, the second is 1.",
+      partial: "Use the smallest index there is.",
+      full: "Answer:\nxs[0]\n\nThe first position is 0, the second is 1.",
+    }),
     choices: [
       { id: "a", text: "xs[0]", correct: true },
-      { id: "b", text: "xs[1]", misconceptionId: "index.one" },
+      { id: "b", text: "xs[1]", misconceptionId: "index.one", whyWrong: "xs[1] is the second item. The first one has index 0." },
     ],
   },
   {
@@ -123,10 +151,15 @@ export const DRILLS: Exercise[] = [
     title: "or chain",
     prompt: "x == 1 or 2 means…",
     estimatedMinutes: 1,
-    hintLadder: L,
+    hintLadder: ladder({
+      nudge: "Split the line at or. What is alone on the right?",
+      clue: "Python reads (x == 1) or 2. A lone 2 counts as True, so the test always passes.",
+      partial: "Python does not carry x == over to the 2.",
+      full: "Answer:\n(x == 1) or 2, which is often just 2\n\nPython reads (x == 1) or 2. A lone 2 counts as True, so the test always passes.",
+    }),
     choices: [
       { id: "a", text: "(x == 1) or 2, which is often just 2", correct: true },
-      { id: "b", text: "x is 1 or x is 2", misconceptionId: "and.or.chain" },
+      { id: "b", text: "x is 1 or x is 2", misconceptionId: "and.or.chain", whyWrong: "You have to write the question twice: x == 1 or x == 2." },
     ],
   },
   {
@@ -136,10 +169,15 @@ export const DRILLS: Exercise[] = [
     title: "Missing key",
     prompt: "Safe read of a key that might be absent?",
     estimatedMinutes: 1,
-    hintLadder: L,
+    hintLadder: ladder({
+      nudge: "One way crashes when the key is missing. Which one has a plan for that?",
+      clue: ".get takes the key and a value to use if the key is not there.",
+      partial: "Use .get with 0 as the second value.",
+      full: "Answer:\nd.get(\"k\", 0)\n\n.get takes the key and a value to use if the key is not there.",
+    }),
     choices: [
       { id: "a", text: "d.get(\"k\", 0)", correct: true },
-      { id: "b", text: "d[\"k\"] always returns None", misconceptionId: "dict.key.missing" },
+      { id: "b", text: "d[\"k\"] always returns None", misconceptionId: "dict.key.missing", whyWrong: "Square brackets stop the program with a KeyError. Only .get can give None." },
     ],
   },
   {
@@ -149,10 +187,15 @@ export const DRILLS: Exercise[] = [
     title: "except",
     prompt: "Best except for a missing file?",
     estimatedMinutes: 1,
-    hintLadder: L,
+    hintLadder: ladder({
+      nudge: "Say which problem you expect.",
+      clue: "Name the error for a missing file, so all other errors still show.",
+      partial: "The one with the error's name after except.",
+      full: "Answer:\nexcept FileNotFoundError:\n\nName the error for a missing file, so all other errors still show.",
+    }),
     choices: [
       { id: "a", text: "except FileNotFoundError:", correct: true },
-      { id: "b", text: "except:", misconceptionId: "except.bare" },
+      { id: "b", text: "except:", misconceptionId: "except.bare", whyWrong: "This catches everything, so it hides your own mistakes too." },
     ],
   },
   {
@@ -165,26 +208,36 @@ export const DRILLS: Exercise[] = [
     fromScratch: true,
     tests: [{ id: "t1", expectedStdout: "6\n" }],
     referenceSolution: "total = 0\nfor n in range(1, 4):\n    total += n\nprint(total)",
-    hintLadder: L,
+    hintLadder: ladder({
+      nudge: "Start a total at 0. Which range gives you 1, 2 and 3?",
+      clue: "Loop over range(1, 4) and add each number to the total. Print after the loop.",
+      partial: "for n in range(1, 4):",
+      full: "Answer:\ntotal = 0\nfor n in range(1, 4):\n    total += n\nprint(total)\n\nLoop over range(1, 4) and add each number to the total. Print after the loop.",
+    }),
   },
   {
     id: "drill-parsons-if",
     kind: "parsons",
     conceptIds: ["if.else"],
     title: "Sign check",
-    prompt: "Print pos if n > 0 else nonpos. n is already set.",
+    prompt: "Set n to 2. Print pos if n is above 0, else print nonpos. Leave out the line that uses a single =.",
     estimatedMinutes: 3,
-    starterCode: "n = 2",
-    hintLadder: L,
+    hintLadder: ladder({
+      nudge: "n needs a value before anyone can ask about it.",
+      clue: "Set n, ask the question, then one print for yes, else, and one print for no.",
+      partial: "if n > 0:",
+      full: "Answer:\nn = 2\nif n > 0:\n    print(\"pos\")\nelse:\n    print(\"nonpos\")\n\nSet n, ask the question, then one print for yes, else, and one print for no.",
+    }),
     parsons: {
       blocks: [
+        { id: "n", text: "n = 2", indent: 0 },
         { id: "a", text: "if n > 0:", indent: 0 },
         { id: "b", text: "print(\"pos\")", indent: 1 },
         { id: "c", text: "else:", indent: 0 },
         { id: "d", text: "print(\"nonpos\")", indent: 1 },
         { id: "e", text: "if n = 0:", indent: 0, distractor: true, misconceptionId: "assign.eq" },
       ],
-      solution: ["a", "b", "c", "d"],
+      solution: ["n", "a", "b", "c", "d"],
     },
   },
 ];

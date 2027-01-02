@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Clean install from the lockfile, then serve the production build.
 # Preview listens at http://127.0.0.1:4173 (same origin as npm start).
-# Windows local machine: use scripts\clean-install.cmd or rebuild-pypath.cmd instead.
+# On Windows, use scripts\clean-install.cmd or rebuild-pypath.cmd instead.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -20,11 +20,11 @@ if [[ "${1:-}" == "--dry-run" ]]; then
 fi
 
 if ! command -v node >/dev/null 2>&1; then
-  echo "Node.js was not found on PATH. See docs/local machine-INSTALL.md" >&2
+  echo "Node.js was not found on PATH. See docs/INSTALL.md" >&2
   exit 1
 fi
 if ! command -v npm >/dev/null 2>&1; then
-  echo "npm was not found on PATH. See docs/local machine-INSTALL.md" >&2
+  echo "npm was not found on PATH. See docs/INSTALL.md" >&2
   exit 1
 fi
 if [[ ! -f package.json ]]; then

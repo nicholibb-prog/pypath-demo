@@ -10,6 +10,7 @@ import { DEFAULT_TIMEOUT_MS, PYODIDE_INDEX } from "./constants";
 import { fallbackRunResult } from "./fallback";
 import { cancelledRunResult } from "./harness";
 import type { WorkerIn, WorkerOut } from "./protocol";
+import workerUrl from "./pyodide.worker.ts?worker&url";
 
 export interface PyodideWorkerHandle {
   postMessage(msg: WorkerIn): void;
@@ -32,8 +33,21 @@ const STD_FLAG = 0;
 const STD_LEN = 1;
 const STD_DATA_START = 8;
 
+/** Waiting for an answer is not an endless loop, but a forgotten question must not wait forever. */
+const WAIT_LIMIT_MS = 180_000;
+
+/** A blob has no folder of its own, so everything it loads needs a full address. */
+const absolute = (address: string) => new URL(address, window.location.href).href;
+
+/**
+ * Started from a blob on purpose. A worker loaded from a file follows only that file's
+ * own headers, which GitHub Pages cannot send, but a blob worker follows the page's
+ * policy. That keeps learner code from sending saved progress anywhere.
+ */
+let workerStart: string | undefined;
 function defaultCreateWorker(): PyodideWorkerHandle {
-  return new Worker(new URL("./pyodide.worker.ts", import.meta.url), { type: "module" }) as PyodideWorkerHandle;
+  workerStart ??= URL.createObjectURL(new Blob([`import ${JSON.stringify(absolute(workerUrl))};`], { type: "text/javascript" }));
+  return new Worker(workerStart, { type: "module" }) as PyodideWorkerHandle;
 }
 
 export class PyodideAdapter implements RunnerAdapter {
@@ -44,6 +58,8 @@ export class PyodideAdapter implements RunnerAdapter {
   private interruptBuf: SharedArrayBuffer | null = null;
   private stdinBuf: SharedArrayBuffer | null = null;
   private timeoutHandle: number | null = null;
+  private startLimit: (() => void) | null = null;
+  private startWait: (() => void) | null = null;
   private progressCb?: (p: RunnerProgress) => void;
   private needInputCb: ((info: NeedInputInfo) => void) | null = null;
   private initPromise: Promise<RunnerStatus> | null = null;
@@ -110,6 +126,11 @@ export class PyodideAdapter implements RunnerAdapter {
       Atomics.store(view, STD_LEN, slice.length);
       Atomics.store(view, STD_FLAG, 1);
       Atomics.notify(view, STD_FLAG);
+      // The program runs again, so the normal limit counts again.
+      if (this.awaitingStdin) {
+        this.awaitingStdin = false;
+        this.startLimit?.();
+      }
       return;
     }
     this.post({ type: "stdin", text: value });
@@ -151,19 +172,7 @@ export class PyodideAdapter implements RunnerAdapter {
         const msg = ev.data;
         if (msg.type === "progress") this.progressCb?.(msg);
         if (msg.type === "need-input") {
-          // Waiting on input() is not an infinite loop — push the run deadline out.
-          if (this.timeoutHandle !== null) {
-            window.clearTimeout(this.timeoutHandle);
-            this.timeoutHandle = null;
-          }
-          const pending = [...this.current.entries()];
-          if (pending.length) {
-            const [pendingId, pendingResolve] = pending[pending.length - 1]!;
-            // Keep a safety net (3 min) so a forgotten prompt cannot hang forever.
-            this.timeoutHandle = window.setTimeout(() => {
-              void this.cancelWithReason(pendingId, pendingResolve, 180_000, "");
-            }, 180_000);
-          }
+          this.startWait?.();
           this.awaitingStdin = true;
           this.needInputCb?.(msg);
         }
@@ -194,7 +203,7 @@ export class PyodideAdapter implements RunnerAdapter {
       };
       this.post({
         type: "init",
-        indexURL: PYODIDE_INDEX,
+        indexURL: absolute(PYODIDE_INDEX),
         interruptBuffer: this.interruptBuf ?? undefined,
         stdinBuffer: this.stdinBuf ?? undefined,
       });
@@ -224,9 +233,13 @@ export class PyodideAdapter implements RunnerAdapter {
     this.awaitingStdin = false;
     return new Promise((resolve) => {
       this.current.set(id, resolve);
-      this.timeoutHandle = window.setTimeout(() => {
-        void this.cancelWithReason(id, resolve, timeoutMs, code);
-      }, timeoutMs);
+      const stopAfter = (ms: number) => {
+        this.clearTimeout();
+        this.timeoutHandle = window.setTimeout(() => void this.cancelWithReason(id, resolve, ms, code), ms);
+      };
+      this.startLimit = () => stopAfter(timeoutMs);
+      this.startWait = () => stopAfter(WAIT_LIMIT_MS);
+      this.startLimit();
       this.post({ type: "run", id, code, options: { ...options, timeoutMs } });
     });
   }

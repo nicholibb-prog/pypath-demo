@@ -1,6 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
+  // Only files that hold markup. Lesson text is full of words like "filter" and "table" that would turn into styles.
+  content: ["./index.html", "./src/App.tsx", "./src/{components,pages,instructor}/**/!(*.test).tsx"],
   darkMode: "class",
   theme: {
     extend: {

@@ -152,7 +152,7 @@ Voice is a presentation layer over content that already exists; it adds no teach
 | PR-03 | “Weak spots only” runs two filters. The first keeps a drill whose concept is due or whose id contains `"drill"` (every current drill id does, so this filter keeps the whole list). The second keeps a drill whose concept id equals a due concept or equals any misconception id on a due concept, repaired or not. Empty copy: “No drills match that filter.” | `Practice.tsx` | Maya adjust-tomorrow e2e | **Gap:** the open-misconception set built for the first filter is not what the second filter uses |
 | PR-04 | Due list (up to 6) prints raw concept ids and raw mastery enum (`learning` / `practicing` / `solid`), unlike Today which uses `conceptLabel`. | `Practice.tsx` | — | **Gap:** raw ids on this list. Today’s stress test only covers Today |
 | PR-05 | Previous / Next drill. Passing updates concept evidence and marks practiced. A fail also pushes `tutorProvider.explain` into an `sr-only` live region (no visible tutor panel). | `Practice.tsx` | Cold Run e2e boots Python here | Practice explain text is not asserted |
-| PR-06 | Calls `runnerAdapter.init` on mount. | `Practice.tsx` | `e2e/learner-stress.spec.ts` “cold Practice Lab Run boots Python” | `docs/SECURITY-PASS-2026-09-24.md` still says init happens only from Lesson. That note is stale |
+| PR-06 | Calls `runnerAdapter.init` on mount. | `Practice.tsx` | `e2e/learner-stress.spec.ts` “cold Practice Lab Run boots Python” | `docs/reports/SECURITY-PASS-2026-09-24.md` still says init happens only from Lesson. That note is stale |
 
 ## 9. Projects
 
@@ -296,7 +296,7 @@ Preview and deploy (`PRODUCTION_HEADERS`): the same plus Content-Security-Policy
 
 CSP e2e checks: header present, page `fetch` of a jsDelivr URL outside `/pyodide/` is blocked, learner `import js` / `js.fetch` of that URL prints `CSP-BLOCKED`, and a normal Python snippet still runs.
 
-`docs/SECURITY-PASS-2026-09-24.md` S-13 says HSTS is not set in this file. The current `security-headers.ts` does set HSTS. Treat the pass as a dated review, not the header list.
+`docs/reports/SECURITY-PASS-2026-09-24.md` S-13 says HSTS is not set in this file. The current `security-headers.ts` does set HSTS. Treat the pass as a dated review, not the header list.
 
 ## 20. Deploy configs
 

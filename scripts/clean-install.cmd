@@ -6,7 +6,6 @@ title PyPath clean install
 echo PyPath clean install
 echo Steps: npm ci, then npm run build, then npm run preview
 echo Preview URL: http://127.0.0.1:4173
-echo Expected PC: Nick's local machine, Windows hostname WORKSTATION.
 echo.
 
 if /I "%~1"=="--dry-run" goto :dryrun
@@ -33,13 +32,13 @@ exit /b 0
 
 :no_node
 echo Node.js was not found on PATH.
-echo Steps: docs\local machine-INSTALL.md
+echo Steps: docs\INSTALL.md
 pause
 exit /b 1
 
 :no_npm
 echo npm was not found on PATH. It ships with Node.js.
-echo Steps: docs\local machine-INSTALL.md
+echo Steps: docs\INSTALL.md
 pause
 exit /b 1
 
@@ -53,7 +52,7 @@ echo.
 echo Clean install stopped.
 echo If port 4173 is busy, close the other PyPath window.
 echo If npm ci reported a file lock, clone outside OneDrive.
-echo Steps: docs\local machine-INSTALL.md
+echo Steps: docs\INSTALL.md
 pause
 exit /b 1
 

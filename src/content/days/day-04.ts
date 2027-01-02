@@ -47,7 +47,7 @@ export const day04: DayContent = {
         full: "input() gives '12', text. It is not the integer 12 and not the float 12.0.",
       }),
       choices: [
-        { id: "a", text: "The string '12' — text, even though it looks like a number.", correct: true },
+        { id: "a", text: "The string '12', text, even though it looks like a number.", correct: true },
         { id: "b", text: "The integer 12, because the digits look numeric.", misconceptionId: "input.str", whyWrong: "Digits on the keyboard are still text. input() gives the string '12', not the integer 12." },
         { id: "c", text: "A float 12.0 automatically.", misconceptionId: "input.str", whyWrong: "input() never invents a float. Typed 12 is the string '12' until you call float() or int()." },
       ],
@@ -97,7 +97,7 @@ export const day04: DayContent = {
   learn: {
     bigIdea: "input() always returns a string. Convert before you do math.",
     plainEnglish:
-      "When your program asks the person at the keyboard, input() waits, then hands you whatever they typed as text. Typing 8 does not give you the number 8 — it gives you the characters '8'. That is why age + 1 explodes after age = input(), and why '3' + '4' glues into 34. int() reads digit text and builds an int. float() builds a decimal. print can show a string next to a number with a comma; mixing them with + cannot. You will convert two inputs yourself before this lesson ends.",
+      "When your program asks the person at the keyboard, input() waits, then hands you whatever they typed as text. Typing 8 does not give you the number 8. It gives you the characters '8'. That is why age + 1 explodes after age = input(), and why '3' + '4' glues into 34. int() reads digit text and builds an int. float() builds a decimal. print can show a string next to a number with a comma; mixing them with + cannot. You will convert two inputs yourself before this lesson ends.",
     analogy: {
       setup: "A hostel desk takes a paper slip that says “3” for nights. The slip is handwriting. You still have to count three keys.",
       mapping:
@@ -140,7 +140,7 @@ export const day04: DayContent = {
       predict: {
         code: "typed = \"8\"\nprint(typed + 1)",
         choices: [
-          { id: "a", text: "TypeError — str plus int.", correct: true },
+          { id: "a", text: "TypeError: str plus int.", correct: true },
           { id: "b", text: "9, because it looks like a number.", misconceptionId: "input.str", whyWrong: "typed is the string '8'. Adding the number 1 does not make 9. The types do not match." },
           { id: "c", text: "81, glued.", misconceptionId: "str.concat.num", whyWrong: "Text plus a number does not glue into 81. Python raises TypeError instead of concatenating." },
         ],
@@ -276,7 +276,7 @@ export const day04: DayContent = {
     conceptIds: ["input.str"],
     title: "Your two numbers",
     prompt:
-      "Read two integers with input() (no prompts). Convert them. Print a number you compute — sum, product, or leftover, your call. Tests type 4 then 5 so the program can finish.",
+      "Read two integers with input() (no prompts). Convert them. Print a number you compute: sum, product, or leftover, your call. Tests type 4 then 5 so the program can finish.",
     estimatedMinutes: 5,
     fromScratch: true,
     contextTag: "personal",

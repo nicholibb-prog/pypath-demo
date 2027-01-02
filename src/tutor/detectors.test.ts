@@ -1,3 +1,4 @@
+import { allExercises } from "../content/pack";
 import { describe, expect, it } from "vitest";
 import { classifyError, detectMisconceptions, lineFromTraceback } from "./detectors";
 
@@ -41,5 +42,25 @@ describe("detectors", () => {
     });
     const choice = hits.find((h) => h.via === "choice");
     expect(choice).toMatchObject({ id: "input.str", confidence: 0.9 });
+  });
+});
+
+describe("advice stays true", () => {
+  it("finds no mistake in any correct solution of the course", async () => {
+    const wrong: string[] = [];
+    for (const ex of await allExercises()) {
+      if (!ex.referenceSolution) continue;
+      for (const hit of detectMisconceptions({ code: ex.referenceSolution })) wrong.push(`${ex.id}: ${hit.id}`);
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it.each([
+    ["list.alias", "team = [1]\nother = team\nother.append(2)\nprint(team)"],
+    ["var.box", "a = 1\nb = a\na = 5\nprint(b)"],
+    ["assign.eq", "n = 3\nif n = 3:\n    print(n)"],
+    ["sort.inplace", "xs = [2, 1]\nxs = xs.sort()\nprint(xs)"],
+  ])("still names %s when it is there", (id, code) => {
+    expect(detectMisconceptions({ code }).map((d) => d.id)).toContain(id);
   });
 });

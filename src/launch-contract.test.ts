@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const pkg = JSON.parse(readFileSync("package.json", "utf8")) as {
@@ -34,7 +34,20 @@ describe("local launch contract", () => {
     }
     expect(pkg.scripts.preview).toBe("vite preview --host 127.0.0.1 --port 4173 --strictPort");
     expect(pkg.scripts["clean-install"]).toBe("npm ci && npm run build && npm run preview");
-    expect(pkg.engines.node).toBe("^18.0.0 || ^20.0.0 || >=22.0.0");
+    // Vitest 5 is the strictest tool here. .nvmrc is what CI installs.
+    expect(pkg.engines.node).toBe("^22.12.0 || ^24.0.0 || >=26.0.0");
+    expect(readFileSync(".nvmrc", "utf8").trim()).toBe("22");
+  });
+
+  it("installs with a plain npm ci, with no hidden setting in CI", () => {
+    // Without it the install script of an optional voice package stops on Linux x64. Nothing else may go in this file.
+    const settings = linesOf(".npmrc").filter((line) => line && !line.startsWith("#"));
+    expect(settings).toEqual(["onnxruntime-node-install-cuda=skip"]);
+    expect(readFileSync(".github/workflows/ci.yml", "utf8")).not.toMatch(/ONNXRUNTIME/i);
+  });
+
+  it("builds for the same browsers as before, not for newer ones only", () => {
+    expect(readFileSync("vite.config.ts", "utf8")).not.toMatch(/^\s*(?:css)?target:/im);
   });
 
   it("keeps Netlify and Vercel deploy fallbacks", () => {
@@ -47,11 +60,18 @@ describe("local launch contract", () => {
     expect(vercel).toContain('"/index.html"');
   });
 
+  it("names build:pages as the only build for GitHub Pages", () => {
+    for (const file of ["README.md", "docs/INSTALL.md"]) {
+      const text = readFileSync(file, "utf8");
+      expect(text, file).toContain("npm run build:pages");
+      expect(text, file).not.toMatch(/VITE_BASE=\S+ npm run build(?!:pages)/);
+    }
+  });
+
   it("starts the dev server from start-pypath.cmd at the canonical URL", () => {
     const lines = linesOf("start-pypath.cmd");
     const text = lines.join("\n");
     expect(text).toContain(origin);
-    expect(text).toContain("WORKSTATION");
     const dryGoto = lineNumber(lines, 'if /I "%~1"=="--dry-run" goto :dryrun');
     const callStart = lineNumber(lines, "call npm start");
     const dryLabel = lineNumber(lines, ":dryrun");
@@ -77,7 +97,6 @@ describe("local launch contract", () => {
     expect(ci).toBeLessThan(build);
     expect(build).toBeLessThan(preview);
     expect(text).toContain(origin);
-    expect(text).toContain("WORKSTATION");
     const dryLabel = lineNumber(lines, ":dryrun");
     const dryExit = lines.findIndex((line, index) => index > dryLabel && line === "exit /b 0");
     const dryBlock = lines.slice(dryLabel, dryExit).join("\n");
@@ -94,15 +113,25 @@ describe("local launch contract", () => {
     expect(rebuild).toContain("%*");
   });
 
-  it("documents the local machine hostname and the same three install commands", () => {
-    const doc = readFileSync("docs/local machine-INSTALL.md", "utf8");
-    expect(doc).toContain("WORKSTATION");
+  it("documents the same commands the scripts run", () => {
+    const doc = readFileSync("docs/INSTALL.md", "utf8");
     expect(doc).toContain(origin);
-    expect(doc).toContain("C:\\Users\\<user>\\Projects\\pypath");
+    expect(doc).toContain("npm start");
     indexInOrder(doc, ["npm ci", "npm run build", "npm run preview"]);
-    expect(doc).toContain("netlify.toml");
-    expect(doc).toContain("vercel.json");
-    expect(doc).toContain("start-pypath.cmd");
+    for (const file of ["start-pypath.cmd", "rebuild-pypath.cmd", "scripts/clean-install.sh", "netlify.toml", "vercel.json"]) {
+      expect(doc).toContain(file);
+      expect(existsSync(file), file).toBe(true);
+    }
     expect(doc).not.toMatch(/api[_-]?key|secret|password|token/i);
+  });
+
+  it("only sends people to install notes that exist, and names nobody's computer", () => {
+    for (const script of ["start-pypath.cmd", "rebuild-pypath.cmd", "scripts/clean-install.cmd", "scripts/clean-install.sh"]) {
+      const text = readFileSync(script, "utf8");
+      for (const [, name] of text.matchAll(/docs[\\/]([^\r\n"]*?\.md)/g)) {
+        expect(existsSync(`docs/${name}`), `${script} points to docs/${name}`).toBe(true);
+      }
+      expect(text, script).not.toMatch(/Expected PC|hostname/i);
+    }
   });
 });

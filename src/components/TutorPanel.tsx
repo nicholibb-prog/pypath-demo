@@ -3,6 +3,7 @@ import type { TutorMessage } from "../interfaces/tutor";
 import { useNarrator } from "../voice";
 import { spokenTutorText } from "../voice/spoken-feedback";
 import { markSpoken, wasSpoken } from "../voice/spoken-log";
+import { plainCode } from "../lib/plain-code";
 
 interface Props {
   messages: TutorMessage[];
@@ -96,13 +97,13 @@ export function TutorPanel({
       </form>
       <div className="min-h-[8rem] flex-1 space-y-2 overflow-auto" aria-live="polite" aria-relevant="additions" role="log">
         {messages.length === 0 ? (
-          <p className="muted text-sm">I'll ask before I tell. Try the exercise — I'll watch this attempt.</p>
+          <p className="muted text-sm">I'll ask before I tell. Try the exercise. I'll watch this attempt.</p>
         ) : (
           messages.map((m) => (
             <div key={`${m.id}:${m.at}`} className="card p-3 text-sm">
               <p className="sr-only">Tutor says</p>
               <p className="muted text-xs uppercase">{m.kind}</p>
-              <p className="whitespace-pre-wrap">{m.text}</p>
+              <p className="whitespace-pre-wrap">{plainCode(m.text)}</p>
               {m.line ? <p className="mt-1 text-sm">Look at line {m.line}.</p> : null}
               {m.nextStep ? <p className="mt-1 text-sm">{m.nextStep}</p> : null}
               {m.revealCode ? (

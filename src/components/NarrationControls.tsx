@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { useNarrator } from "../voice";
-import { KOKORO_DOWNLOAD_MB, KOKORO_VOICES, DEFAULT_KOKORO_VOICE } from "../voice/neural/kokoro";
+import { KOKORO_DOWNLOAD_MB, KOKORO_VOICES, DEFAULT_KOKORO_VOICE } from "../voice/neural/voices";
 
 /** Fixed id so repeated test presses replace, rather than queue, the sample. */
 export const TEST_UTTERANCE_ID = "narration-controls-test";
@@ -20,7 +20,7 @@ export const TEST_SENTENCE = "This is how your tutor will sound.";
  * off by default, because those sentences leave the machine.
  */
 export function NarrationControls(): JSX.Element {
-  const { narrator, prefs, setPrefs, voices, status, progress } = useNarrator();
+  const { narrator, prefs, setPrefs, voices, status, progress } = useNarrator({ listVoices: true });
   const toggleId = useId();
   const voiceId = useId();
   const rateId = useId();
@@ -59,7 +59,7 @@ export function NarrationControls(): JSX.Element {
       ) : null}
       {unsupported && neural ? (
         <p className="text-sm" role="status">
-          The natural voice could not load, so your device voices are being used instead. Nothing is broken —
+          The natural voice could not load, so your device voices are being used instead. Nothing is broken:
           narration still works.
         </p>
       ) : null}
@@ -210,10 +210,11 @@ export function NarrationControls(): JSX.Element {
 
       <p className="muted text-xs">
         Hearing nothing?{" "}
-        <a className="underline" href="/audio-test.html">
+        <a className="underline" href={`${import.meta.env.BASE_URL}audio-test.html`}>
           Run the audio check
-        </a>{" "}
-        — a tone and a device voice, no model required.
+        </a>
+        .{" "}
+        It plays a tone and a device voice, no model required.
       </p>
     </section>
   );

@@ -2,11 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Narrator, VoiceEngine, VoiceOption, VoiceStatus } from "./types";
 import type { VoicePrefs } from "./prefs";
 import { clampVoiceRate, loadVoicePrefs, saveVoicePrefs } from "./prefs";
-import { createNullNarrator } from "./null-narrator";
-import { createSpeechNarrator, isSpeechSynthesisSupported } from "./speech-synthesis-narrator";
-import { createNeuralNarrator } from "./neural-narrator";
-import { HybridNarrator } from "./hybrid-narrator";
-import { DEFAULT_KOKORO_VOICE } from "./neural/kokoro";
+import { DeferredNarrator } from "./deferred-narrator";
+import { DEFAULT_KOKORO_VOICE } from "./neural/voices";
+import { isSpeechSynthesisSupported } from "./support";
 
 /**
  * One narrator per page. StrictMode mounts the hook twice in development and
@@ -14,11 +12,18 @@ import { DEFAULT_KOKORO_VOICE } from "./neural/kokoro";
  */
 let sharedNarrator: Narrator | null = null;
 
+type Engines = typeof import("./engines");
+let engines: Engines | null = null;
+
+export async function loadVoiceEngines(): Promise<Engines> {
+  engines ??= await import("./engines");
+  return engines;
+}
+
 function getNarrator(): Narrator {
-  if (!sharedNarrator) {
-    const system = isSpeechSynthesisSupported() ? createSpeechNarrator() : createNullNarrator();
-    sharedNarrator = new HybridNarrator(system, () => createNeuralNarrator());
-  }
+  sharedNarrator ??= engines
+    ? engines.createPageNarrator()
+    : new DeferredNarrator(async () => (await loadVoiceEngines()).createPageNarrator(), isSpeechSynthesisSupported());
   return sharedNarrator;
 }
 
@@ -58,7 +63,8 @@ function mergePrefs(base: VoicePrefs, patch: Partial<VoicePrefs>): VoicePrefs {
   };
 }
 
-export function useNarrator(): {
+/** `listVoices` is for the settings screens, which need the device's voices even while sound is off. */
+export function useNarrator({ listVoices = false }: { listVoices?: boolean } = {}): {
   narrator: Narrator;
   prefs: VoicePrefs;
   setPrefs: (patch: Partial<VoicePrefs>) => void;
@@ -90,6 +96,11 @@ export function useNarrator(): {
     });
     return unsubscribe;
   }, [narrator]);
+
+  const wanted = listVoices || prefs.enabled;
+  useEffect(() => {
+    if (wanted) narrator.wake?.();
+  }, [narrator, wanted]);
 
   // Selecting the neural engine starts the model download; the hybrid narrator
   // creates it on demand and reports progress through events.

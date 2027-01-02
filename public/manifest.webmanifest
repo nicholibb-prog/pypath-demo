@@ -1,0 +1,11 @@
+{
+  "name": "PyPath",
+  "short_name": "PyPath",
+  "description": "Learn Python in 30 days, in the browser. No account.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#11182c",
+  "theme_color": "#11182c",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

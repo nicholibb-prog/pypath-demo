@@ -1,9 +1,17 @@
-import { createReadStream, existsSync, mkdirSync, copyFileSync, readdirSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { createReadStream, existsSync, mkdirSync, copyFileSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
-import { DEV_HEADERS, DOCUMENT_CACHE, IMMUTABLE_ASSET_CACHE, PRODUCTION_HEADERS } from "./security-headers";
+import {
+  DEV_HEADERS,
+  DOCUMENT_CACHE,
+  IMMUTABLE_ASSET_CACHE,
+  META_CONTENT_SECURITY_POLICY,
+  OFFLINE_HEADERS,
+  PRODUCTION_HEADERS,
+} from "./security-headers";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 
@@ -37,7 +45,7 @@ function localOnnxRuntime(): Plugin {
     },
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        const url = req.url?.split("?")[0] ?? "";
+        const url = withoutBase(req.url, server.config.base);
         if (!url.startsWith(ORT_PUBLIC_PATH)) return next();
         const name = path.basename(url);
         const file = path.join(ORT_SOURCE, name);
@@ -45,6 +53,11 @@ function localOnnxRuntime(): Plugin {
         res.setHeader("Content-Type", name.endsWith(".wasm") ? "application/wasm" : "text/javascript");
         createReadStream(file).pipe(res);
       });
+    },
+    generateBundle(_options, bundle) {
+      // The library also asks the bundler for its own 21 MB copy. The voice only ever uses `/ort/`.
+      if (runtimeFiles().length === 0) return;
+      for (const name of Object.keys(bundle)) if (/ort-wasm-[\w.-]+\.wasm$/.test(name)) delete bundle[name];
     },
     closeBundle() {
       const files = runtimeFiles();
@@ -90,7 +103,7 @@ function localPyodide(): Plugin {
     },
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        const url = req.url?.split("?")[0] ?? "";
+        const url = withoutBase(req.url, server.config.base);
         if (!url.startsWith(PYODIDE_PUBLIC_PATH)) return next();
         const name = path.basename(url);
         const file = path.join(PYODIDE_SOURCE, name);
@@ -111,6 +124,12 @@ function localPyodide(): Plugin {
   };
 }
 
+/** Request path without the query or the configured base folder. */
+function withoutBase(url: string | undefined, base: string): string {
+  const pathname = url?.split("?")[0] ?? "";
+  return base !== "/" && pathname.startsWith(base) ? pathname.slice(base.length - 1) : pathname;
+}
+
 /** Preview matches deploy: immutable hashed assets, revalidated HTML shell. */
 function previewCacheHeaders(): Plugin {
   return {
@@ -119,16 +138,69 @@ function previewCacheHeaders(): Plugin {
       server.middlewares.use((req, res, next) => {
         const path = req.url?.split("?")[0] ?? "";
         if (path.startsWith("/assets/")) res.setHeader("Cache-Control", IMMUTABLE_ASSET_CACHE);
-        else if (path === "/" || path === "/index.html") res.setHeader("Cache-Control", DOCUMENT_CACHE);
+        else if (path === "/" || path === "/index.html" || path === "/sw.js") res.setHeader("Cache-Control", DOCUMENT_CACHE);
         next();
       });
     },
   };
 }
 
-export default defineConfig({
-  base: process.env.VITE_BASE ?? "/pypath-demo/",
-  plugins: [react(), previewCacheHeaders(), localOnnxRuntime(), localPyodide()],
+/** GitHub Pages cannot send headers, so the page carries its own policy. */
+function policyInPage(): Plugin {
+  return {
+    name: "pypath-policy-in-page",
+    apply: "build",
+    transformIndexHtml: {
+      order: "post",
+      handler: (html) =>
+        html.replace(
+          '<meta charset="UTF-8" />',
+          `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${META_CONTENT_SECURITY_POLICY}" />`,
+        ),
+    },
+  };
+}
+
+/** Writes the service worker, with the list of files it keeps, once every other file is in place. Must be the last plugin. */
+function offlineCopy(): Plugin {
+  let outDir = path.join(root, "dist");
+  return {
+    name: "pypath-offline-copy",
+    apply: "build",
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir);
+    },
+    closeBundle() {
+      if (!existsSync(path.join(outDir, "index.html"))) return;
+      const files: Record<string, string> = {};
+      for (const entry of readdirSync(outDir, { recursive: true, withFileTypes: true })) {
+        const full = path.join(entry.parentPath, entry.name);
+        const name = path.relative(outDir, full).replaceAll("\\", "/");
+        if (!entry.isFile() || /^(_headers|404\.html|\.nojekyll|sw\.js)$/.test(name)) continue;
+        files[name] = createHash("sha256").update(readFileSync(full)).digest("base64");
+      }
+      const onUse = Object.keys(files).filter((name) => /^ort\/|^assets\/(kokoro|transformers)/.test(name));
+      const worker = readFileSync(path.join(root, "src", "offline", "service-worker.js"), "utf8");
+      const constants = `const FILES = ${JSON.stringify(files)};\nconst ON_USE = ${JSON.stringify(onUse)};\nconst HEADERS = ${JSON.stringify(OFFLINE_HEADERS)};\n`;
+      writeFileSync(path.join(outDir, "sw.js"), constants + worker);
+      // GitHub Pages: open any address in the app, and publish files as they are.
+      copyFileSync(path.join(outDir, "index.html"), path.join(outDir, "404.html"));
+      writeFileSync(path.join(outDir, ".nojekyll"), "");
+    },
+  };
+}
+
+/** React Router's default entry is its development build. The shipped app uses the smaller production one. */
+const ROUTER = path.join(root, "node_modules", "react-router", "dist", "production");
+const productionRouter = [
+  { find: /^react-router$/, replacement: path.join(ROUTER, "index.mjs") },
+  { find: /^react-router\/dom$/, replacement: path.join(ROUTER, "dom-export.mjs") },
+];
+
+export default defineConfig(({ command }) => ({
+  base: process.env.VITE_BASE ?? "/",
+  resolve: { alias: command === "build" ? productionRouter : [] },
+  plugins: [react(), previewCacheHeaders(), policyInPage(), localOnnxRuntime(), localPyodide(), offlineCopy()],
   worker: { format: "es" },
   build: {
     // modulepreload is baseline in current evergreen browsers; skip the injected polyfill.
@@ -140,13 +212,17 @@ export default defineConfig({
             if (id.includes("@codemirror") || id.includes("codemirror")) return "codemirror";
             if (id.includes("react-dom") || id.includes("/react/") || id.includes("\\react\\") || id.includes("scheduler"))
               return "react-vendor";
-            if (id.includes("zod")) return "zod";
           }
-          // Keep the tiny hint helper out of the drills chunk so a day file
-          // does not download the whole drill bank.
-          if (id.includes("/content/ladder") || id.includes("\\content\\ladder")) return "ladder";
-          if (id.includes("/content/misconceptions") || id.includes("\\content\\misconceptions")) return "misconceptions";
-          if (id.includes("/content/drills") || id.includes("\\content\\drills")) return "drills";
+          // A few hundred bytes each and on nearly every page: one file compresses better than ten.
+          const own = id.replaceAll("\\", "/").split("/src/")[1] ?? "";
+          if (/^learner\/(history|path-core)\.ts$|^interfaces\/learner\.ts$/.test(own)) return "core";
+          if (/^(lib\/(a11y|interests|labels|reminders|theme)|learner\/(habit|model|path|scheduler)|components\/Flame)\.tsx?$/.test(own)) {
+            return "helpers";
+          }
+          // Every day file needs the tiny hint helper. It must not bring the drill bank with it.
+          if (/^content\/(ladder|day-loader)\.ts$/.test(own)) return "day-loader";
+          if (own === "content/misconceptions.ts") return "misconceptions";
+          if (own === "content/drills.ts") return "drills";
         },
       },
     },
@@ -166,4 +242,4 @@ export default defineConfig({
     port: 4173,
     strictPort: true,
   },
-});
+}));

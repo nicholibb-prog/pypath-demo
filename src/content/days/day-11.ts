@@ -43,12 +43,12 @@ export const day11: DayContent = {
       hintLadder: ladder({
         nudge: "team = roster, then team.append. Did roster get a private copy?",
         clue: "Two names, one list. append is visible through both.",
-        partial: "Yes — both names see Kai.",
+        partial: "Yes, both names see Kai.",
         full: "roster changes too. Assignment did not photocopy, and == is not a copy.",
       }),
       choices: [
-        { id: "a", text: "Yes — both names point at the same list.", correct: true },
-        { id: "b", text: "No — assignment photocopies the list.", misconceptionId: "list.alias", whyWrong: "team = roster does not photocopy. Both names see the append." },
+        { id: "a", text: "Yes, both names point at the same list.", correct: true },
+        { id: "b", text: "No, assignment photocopies the list.", misconceptionId: "list.alias", whyWrong: "team = roster does not photocopy. Both names see the append." },
         { id: "c", text: "Only if you use ==", misconceptionId: "assign.eq", whyWrong: "== compares values. It is not how you copy or share a list." },
       ],
     },
@@ -66,7 +66,7 @@ export const day11: DayContent = {
         full: "xs.append([1, 2]) nests a list. It does not become [0, 1, 2], and it does not return a new list you must catch.",
       }),
       choices: [
-        { id: "a", text: "xs becomes [0, [1, 2]] — one new item, which is a list.", correct: true },
+        { id: "a", text: "xs becomes [0, [1, 2]]: one new item, which is a list.", correct: true },
         { id: "b", text: "xs becomes [0, 1, 2] because append extends.", misconceptionId: "list.concat.inplace", whyWrong: "append adds one item. That item can be a whole list, so you get [0, [1, 2]], not three numbers." },
         { id: "c", text: "xs stays [0]; append returns the new list.", misconceptionId: "list.concat.inplace", whyWrong: "append changes xs and returns None. The new list is not handed back for you to ignore." },
       ],
@@ -250,6 +250,7 @@ export const day11: DayContent = {
           { id: "p7", text: "roster.append(\"Kai\")", indent: 0, distractor: true, misconceptionId: "list.alias" },
         ],
         solution: ["p1", "p2", "p3", "p4", "p5"],
+        alternatives: [["p1", "p2", "p4", "p3", "p5"], ["p1", "p4", "p2", "p3", "p5"]],
       },
     },
 {
@@ -356,12 +357,12 @@ export const day11: DayContent = {
         hintLadder: ladder({
         nudge: "a[:] copies the outer list. The inner list is still shared.",
         clue: "b[0].append(2) edits that shared inner list.",
-        partial: "Yes — a changes too.",
+        partial: "Yes, a changes too.",
         full: "a becomes [[1, 2]] as well. A slice is shallow. It does not crash.",
       }),
         choices: [
-          { id: "a", text: "Yes — the inner list is still shared.", correct: true },
-          { id: "b", text: "No — a[:] copies nested lists too.", misconceptionId: "copy.slice.shallow", whyWrong: "a[:] copies the outer list only. The inner list is still shared, so a changes too." },
+          { id: "a", text: "Yes, the inner list is still shared.", correct: true },
+          { id: "b", text: "No, a[:] copies nested lists too.", misconceptionId: "copy.slice.shallow", whyWrong: "a[:] copies the outer list only. The inner list is still shared, so a changes too." },
           { id: "c", text: "It crashes.", misconceptionId: "copy.slice.shallow", whyWrong: "This does not crash. Both names show [[1, 2]] because the inner list was never copied." },
         ],
       },

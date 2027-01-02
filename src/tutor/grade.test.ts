@@ -114,6 +114,50 @@ describe("gradeNonCode", () => {
   });
 });
 
+describe("free passes and fair orders", () => {
+  const passing = {
+    ok: true,
+    stdout: "",
+    stderr: "",
+    truncated: false,
+    timedOut: false,
+    cancelled: false,
+    durationMs: 1,
+    tests: [{ id: "t1", passed: true }],
+  };
+
+  it("does not count an answer that is only in a comment", () => {
+    const ex: Exercise = { ...base("completion"), blanks: [{ id: "b1", answer: "n = int(input())" }] };
+    expect(gradeNonCode(ex, "# missing: n = int(input())\nprint(n + 1)").passed).toBe(false);
+    expect(gradeNonCode(ex, "n = int( input() )  # read it\nprint(n + 1)").passed).toBe(true);
+    const hash: Exercise = { ...base("completion"), blanks: [{ id: "b1", answer: 'tag = "#one"' }] };
+    expect(gradeNonCode(hash, "tag = '#one'").passed).toBe(true);
+  });
+
+  it("asks for the change itself when the output was already right", () => {
+    const ex: Exercise = {
+      ...base("fix-bug"),
+      codeRules: [{ mustMatch: "except[^:\\n]*FileNotFoundError", message: "Name the error you expect." }],
+    };
+    const untouched = gradeCodeResult(passing, { exercise: ex, code: "try:\n    x()\nexcept:  # FileNotFoundError\n    pass" });
+    expect(untouched).toMatchObject({ passed: false, detail: "Name the error you expect.", unmetRule: true });
+    expect(gradeCodeResult(passing, { exercise: ex, code: "try:\n    x()\nexcept FileNotFoundError:\n    pass" }).passed).toBe(true);
+  });
+
+  it("accepts any order the lesson lists as working", () => {
+    const ex: Exercise = {
+      ...base("parsons"),
+      parsons: {
+        blocks: ["p1", "p2", "p3"].map((id) => ({ id, text: id, indent: 0 })),
+        solution: ["p1", "p2", "p3"],
+        alternatives: [["p2", "p1", "p3"]],
+      },
+    };
+    expect(gradeNonCode(ex, ["p2", "p1", "p3"]).passed).toBe(true);
+    expect(gradeNonCode(ex, ["p3", "p1", "p2"]).passed).toBe(false);
+  });
+});
+
 describe("gradeCodeResult", () => {
   it("does not count a missing runtime as a wrong program", () => {
     const graded = gradeCodeResult(
@@ -261,7 +305,7 @@ describe("gradeNonCode player copy", () => {
         solution: ["p1", "p2"],
       },
     };
-    expect(gradeNonCode(ex, ["p1", "p2"]).detail).toMatch(/Common-form/);
+    expect(gradeNonCode(ex, ["p1", "p2"]).detail).toMatch(/order works/);
     expect(gradeNonCode(ex, []).detail).toMatch(/Put the real lines back/);
     const extra = gradeNonCode(ex, ["p1", "bad", "p2"]);
     expect(extra.passed).toBe(false);

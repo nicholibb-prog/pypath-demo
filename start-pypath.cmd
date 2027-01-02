@@ -5,7 +5,6 @@ title PyPath
 
 echo PyPath
 echo Canonical URL: http://127.0.0.1:4173
-echo Expected PC: Nick's local machine, Windows hostname WORKSTATION.
 echo Progress is saved in the browser for that address only.
 echo Use 127.0.0.1, not localhost. Leave this window open while you use the app.
 echo.
@@ -33,13 +32,13 @@ exit /b 0
 :no_node
 echo Node.js was not found on PATH.
 echo Install Node.js, open a new window, then run start-pypath.cmd again.
-echo Steps: docs\local machine-INSTALL.md
+echo Steps: docs\INSTALL.md
 pause
 exit /b 1
 
 :no_npm
 echo npm was not found on PATH. It ships with Node.js.
-echo Steps: docs\local machine-INSTALL.md
+echo Steps: docs\INSTALL.md
 pause
 exit /b 1
 
@@ -50,7 +49,7 @@ exit /b 1
 
 :install_failed
 echo npm ci failed. Close other PyPath windows and run rebuild-pypath.cmd.
-echo Steps: docs\local machine-INSTALL.md
+echo Steps: docs\INSTALL.md
 pause
 exit /b 1
 

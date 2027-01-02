@@ -6,13 +6,12 @@ import type { PaceMode } from "../interfaces/learner";
 import { failNudge, failsBeforeStuckHint, nextHintLevel, passNudge, showJustShowMe, verdictHeadline } from "../learner/pace";
 import { DEFAULT_TIMEOUT_MS } from "../runner/constants";
 import { runnerAdapter } from "../runner/pyodide-adapter";
-import { detectMisconceptions, lineFromTraceback } from "../tutor/detectors";
 import { explainReveal, gradeCodeResult, gradeNonCode, parsonsCode } from "../tutor/grade";
 import { splitStdin } from "../runner/harness";
 import { correctChoiceId, solutionCode } from "../tutor/solution";
 import { learnerIssueText } from "../lib/labels";
-import { tutorProvider } from "../tutor/rule-tutor";
-import { nextSameMistakeCount } from "../tutor/situation";
+import { loadTutor, withTutor } from "../tutor/lazy";
+import { nextSameMistakeCount } from "../tutor/same-mistake";
 import {
   choiceList,
   codeVerdictDetail,
@@ -27,8 +26,8 @@ import {
   UNAVAILABLE_PYTHON_DETAIL,
   type VerdictTone,
 } from "./player-feedback";
-import { TraceView } from "./TraceView";
 
+const TraceView = lazy(() => import("./TraceView").then((m) => ({ default: m.TraceView })));
 const CodeEditor = lazy(() => import("./CodeEditor").then((m) => ({ default: m.CodeEditor })));
 
 interface Props {
@@ -59,6 +58,8 @@ interface Props {
   onContinue?: () => void;
   continueLabel?: string;
   paceMode?: PaceMode;
+  /** Project and capstone days get longer than a lesson exercise. */
+  timeoutMs?: number;
 }
 
 export function ExerciseHost({
@@ -77,6 +78,7 @@ export function ExerciseHost({
   onContinue,
   continueLabel = "Continue",
   paceMode = "calm",
+  timeoutMs = DEFAULT_TIMEOUT_MS,
 }: Props) {
   const [choice, setChoice] = useState("");
   const [explain, setExplain] = useState("");
@@ -101,6 +103,8 @@ export function ExerciseHost({
   const [runnerKind, setRunnerKind] = useState(runnerAdapter.status().kind);
   const gradeGen = useRef(0);
   const submitLock = useRef(false);
+  // Without shared memory, every answer runs the program again with all answers so far. A fresh Run forgets them.
+  const answersSoFar = useRef<string | undefined>(undefined);
   const queuedSubmit = useRef(false);
   const submitRef = useRef<() => Promise<void>>(async () => {});
   const lastGraded = useRef<{ key: string; passed: boolean } | null>(null);
@@ -165,27 +169,33 @@ export function ExerciseHost({
       const mins = (Date.now() - started) / 60000;
       if (!shouldPingStuck(mins, fails, stuckPinged.current)) return;
       stuckPinged.current = true;
-      onTutor(
-        tutorProvider.nextPrompt({
-          dayId: 0,
-          conceptId: ex.conceptIds[0] ?? "",
-          exerciseId: ex.id,
-          step: "try",
-          hintLevel,
-          minutesOnStep: mins,
-          failedRuns: fails,
-          misconceptionIds: lastDiagnoses.current,
-        }),
+      withTutor(({ tutorProvider }) =>
+        onTutor(
+          tutorProvider.nextPrompt({
+            dayId: 0,
+            conceptId: ex.conceptIds[0] ?? "",
+            exerciseId: ex.id,
+            step: "try",
+            hintLevel,
+            minutesOnStep: mins,
+            failedRuns: fails,
+            misconceptionIds: lastDiagnoses.current,
+          }),
+        ),
       );
     }, 30000);
     return () => window.clearInterval(t);
   }, [ex.id, fails, hintLevel, onTutor, started, ex.conceptIds]);
 
+  useEffect(() => {
+    void loadTutor().catch(() => undefined);
+  }, []);
+
   const tests = ex.tests;
   const showMeNoteId = useId();
   const canShowAnswer = showJustShowMe(paceMode, hintsShown);
 
-  async function runCode(code: string, queueOverride?: string, useTests = false) {
+  async function runCode(code: string, answers?: string, useTests = false) {
     if (requirePredict && !predicted) return;
     const live = runnerAdapter.status();
     if (live.kind !== "ready" && live.kind !== "running") {
@@ -209,12 +219,12 @@ export function ExerciseHost({
     setLiveStdout("");
     setOutput(null);
     try {
-      const queueText = queueOverride !== undefined ? queueOverride : queued;
+      if (!useTests) answersSoFar.current = answers;
+      const queueText = answersSoFar.current ?? queued;
       const result = await runnerAdapter.run(code, {
-        timeoutMs: DEFAULT_TIMEOUT_MS,
+        timeoutMs,
         // Run is exploratory (inline input()). Submit grades with hidden tests + stdin.
-        tests: useTests ? tests : undefined,
-        queuedInputs: queueText ? splitStdin(queueText) : undefined,
+        ...(useTests ? { tests, queuedInputs: queueText ? splitStdin(queueText) : undefined } : { stdin: queueText || undefined }),
       });
       setOutput(result);
       setLiveStdout(result.stdout ?? "");
@@ -238,6 +248,11 @@ export function ExerciseHost({
     }
   }
 
+  /** Ctrl/Cmd + Enter in the editor: the same as the Run button, and nothing where there is no Run button or it is already running. */
+  function runFromKey() {
+    if (runnable && !running) void runCode(draft);
+  }
+
   function sendInlineInput() {
     const line = inlineInput;
     setInlineInput("");
@@ -249,11 +264,11 @@ export function ExerciseHost({
       setLiveStdout((prev) => `${prev}${line}\n`);
       return;
     }
-    // terminate-only / EOF path: append to queue and re-run (exploratory, no tests)
-    const nextQueue = queued ? `${queued}\n${line}` : line;
-    setQueued(nextQueue);
+    // terminate-only / EOF path: add the answer and re-run (exploratory, no tests)
+    // Every answer ends its own line, so an empty answer counts as one too.
+    const before = answersSoFar.current ?? queued;
     setAwaitingInput(false);
-    void runCode(draft, nextQueue, false);
+    void runCode(draft, `${before}${before && !before.endsWith("\n") ? "\n" : ""}${line}\n`, false);
   }
 
   function showLocal(detail: string, tone: VerdictTone) {
@@ -271,17 +286,19 @@ export function ExerciseHost({
     lastDiagnoses.current = passed ? [] : misconceptionIds;
     if (passed) {
       mistake.current = null;
-      onTutor(
-        tutorProvider.feedback({
-          dayId: 0,
-          conceptId: ex.conceptIds[0] ?? "",
-          exerciseId: ex.id,
-          code: extra?.code,
-          passed: true,
-          misconceptionIds: [],
-          hintLevel,
-          fromScratch: Boolean(ex.fromScratch) && usedHelp === 0,
-        }),
+      withTutor(({ tutorProvider }) =>
+        onTutor(
+          tutorProvider.feedback({
+            dayId: 0,
+            conceptId: ex.conceptIds[0] ?? "",
+            exerciseId: ex.id,
+            code: extra?.code,
+            passed: true,
+            misconceptionIds: [],
+            hintLevel,
+            fromScratch: Boolean(ex.fromScratch) && usedHelp === 0,
+          }),
+        ),
       );
     }
     setVerdict({ passed, detail, tone: "grade" });
@@ -336,7 +353,7 @@ export function ExerciseHost({
           return;
         }
         if (requirePredict && !predicted) {
-          showLocal("Predict first — Submit stays off until you do.", "empty");
+          showLocal("Predict first. Submit stays off until you do.", "empty");
           return;
         }
         const live = runnerAdapter.status();
@@ -356,9 +373,13 @@ export function ExerciseHost({
         queuedSubmit.current = false;
         setVerdict(null);
         const result = await runCode(draft, undefined, true);
+        // Only missing when it could not be downloaded. The grade does not depend on it.
+        const kit = await loadTutor().catch(() => null);
         if (my !== gradeGen.current) return;
         const graded = gradeCodeResult(result, {
           runnerUnavailable: runnerAdapter.status().kind === "unavailable",
+          exercise: ex,
+          code: draft,
         });
         if (!result || result.blocked || graded.blocked === "unavailable" || graded.blocked === "needs-input") {
           if (graded.blocked === "needs-input") {
@@ -373,10 +394,9 @@ export function ExerciseHost({
           return;
         }
         const passed = graded.passed;
-        const dets = detectMisconceptions({
-          code: draft,
-          traceback: result.stderr,
-        });
+        const dets = (kit?.detectMisconceptions({ code: draft, traceback: result.stderr }) ?? [])
+          // The program works; only talk about the change this exercise is for.
+          .filter((d) => !graded.unmetRule || ex.conceptIds.includes(d.id));
         const misconceptionIds = dets.map((d) => d.id);
         let failures = fails;
         let sameCount: number | undefined;
@@ -387,15 +407,15 @@ export function ExerciseHost({
           mistake.current = tracked;
           sameCount = tracked.count;
           if (failures >= failsBeforeStuckHint(paceMode) && hintsShown === 0) revealHint();
-          onTutor(
-            tutorProvider.feedback({
+          if (kit) onTutor(
+            kit.tutorProvider.feedback({
               dayId: 0,
               conceptId: ex.conceptIds[0] ?? "",
               exerciseId: ex.id,
               code: draft,
               passed: false,
               traceback: result.stderr,
-              line: result.exitError?.line ?? lineFromTraceback(result.stderr),
+              line: result.exitError?.line ?? kit.lineFromTraceback(result.stderr),
               misconceptionIds,
               detections: dets,
               hintLevel,
@@ -405,7 +425,7 @@ export function ExerciseHost({
             }),
           );
         }
-        finishGrade(passed, codeVerdictDetail(passed, result), misconceptionIds, failures, {
+        finishGrade(passed, graded.unmetRule ? graded.detail : codeVerdictDetail(passed, result), misconceptionIds, failures, {
           code: draft,
           stderr: result.stderr,
           sameMistakeCount: sameCount,
@@ -443,7 +463,7 @@ export function ExerciseHost({
           confidence: ex.kind === "parsons" ? 0.7 : 0.9,
           via: (ex.kind === "parsons" ? "source" : "choice") as "source" | "choice",
         }));
-        onTutor(
+        withTutor(({ tutorProvider }) => onTutor(
           tutorProvider.feedback({
             dayId: 0,
             conceptId: ex.conceptIds[0] ?? "",
@@ -457,7 +477,7 @@ export function ExerciseHost({
             failedRuns: failures,
             sameMistakeCount: sameCount,
           }),
-        );
+        ));
       }
       finishGrade(g.passed, g.detail, g.misconceptionIds, failures, { answer, sameMistakeCount: sameCount });
     } finally {
@@ -476,7 +496,7 @@ export function ExerciseHost({
   const parsonsPreview = useMemo(() => (ex.parsons ? parsonsCode(ex, order) : ""), [ex, order]);
 
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-4" data-exercise={ex.id}>
       <div>
         <h3 className="font-medium">{ex.title}</h3>
         <p className="mt-1 whitespace-pre-wrap">{ex.prompt}</p>
@@ -587,15 +607,15 @@ export function ExerciseHost({
               </ul>
             </div>
           ) : null}
-          <pre className="muted mt-2 text-xs">{parsonsPreview}</pre>
+          <pre className="muted mt-2 text-xs" aria-hidden="true">{parsonsPreview}</pre>
         </div>
       )}
 
       {(ex.kind === "blank" || ex.kind === "fix-bug" || ex.kind === "modify" || ex.kind === "completion") && (
         <div className="grid min-h-[16rem] gap-2" style={{ gridTemplateRows: "1fr auto" }}>
-          {runLocked ? <p className="text-warn text-sm">Predict first — Run stays off until you do.</p> : null}
+          {runLocked ? <p className="text-warn text-sm">Predict first. Run stays off until you do.</p> : null}
           <Suspense fallback={<p className="muted text-sm">Loading editor…</p>}>
-            <CodeEditor value={draft} onChange={onDraft} onRun={() => void runCode(draft)} fontSize={fontSize} dark={dark} />
+            <CodeEditor value={draft} onChange={onDraft} onRun={runFromKey} fontSize={fontSize} dark={dark} />
           </Suspense>
           {banner ? (
             <p className="text-sm" data-testid="runner-banner" role="status">
@@ -623,7 +643,10 @@ export function ExerciseHost({
               className="min-h-16 rounded-xl border p-2 font-mono"
               style={{ borderColor: "var(--line)", background: "var(--bg-elev)" }}
               value={queued}
-              onChange={(e) => setQueued(e.target.value)}
+              onChange={(e) => {
+                answersSoFar.current = undefined;
+                setQueued(e.target.value);
+              }}
             />
           </label>
         </div>
@@ -643,15 +666,16 @@ export function ExerciseHost({
             </button>
             <button
               type="button"
-              className="min-h-11 rounded-xl border px-4"
+              className="min-h-11 rounded-xl border px-4 disabled:opacity-50"
               style={{ borderColor: "var(--line)" }}
+              disabled={!running && !awaitingInput}
               onClick={() => {
                 setAwaitingInput(false);
                 setInlineInput("");
                 void runnerAdapter.cancel();
               }}
             >
-              Stop
+              Stop<span className="sr-only"> the program</span>
             </button>
             <button type="button" className="min-h-11 rounded-xl border px-4" style={{ borderColor: "var(--line)" }} onClick={() => onDraft(ex.starterCode ?? "")}>
               Reset
@@ -751,7 +775,9 @@ export function ExerciseHost({
       {ex.kind === "trace" && verdict?.passed && ex.trace?.frames?.length ? (
         <div className="grid gap-2">
           <h4 className="font-medium">Step through the trace</h4>
-          <TraceView code={ex.trace.code} frames={ex.trace.frames} />
+          <Suspense fallback={null}>
+            <TraceView code={ex.trace.code} frames={ex.trace.frames} />
+          </Suspense>
         </div>
       ) : null}
 

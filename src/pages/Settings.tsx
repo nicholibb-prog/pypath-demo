@@ -16,7 +16,7 @@ const DAILY_MINUTES = [30, 45, 60] as const;
 
 export function SettingsPage() {
   const { model, quotaError } = useAppState();
-  const { status: voiceStatus } = useNarrator();
+  const { status: voiceStatus } = useNarrator({ listVoices: true });
   const [msg, setMsg] = useState("");
   const [asked, setAsked] = useState<ReminderPermission | null>(null);
   const [hasBackup, setHasBackup] = useState(false);
@@ -225,8 +225,8 @@ export function SettingsPage() {
       <section className="mt-6">
         <h2 className="font-semibold">Shortcuts</h2>
         <ul className="mt-2 text-sm">
-          <li>Ctrl/Cmd + Enter — Run</li>
-          <li>Escape — leave the editor</li>
+          <li>Ctrl/Cmd + Enter: Run</li>
+          <li>Escape: leave the editor</li>
         </ul>
       </section>
       <section className="mt-6">

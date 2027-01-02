@@ -55,5 +55,7 @@ export interface Narrator {
    * Speech API; when false they never choose an online voice.
    */
   setAllowOnlineVoices?(allow: boolean): void;
+  /** Present on a narrator that loads its engines late: load them now. */
+  wake?(): void;
   dispose(): void;
 }

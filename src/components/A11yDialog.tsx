@@ -35,7 +35,9 @@ export function A11yDialog({
     const root = ref.current;
     const fallback = restoreFocus?.current ?? null;
     const active = document.activeElement;
-    opener.current = active instanceof HTMLElement && root && !root.contains(active) ? active : fallback;
+    // Once the page behind is inert, focus has already dropped to <body>. That is not what opened this.
+    const opened = active instanceof HTMLElement && active !== document.body && root && !root.contains(active);
+    opener.current = opened ? active : fallback;
     if (root) focusable(root)[0]?.focus();
     return () => {
       const back = opener.current ?? fallback;

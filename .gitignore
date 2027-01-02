@@ -1,4 +1,4 @@
-﻿# Logs
+# Logs
 logs
 *.log
 npm-debug.log*
@@ -8,6 +8,7 @@ node_modules
 
 # Build
 dist
+dist-pages
 dist-ssr
 *.local
 
@@ -50,6 +51,3 @@ _tag3.*
 _untagged.txt
 .vercel
 
-# Generated voice auditions (recreate with `node out/render-samples.mjs`)
-out/samples/
-out/

@@ -19,17 +19,17 @@ export const day22: DayContent = {
       prompt: "What is x?",
       estimatedMinutes: 1,
       hintLadder: ladder({
-        nudge: "print shows a value and gives back None. return hands the value to the caller.",
-        clue: "If the function prints, the caller receives None. If it returns, the caller receives the value. Not this: 2 then 2; only 2.",
-        partial: "The matching choice for “Checkpoint leftover” is:\n2 then None",
-        full: "Checkpoint leftover\nIf the function prints, the caller receives None. If it returns, the caller receives the value.\n\nAnswer:\n2 then None",
+        nudge: "f prints, but does it return anything?",
+        clue: "The call shows 2 while it runs. With no return line, x gets the empty answer.",
+        partial: "First the print inside f, then the value of x.",
+        full: "Answer:\n2 then None\n\nThe call shows 2 while it runs. With no return line, x gets the empty answer.",
       }),
       predict: {
         code: "def f(n):\n    print(n)\nx = f(2)\nprint(x)",
         choices: [
           { id: "a", text: "2 then None", correct: true },
-          { id: "b", text: "2 then 2", misconceptionId: "func.print.return" },
-          { id: "c", text: "only 2", misconceptionId: "func.print.return" },
+          { id: "b", text: "2 then 2", misconceptionId: "func.print.return", whyWrong: "f shows 2 but returns nothing, so x is None. Only return would put 2 in x." },
+          { id: "c", text: "only 2", misconceptionId: "func.print.return", whyWrong: "The last line also prints. x holds None, so None appears on a line of its own." },
         ],
       },
     },
@@ -41,15 +41,15 @@ export const day22: DayContent = {
       prompt: "A 40-line recipe script should become functions because…",
       estimatedMinutes: 1,
       hintLadder: ladder({
-        nudge: "Stay on this task only: Why split?.",
-        clue: "Apply the lesson idea to “Why split?”. Not this: Python only allows 10 lines in a file.; print inside every helper is required..",
-        partial: "The matching choice for “Why split?” is:\neach verb can be tested and reused.",
-        full: "Why split?\nStay on this task only: Why split?.\n\nAnswer:\neach verb can be tested and reused.",
+        nudge: "What gets easier when each job has its own name?",
+        clue: "You can try one small job by itself, and call it again somewhere else.",
+        partial: "Think of testing one step without running the whole recipe.",
+        full: "Answer:\neach verb can be tested and reused.\n\nYou can try one small job by itself, and call it again somewhere else.",
       }),
       choices: [
         { id: "a", text: "each verb can be tested and reused.", correct: true },
-        { id: "b", text: "Python only allows 10 lines in a file.", misconceptionId: "func.print.return" },
-        { id: "c", text: "print inside every helper is required.", misconceptionId: "func.print.return" },
+        { id: "b", text: "Python only allows 10 lines in a file.", whyWrong: "Python has no limit on the number of lines. Functions are there to help people." },
+        { id: "c", text: "print inside every helper is required.", whyWrong: "Helpers are more useful when they return a value. Then you decide where to print it." },
       ],
     },
     {
@@ -60,15 +60,15 @@ export const day22: DayContent = {
       prompt: "If return sits inside for, it…",
       estimatedMinutes: 1,
       hintLadder: ladder({
-        nudge: "Stay on this task only: return in a loop.",
-        clue: "Apply the lesson idea to “return in a loop”. Not this: only skips one item, like continue.; prints the item..",
-        partial: "The matching choice for “return in a loop” is:\nleaves the whole function immediately.",
-        full: "return in a loop\nStay on this task only: return in a loop.\n\nAnswer:\nleaves the whole function immediately.",
+        nudge: "return ends something. Is it the turn, the loop or the function?",
+        clue: "As soon as return runs, the function is over, and so is the loop inside it.",
+        partial: "Nothing after it runs, not even the next turn of the loop.",
+        full: "Answer:\nleaves the whole function immediately.\n\nAs soon as return runs, the function is over, and so is the loop inside it.",
       }),
       choices: [
         { id: "a", text: "leaves the whole function immediately.", correct: true },
-        { id: "b", text: "only skips one item, like continue.", misconceptionId: "return.breaks.loop" },
-        { id: "c", text: "prints the item.", misconceptionId: "func.print.return" },
+        { id: "b", text: "only skips one item, like continue.", misconceptionId: "return.breaks.loop", whyWrong: "continue skips to the next item. return ends the whole function." },
+        { id: "c", text: "prints the item.", misconceptionId: "func.print.return", whyWrong: "return hands a value back to the caller. It shows nothing on the screen." },
       ],
     },
     {
@@ -79,17 +79,17 @@ export const day22: DayContent = {
       prompt: "What does this code print? Read every line, then pick the matching output.",
       estimatedMinutes: 1,
       hintLadder: ladder({
-        nudge: "Stay on this task only: Two helpers.",
-        clue: "Apply the lesson idea to “Two helpers”. Not this: 12; None.",
-        partial: "The matching choice for “Two helpers” is:\n4",
-        full: "Two helpers\nStay on this task only: Two helpers.\n\nAnswer:\n4",
+        nudge: "Work from the inside out: scale(6) first.",
+        clue: "scale(6) gives 12. bowls gets that 12 and counts whole groups of 3.",
+        partial: "The last step is 12 // 3.",
+        full: "Answer:\n4\n\nscale(6) gives 12. bowls gets that 12 and counts whole groups of 3.",
       }),
       predict: {
         code: "def scale(cups):\n    return cups * 2\ndef bowls(n):\n    return n // 3\nprint(bowls(scale(6)))",
         choices: [
           { id: "a", text: "4", correct: true },
-          { id: "b", text: "12", misconceptionId: "func.print.return" },
-          { id: "c", text: "None", misconceptionId: "func.print.return" },
+          { id: "b", text: "12", whyWrong: "12 is what scale returns. It is passed to bowls, which divides it by 3." },
+          { id: "c", text: "None", misconceptionId: "func.print.return", whyWrong: "Both functions have a return line, so there is a number to print." },
         ],
       },
     },
@@ -97,7 +97,7 @@ export const day22: DayContent = {
   learn: {
     bigIdea: "A program is a set of verbs. Each verb is a function that returns; the script calls them in order.",
     plainEnglish:
-      "Yesterday's checkpoint already asked you to split load/count/report. Today we practice on purpose: a recipe scaler that used to be one pile of lines becomes scale, bowls, and maybe label. scale returns the new cup count. bowls returns how many portions fit. The main script prints. If you return inside a loop, you leave the function — use continue to skip one item.",
+      "Yesterday's checkpoint already asked you to split load/count/report. Today we practice on purpose: a recipe scaler that used to be one pile of lines becomes scale, bowls, and maybe label. scale returns the new cup count. bowls returns how many portions fit. The main script prints. If you return inside a loop, you leave the function. Use continue to skip one item.",
     analogy: {
       setup: "A test kitchen with stations: weigh, portion, ticket. Nobody at weigh shouts the final ticket.",
       mapping: "Stations are functions. The ticket printer is the main script. Return is the dish passed to the next station.",
@@ -129,17 +129,17 @@ export const day22: DayContent = {
       prompt: "What does this code print? Choose the output that matches a careful trace.",
       estimatedMinutes: 2,
       hintLadder: ladder({
-        nudge: "Stay on this task only: Predict before you run.",
-        clue: "Apply the lesson idea to “Predict before you run”. Not this: 3; None.",
-        partial: "The matching choice for “Predict before you run” is:\nx3",
-        full: "Predict before you run\nStay on this task only: Predict before you run.\n\nAnswer:\nx3",
+        nudge: "What does str(n) turn 3 into, and what is put in front?",
+        clue: "The function joins the letter x and the text 3, and returns the result.",
+        partial: "The letter and the digit, with nothing between them.",
+        full: "Answer:\nx3\n\nThe function joins the letter x and the text 3, and returns the result.",
       }),
       predict: {
         code: "def label(n):\n    return \"x\" + str(n)\nprint(label(3))",
         choices: [
           { id: "a", text: "x3", correct: true },
-          { id: "b", text: "3", misconceptionId: "func.print.return" },
-          { id: "c", text: "None", misconceptionId: "func.print.return" },
+          { id: "b", text: "3", whyWrong: "The return line puts \"x\" in front of the number, so you see both." },
+          { id: "c", text: "None", misconceptionId: "func.print.return", whyWrong: "There is a return line, so print gets the text and not None." },
         ],
       },
     },
@@ -152,15 +152,15 @@ export const day22: DayContent = {
         prompt: "You want every positive spice gram, skipping negatives. Inside the loop you should…",
         estimatedMinutes: 2,
         hintLadder: ladder({
-          nudge: "Stay on this task only: First pinch of salt.",
-          clue: "Apply the lesson idea to “First pinch of salt”. Not this: return on the first negative to skip it.; print instead of collecting..",
-          partial: "The matching choice for “First pinch of salt” is:\ncontinue on negatives; return after the loop.",
-          full: "First pinch of salt\nStay on this task only: First pinch of salt.\n\nAnswer:\ncontinue on negatives; return after the loop.",
+          nudge: "One word skips an item, another ends the whole function. Which do you need for a negative?",
+          clue: "Skip with continue. return waits until the loop has seen every item.",
+          partial: "Keep the return line out of the loop.",
+          full: "Answer:\ncontinue on negatives; return after the loop.\n\nSkip with continue. return waits until the loop has seen every item.",
         }),
         choices: [
           { id: "a", text: "continue on negatives; return after the loop.", correct: true },
-          { id: "b", text: "return on the first negative to skip it.", misconceptionId: "return.breaks.loop" },
-          { id: "c", text: "print instead of collecting.", misconceptionId: "func.print.return" },
+          { id: "b", text: "return on the first negative to skip it.", misconceptionId: "return.breaks.loop", whyWrong: "return would end the function at the first negative. All later spices would be lost." },
+          { id: "c", text: "print instead of collecting.", misconceptionId: "func.print.return", whyWrong: "print only shows the numbers. The caller needs them handed back as a list." },
         ],
       },
     ],
@@ -174,10 +174,10 @@ export const day22: DayContent = {
       prompt: "Define double, define label that returns 'n=' plus the number as text, print label(double(3)).",
       estimatedMinutes: 6,
       hintLadder: ladder({
-        nudge: "Stay on this task only: Two verbs plus a print.",
-        clue: "Apply the lesson idea to “Two verbs plus a print”. Define double, define label that returns 'n=' plus the number as text, print label(double(3)).",
-        partial: "A line from this solution:\nprint(label(double(3)))",
-        full: "Two verbs plus a print\nStay on this task only: Two verbs plus a print.\n\nAnswer:\ndef double(n):\n    return n * 2\ndef label(n):\n    return \"n=\" + str(n)\nprint(label(double(3)))",
+        nudge: "Two functions, each with its return line, then the print that uses both.",
+        clue: "Both functions must be defined before the last line calls them. Which of the two comes first does not matter.",
+        partial: "return \"n=\" + str(n)",
+        full: "Answer:\ndef double(n):\n    return n * 2\ndef label(n):\n    return \"n=\" + str(n)\nprint(label(double(3)))\n\nBoth functions must be defined before the last line calls them. Which of the two comes first does not matter.",
       }),
       parsons: {
         blocks: [
@@ -190,6 +190,7 @@ export const day22: DayContent = {
           { id: "p7", text: "print(double)", indent: 0, distractor: true, misconceptionId: "func.call.paren" },
         ],
         solution: ["p1", "p2", "p3", "p4", "p5"],
+        alternatives: [["p3", "p4", "p1", "p2", "p5"]],
       },
     },
     {
@@ -206,10 +207,10 @@ export const day22: DayContent = {
       referenceSolution:
         "def scale(cups, factor):\n    return cups * factor\n\ndef bowls(scaled, size):\n    return scaled // size\n\nprint(bowls(scale(5, 2), 4))",
       hintLadder: ladder({
-        nudge: "print shows a value and gives back None. return hands the value to the caller.",
-        clue: "If the function prints, the caller receives None. If it returns, the caller receives the value. scale and bowls should return. Print only the final bowls count for 5 cups times 2, size 4 (should be 2).",
-        partial: "A line from this solution:\nreturn cups * factor",
-        full: "Helpers that shouted\nIf the function prints, the caller receives None. If it returns, the caller receives the value.\n\nAnswer:\ndef scale(cups, factor):\n    return cups * factor\n\ndef bowls(scaled, size):\n    return scaled // size\n\nprint(bowls(scale(5, 2), 4))",
+        nudge: "bowls needs the number from scale. What does scale hand back at the moment?",
+        clue: "Change both prints inside the functions into return. The last line stays as it is.",
+        partial: "return cups * factor",
+        full: "Answer:\ndef scale(cups, factor):\n    return cups * factor\n\ndef bowls(scaled, size):\n    return scaled // size\n\nprint(bowls(scale(5, 2), 4))\n\nChange both prints inside the functions into return. The last line stays as it is.",
       }),
     },
     {
@@ -226,10 +227,10 @@ export const day22: DayContent = {
       referenceSolution:
         "def grams(cups):\n    return cups * 120\n\ndef shots(grams):\n    return grams // 30\n\ndef label(n):\n    return \"shots=\" + str(n)\n\nprint(label(shots(grams(2))))",
       hintLadder: ladder({
-        nudge: "Stay on this task only: From scratch: three functions.",
-        clue: "Apply the lesson idea to “From scratch: three functions”. Write grams(cups) returning cups * 120, shots(grams) returning grams // 30, and label(n) returning 'shots=' + str(n). Print…",
-        partial: "A line from this solution:\nprint(label(shots(grams(2))))",
-        full: "From scratch: three functions\nStay on this task only: From scratch: three functions.\n\nAnswer:\ndef grams(cups):\n    return cups * 120\n\ndef shots(grams):\n    return grams // 30\n\ndef label(n):\n    return \"shots=\" + str(n)\n\nprint(label(shots(grams(2))))",
+        nudge: "Three small functions, then one print with the calls inside each other.",
+        clue: "The innermost call runs first: grams(2), then shots, then label.",
+        partial: "return \"shots=\" + str(n)",
+        full: "Answer:\ndef grams(cups):\n    return cups * 120\n\ndef shots(grams):\n    return grams // 30\n\ndef label(n):\n    return \"shots=\" + str(n)\n\nprint(label(shots(grams(2))))\n\nThe innermost call runs first: grams(2), then shots, then label.",
       }),
     },
     {
@@ -246,10 +247,10 @@ export const day22: DayContent = {
       referenceSolution:
         "def miles(hours):\n    return hours * 3\n\ndef days(miles):\n    return miles // 10\n\nprint(days(miles(7)))",
       hintLadder: ladder({
-        nudge: "Stay on this task only: Transfer: trail legs.",
-        clue: "Apply the lesson idea to “Transfer: trail legs”. Hiking version: miles(hours) returns hours * 3. days(miles) returns miles // 10. Print days(miles(7)).",
-        partial: "A line from this solution:\nprint(days(miles(7)))",
-        full: "Transfer: trail legs\nStay on this task only: Transfer: trail legs.\n\nAnswer:\ndef miles(hours):\n    return hours * 3\n\ndef days(miles):\n    return miles // 10\n\nprint(days(miles(7)))",
+        nudge: "Two functions that return, then one print.",
+        clue: "miles(7) is 21. days gets that number and counts whole tens.",
+        partial: "return miles // 10",
+        full: "Answer:\ndef miles(hours):\n    return hours * 3\n\ndef days(miles):\n    return miles // 10\n\nprint(days(miles(7)))\n\nmiles(7) is 21. days gets that number and counts whole tens.",
       }),
     },
   ],
@@ -266,10 +267,10 @@ export const day22: DayContent = {
     referenceSolution:
       "def double(n):\n    return n * 2\n\ndef plus(n):\n    return n + 1\n\nprint(plus(double(3)))",
     hintLadder: ladder({
-      nudge: "Stay on this task only: Your two-step recipe.",
-      clue: "Apply the lesson idea to “Your two-step recipe”. Write two functions that return numbers, chain them, print a final integer of your choice (tests look for a newline).",
-      partial: "A line from this solution:\nprint(plus(double(3)))",
-      full: "Your two-step recipe\nStay on this task only: Your two-step recipe.\n\nAnswer:\ndef double(n):\n    return n * 2\n\ndef plus(n):\n    return n + 1\n\nprint(plus(double(3)))",
+      nudge: "Each function takes a number and returns a new one.",
+      clue: "Put one call inside the other, and print the result of the outer one.",
+      partial: "print(plus(double(3)))",
+      full: "Answer:\ndef double(n):\n    return n * 2\n\ndef plus(n):\n    return n + 1\n\nprint(plus(double(3)))\n\nPut one call inside the other, and print the result of the outer one.",
     }),
     explainBack: {
       prompt: "What belongs in a helper versus the main script?",
@@ -295,17 +296,17 @@ export const day22: DayContent = {
         prompt: "What does this for loop print? Choose the output that matches a careful trace.",
         estimatedMinutes: 1,
         hintLadder: ladder({
-          nudge: "Stay on this task only: Predict.",
-          clue: "Apply the lesson idea to “Predict”. Not this: 4 then 5; 0.",
-          partial: "The matching choice for “Predict” is:\n4",
-          full: "Predict\nStay on this task only: Predict.\n\nAnswer:\n4",
+          nudge: "Go through the list until n > 0 is True for the first time.",
+          clue: "-1 does not pass. The next number does, and return ends the function there.",
+          partial: "The first number above 0.",
+          full: "Answer:\n4\n\n-1 does not pass. The next number does, and return ends the function there.",
         }),
         predict: {
           code: "def first_pos(xs):\n    for n in xs:\n        if n > 0:\n            return n\n    return 0\nprint(first_pos([-1, 4, 5]))",
           choices: [
             { id: "a", text: "4", correct: true },
-            { id: "b", text: "4 then 5", misconceptionId: "return.breaks.loop" },
-            { id: "c", text: "0", misconceptionId: "func.print.return" },
+            { id: "b", text: "4 then 5", misconceptionId: "return.breaks.loop", whyWrong: "return ends the function at the first match, so the 5 is never looked at." },
+            { id: "c", text: "0", whyWrong: "return 0 only runs when no number passes. Here one does." },
           ],
         },
       },
@@ -317,15 +318,15 @@ export const day22: DayContent = {
         prompt: "A function that turns cups into grams should probably be named…",
         estimatedMinutes: 1,
         hintLadder: ladder({
-          nudge: "Stay on this task only: Name the verb.",
-          clue: "Apply the lesson idea to “Name the verb”. Not this: do_stuff; print.",
-          partial: "The matching choice for “Name the verb” is:\ngrams or to_grams — a verb/noun for that job.",
-          full: "Name the verb\nStay on this task only: Name the verb.\n\nAnswer:\ngrams or to_grams — a verb/noun for that job.",
+          nudge: "Would you know what the function gives you from its name alone?",
+          clue: "A good name says what comes out. Here that is grams.",
+          partial: "Choose the name that mentions grams.",
+          full: "Answer:\ngrams or to_grams, a verb/noun for that job.\n\nA good name says what comes out. Here that is grams.",
         }),
         choices: [
-          { id: "a", text: "grams or to_grams — a verb/noun for that job.", correct: true },
-          { id: "b", text: "do_stuff", misconceptionId: "func.print.return" },
-          { id: "c", text: "print", misconceptionId: "func.print.return" },
+          { id: "a", text: "grams or to_grams, a verb/noun for that job.", correct: true },
+          { id: "b", text: "do_stuff", whyWrong: "do_stuff says nothing. In a week you would have to read the code again." },
+          { id: "c", text: "print", whyWrong: "print is taken already. Using that name would hide the real print from your program." },
         ],
       },
       {
@@ -340,10 +341,10 @@ export const day22: DayContent = {
         referenceSolution:
           "def add1(n):\n    return n + 1\n\ndef add2(n):\n    return n + 2\n\nprint(add2(add1(1)))",
         hintLadder: ladder({
-          nudge: "Stay on this task only: Chain two.",
-          clue: "Apply the lesson idea to “Chain two”. def add1(n) return n+1; def add2(n) return n+2; print add2(add1(1)) which is 4.",
-          partial: "A line from this solution:\nprint(add2(add1(1)))",
-          full: "Chain two\nStay on this task only: Chain two.\n\nAnswer:\ndef add1(n):\n    return n + 1\n\ndef add2(n):\n    return n + 2\n\nprint(add2(add1(1)))",
+          nudge: "Two one-line functions, then a print with one call inside the other.",
+          clue: "add1(1) gives 2, and add2 turns that into 4.",
+          partial: "def add1(n):\n    return n + 1",
+          full: "Answer:\ndef add1(n):\n    return n + 1\n\ndef add2(n):\n    return n + 2\n\nprint(add2(add1(1)))\n\nadd1(1) gives 2, and add2 turns that into 4.",
         }),
       },
     ],
@@ -362,10 +363,10 @@ export const day22: DayContent = {
       referenceSolution:
         "def show(xs):\n    for n in xs:\n        if n < 0:\n            continue\n        print(n)\nshow([3, -1, 4])",
       hintLadder: ladder({
-        nudge: "Stay on this task only: Skip spoiled grams.",
-        clue: "Apply the lesson idea to “Skip spoiled grams”. Print every nonnegative spice amount, each on its own line. Use continue, not return, for negatives.",
-        partial: "A line from this solution:\ncontinue",
-        full: "Skip spoiled grams\nStay on this task only: Skip spoiled grams.\n\nAnswer:\ndef show(xs):\n    for n in xs:\n        if n < 0:\n            continue\n        print(n)\nshow([3, -1, 4])",
+        nudge: "What does return do to the rest of the list when it meets -1?",
+        clue: "Swap one word, so the loop skips that item and goes on with the next.",
+        partial: "Use continue where return is now.",
+        full: "Answer:\ndef show(xs):\n    for n in xs:\n        if n < 0:\n            continue\n        print(n)\nshow([3, -1, 4])\n\nSwap one word, so the loop skips that item and goes on with the next.",
       }),
     },
   ],

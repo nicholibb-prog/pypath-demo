@@ -16,7 +16,7 @@ export const day01: DayContent = {
       kind: "mcq",
       conceptIds: ["program.run"],
       title: "Have you seen this?",
-      prompt: "No pressure — what do you think this does?\n\nprint(\"Hi\")",
+      prompt: "No pressure. What do you think this does?\n\nprint(\"Hi\")",
       estimatedMinutes: 1,
       hintLadder: ladder({
         nudge: "Look only at print(\"Hi\"). Does that line show, ask, or save?",
@@ -48,7 +48,7 @@ export const day01: DayContent = {
         choices: [
           { id: "a", text: "Ada Lovelace on one line", misconceptionId: "print.newline", whyWrong: "Each print ends the line. Ada and Lovelace land on two lines, not one combined line." },
           { id: "b", text: "Ada on one line, Lovelace on the next", correct: true },
-          { id: "c", text: "Nothing — print only stores text", misconceptionId: "print.as.input", whyWrong: "print does not store the words for later. It shows them immediately, one line each." },
+          { id: "c", text: "Nothing: print only stores text", misconceptionId: "print.as.input", whyWrong: "print does not store the words for later. It shows them immediately, one line each." },
         ],
       },
     },
@@ -75,12 +75,12 @@ export const day01: DayContent = {
   learn: {
     bigIdea: "A program is a list of instructions. print() is how your program speaks.",
     plainEnglish:
-      "Python reads your file from top to bottom. When it sees print, it shows whatever you put in the parentheses on the output panel. Quotes mean “this is text,” not a command, and those quote marks do not themselves appear on the screen. print does not wait for typing (that is input), and it does not save a file. You will be typing within the next minute — the computer is not mysterious; it is obedient and literal.",
+      "Python reads your file from top to bottom. When it sees print, it shows whatever you put in the parentheses on the output panel. Quotes mean “this is text,” not a command, and those quote marks do not themselves appear on the screen. print does not wait for typing (that is input), and it does not save a file. You will be typing within the next minute. The computer is not mysterious; it is obedient and literal.",
     analogy: {
       setup: "Think of print as handing a sticky note to someone on the other side of a glass window.",
       mapping: "The quotes are the handwriting on the note. Python is the person who holds it up to the glass. The output panel is the window.",
     },
-    whyItMatters: "Every program you write this month will talk with print — debugging, games, files, all of it.",
+    whyItMatters: "Every program you write this month will talk with print: debugging, games, files, all of it.",
     workedExample: {
       id: "d1-ex",
       title: "A two-line hello",
@@ -136,7 +136,7 @@ export const day01: DayContent = {
       }),
         choices: [
           { id: "a", text: "The output order swaps too.", correct: true },
-          { id: "b", text: "Nothing — Python sorts lines alphabetically.", misconceptionId: "exec.order", whyWrong: "Python does not sort your lines. It runs from top to bottom, so swapping prints swaps the output." },
+          { id: "b", text: "Nothing: Python sorts lines alphabetically.", misconceptionId: "exec.order", whyWrong: "Python does not sort your lines. It runs from top to bottom, so swapping prints swaps the output." },
           { id: "c", text: "The program refuses to run.", whyWrong: "Swapping two legal print lines still runs. Python does not reject a different order." },
         ],
       },
@@ -164,7 +164,7 @@ export const day01: DayContent = {
       kind: "parsons",
       conceptIds: ["print.basic"],
       title: "Put the lines in order",
-      prompt: "Arrange a tiny program that prints Start then Go. Indentation stays at 0 — both lines are top-level.",
+      prompt: "Arrange a tiny program that prints Start then Go. Indentation stays at 0: both lines are top-level.",
       estimatedMinutes: 4,
       hintLadder: ladder({
         nudge: "Which line must run first if the screen should say Start then Go?",
@@ -255,7 +255,7 @@ export const day01: DayContent = {
     bullets: [
       "Python runs lines from top to bottom.",
       "print() shows text in the output panel.",
-      "Quotes mark a string — a piece of text.",
+      "Quotes mark a string, a piece of text.",
     ],
     explainBack: {
       prompt: "Explain print to a friend who has never coded.",
@@ -273,7 +273,7 @@ export const day01: DayContent = {
         nudge: "Three prints in a row. Do they share a line?",
         clue: "Each print starts a new line. The file order is A, then B, then C.",
         partial: "Three lines: A, then B, then C.",
-        full: "print(\"A\")\nprint(\"B\")\nprint(\"C\")\nOutput is A, then B, then C — not ABC and not reversed.",
+        full: "print(\"A\")\nprint(\"B\")\nprint(\"C\")\nOutput is A, then B, then C, not ABC and not reversed.",
       }),
         predict: {
           code: "print(\"A\")\nprint(\"B\")\nprint(\"C\")",
@@ -350,7 +350,7 @@ export const day01: DayContent = {
         { lineStart: 1, lineEnd: 1, label: "first menu line" },
         { lineStart: 2, lineEnd: 2, label: "second menu line" },
       ],
-      whyItMatters: "Same idea, different story — a menu instead of a greeting.",
+      whyItMatters: "Same idea, different story: a menu instead of a greeting.",
       precomputedOutput: "1) Start\n2) Quit",
     },
     reviewYesterday: "There is no yesterday yet. Notice how the output panel is where the computer talks.",

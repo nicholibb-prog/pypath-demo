@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { LearnerProfile } from "../interfaces/learner";
@@ -67,5 +67,29 @@ describe("lesson tutor rehydrate", () => {
       await setModel(modelWithTutorLine());
     });
     expect(await screen.findByRole("log")).toHaveTextContent(SAVED);
+  });
+});
+
+describe("hints belong to one exercise", () => {
+  it("offers Show me again on the next warmup, and remembers it was used on this one", async () => {
+    localStorage.clear();
+    const model = createLearner(profile);
+    model.current.lesson = freshLesson(1, new Date("2026-10-05T12:00:00.000Z"));
+    await setModel(model);
+    const first = renderLesson();
+    fireEvent.click(await screen.findByRole("button", { name: "Show me" }));
+    expect(screen.getByRole("button", { name: "Show me" })).toBeDisabled();
+
+    first.unmount();
+    const again = renderLesson();
+    expect(await screen.findByRole("button", { name: "Hint 3/3" })).toBeDisabled();
+    again.unmount();
+
+    renderLesson();
+    fireEvent.click(await screen.findByLabelText("It shows Hi on the screen."));
+    fireEvent.click(screen.getByTestId("submit-exercise"));
+    fireEvent.click(screen.getByRole("button", { name: "Next warmup" }));
+    expect(screen.getByRole("button", { name: "Hint 0/3" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Show me" })).toBeEnabled();
   });
 });

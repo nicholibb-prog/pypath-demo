@@ -21,9 +21,9 @@ export const day14: DayContent = {
       estimatedMinutes: 1,
       hintLadder: ladder({
         nudge: "range(start, stop) starts at start and stops before stop.",
-        clue: "Count the values that are >= start and < stop. Not this: 5 turns including 5; 1 turn.",
-        partial: "The matching choice for “range still exclusive” is:\n4 turns: 1, 2, 3, 4",
-        full: "range still exclusive\nCount the values that are >= start and < stop.\n\nAnswer:\n4 turns: 1, 2, 3, 4",
+        clue: "Write the values down: 1, 2, 3, 4. The 5 is where it stops.",
+        partial: "There is one turn for each of 1, 2, 3 and 4.",
+        full: "Answer:\n4 turns: 1, 2, 3, 4\n\nrange(1, 5) starts at 1 and stops before 5, so 5 itself never gets a turn.",
       }),
       choices: [
         { id: "a", text: "4 turns: 1, 2, 3, 4", correct: true },
@@ -31,7 +31,7 @@ export const day14: DayContent = {
           id: "b",
           text: "5 turns including 5",
           misconceptionId: "range.inclusive",
-          whyWrong: "range(1, 5) stops before 5. The values are 1, 2, 3, and 4 — four turns, not five.",
+          whyWrong: "range(1, 5) stops before 5. The values are 1, 2, 3, and 4: four turns, not five.",
         },
         {
           id: "c",
@@ -50,9 +50,9 @@ export const day14: DayContent = {
       estimatedMinutes: 1,
       hintLadder: ladder({
         nudge: "b = a is a second name for the same list. Use .copy() when the copy must stay independent.",
-        clue: "Assignment shares the list. .copy() makes an independent list. Not this: b = a; b == a.",
-        partial: "The matching choice for “Copy or alias?” is:\nb = a.copy()",
-        full: "Copy or alias?\nAssignment shares the list. .copy() makes an independent list.\n\nAnswer:\nb = a.copy()",
+        clue: "One line makes a second name, one line asks a question, and one line really makes a second list.",
+        partial: "The method that makes a second list is called copy.",
+        full: "Answer:\nb = a.copy()\n\na.copy() builds a new list with the same items. b = a would only give the same list a second name.",
       }),
       choices: [
         { id: "a", text: "b = a.copy()", correct: true },
@@ -79,9 +79,9 @@ export const day14: DayContent = {
       estimatedMinutes: 1,
       hintLadder: ladder({
         nudge: "A dict answers by key. The key you write must be one that was stored.",
-        clue: "Use the key that was stored, spelling and type included. Not this: KeyError if you needed prices[0]; None.",
-        partial: "The matching choice for “Key vs index” is:\n3",
-        full: "Key vs index\nUse the key that was stored, spelling and type included.\n\nAnswer:\n3",
+        clue: "The key tea is in the dict, so the lookup gives the number stored beside it.",
+        partial: "The value that was stored under \"tea\" on line one.",
+        full: "Answer:\n3\n\nThe brackets hold a key, not a position. The value stored under \"tea\" is 3.",
       }),
       predict: {
         code: "prices = {\"tea\": 3}\nprint(prices[\"tea\"])",
@@ -106,7 +106,7 @@ export const day14: DayContent = {
   learn: {
     bigIdea: "A checkpoint is the same Python, just without a worked example holding your hand.",
     plainEnglish:
-      "Today you show four skills from the week: write a loop that totals a cart through a dict; trace a loop that mutates a list; fix a program that both walks off the end and aliases when it should copy; snap a short Parsons into the usual form. You get a few attempts — treat distractors as known traps, not new ideas.",
+      "Today you show four skills from the week: write a loop that totals a cart through a dict; trace a loop that mutates a list; fix a program that both walks off the end and aliases when it should copy; snap a short Parsons into the usual form. You get a few attempts. Treat distractors as known traps, not new ideas.",
     analogy: {
       setup: "A swim meet: same strokes you practiced, now with a whistle and a clipboard.",
       mapping: "The clipboard is the tests. The whistle is the timer. The strokes are for, lists, dicts, copy.",
@@ -133,10 +133,10 @@ export const day14: DayContent = {
       prompt: "What does this code print? Read every line, then pick the matching output.",
       estimatedMinutes: 2,
       hintLadder: ladder({
-        nudge: "b = a is a second name for the same list. Use .copy() when the copy must stay independent.",
-        clue: "Assignment shares the list. .copy() makes an independent list. Not this: [1, 2]; [3].",
-        partial: "The matching choice for “Predict a mutation” is:\n[1, 2, 3]",
-        full: "Predict a mutation\nAssignment shares the list. .copy() makes an independent list.\n\nAnswer:\n[1, 2, 3]",
+        nudge: "How many lists does this program make? Count the square brackets on the right of =.",
+        clue: "ys = xs makes a second name for one list. The 3 that is added through ys is also in xs.",
+        partial: "The 1 and 2 it started with, and the 3 that came through ys.",
+        full: "Answer:\n[1, 2, 3]\n\nxs and ys are two names for one list, so the 3 added through ys shows up when you print xs.",
       }),
       predict: {
         code: "xs = [1, 2]\nys = xs\nys.append(3)\nprint(xs)",
@@ -167,10 +167,10 @@ export const day14: DayContent = {
           "Trace to the end. nums starts [1, 2, 3]. The loop appends 9 once, then stops because of the flag. What is nums?",
         estimatedMinutes: 5,
         hintLadder: ladder({
-          nudge: "Appending inside a for loop adds items at the tail. A flag can keep that to one extra item.",
-          clue: "The flag lets the append happen once; then the loop finishes the original items. Trace to the end. nums starts [1, 2, 3]. The loop appends 9 once, then stops because of the flag. What is nums?",
-          partial: "When this trace ends, one binding is: nums = [1, 2, 3, 9]",
-          full: "(b) Trace loop-with-mutation\nThe flag lets the append happen once; then the loop finishes the original items.\n\nAnswer:\nnums = [1, 2, 3, 9]\ndone = True\nn = 9",
+          nudge: "In which round is done still False? That is the only round that appends.",
+          clue: "The append happens while n is 1, and then done becomes True. The loop still visits every item left in the list, and that includes the new one at the end.",
+          partial: "After round one nums is [1, 2, 3, 9] and done is True. Now let n walk through 2, 3 and the last item without adding anything.",
+          full: "Answer:\nnums = [1, 2, 3, 9]\ndone = True\nn = 9\n\nOnly the first round appends. The loop then goes on to the new item too, so n ends as 9.",
         }),
         trace: {
           code: "nums = [1, 2, 3]\ndone = False\nfor n in nums:\n    if not done:\n        nums.append(9)\n        done = True",
@@ -205,8 +205,8 @@ export const day14: DayContent = {
       hintLadder: ladder({
         nudge: "Loop the cart, look each item up in the price dict, and print the total once after the loop.",
         clue: "water is 2, pretzel is 5, tea is 3, and tea appears twice. Add those lookups. Do not copy the list.",
-        partial: "A line from this solution:\nprint(total)",
-        full: "(a) Loop + list + dict program\nLoop the cart, look up each price, and print the total after the loop.\n\nAnswer:\nprices = {\"water\": 2, \"pretzel\": 5, \"tea\": 3}\ncart = [\"pretzel\", \"water\", \"tea\", \"tea\"]\ntotal = 0\nfor item in cart:\n    total = total + prices[item]\nprint(total)",
+        partial: "for item in cart:\n    total = total + prices[item]",
+        full: "Answer:\nprices = {\"water\": 2, \"pretzel\": 5, \"tea\": 3}\ncart = [\"pretzel\", \"water\", \"tea\", \"tea\"]\ntotal = 0\nfor item in cart:\n    total = total + prices[item]\nprint(total)\n\nThe lookups are 5, 2, 3 and 3, which add up to 13.",
       }),
     },
     {
@@ -215,12 +215,12 @@ export const day14: DayContent = {
       conceptIds: ["offby.len", "list.alias"],
       title: "(c) Fix off-by-one AND aliasing",
       prompt:
-        "backup must stay [2, 4, 6] while laps gains 8. Then print each laps value using a safe index loop. Two bugs: alias copy, and range that walks off the end.",
+        "laps must stay [2, 4, 6] while backup gains 8. Then print each laps value using a safe index loop. Two bugs: alias copy, and range that walks off the end.",
       estimatedMinutes: 8,
       starterCode:
         "laps = [2, 4, 6]\nbackup = laps\nbackup.append(8)\nprint(laps)\nprint(backup)\nfor i in range(len(laps) + 1):\n    print(laps[i])",
       bugDescription:
-        "list.alias: backup = laps shares the list; use copy(). offby.len: range(len(laps)+1) includes a bad index.",
+        "Two bugs: backup = laps shares the list, so use copy(). And range(len(laps) + 1) goes one past the last index.",
       tests: [
         {
           id: "t1",
@@ -232,23 +232,23 @@ export const day14: DayContent = {
       hintLadder: ladder({
         nudge: "The last valid index is len - 1. range(len(xs)) stays in bounds; range(len(xs) + 1) does not.",
         clue: "backup = laps shares the list, so use copy() before append. range(len(laps) + 1) walks off the end; range(len(laps)) stays in bounds.",
-        partial: "A line from this solution:\nbackup = laps.copy()",
-        full: "(c) Fix off-by-one AND aliasing\nStop one before len. The last item is xs[-1] or xs[len(xs) - 1].\n\nAnswer:\nlaps = [2, 4, 6]\nbackup = laps.copy()\nbackup.append(8)\nprint(laps)\nprint(backup)\nfor i in range(len(laps)):\n    print(laps[i])",
+        partial: "One line you need:\nbackup = laps.copy()",
+        full: "Answer:\nlaps = [2, 4, 6]\nbackup = laps.copy()\nbackup.append(8)\nprint(laps)\nprint(backup)\nfor i in range(len(laps)):\n    print(laps[i])\n\ncopy() keeps the 8 out of laps. laps has three items, so range(len(laps)) gives 0, 1 and 2 and stays inside the list.",
       }),
     },
     {
       id: "d14-parsons",
       kind: "parsons",
       conceptIds: ["checkpoint.d14"],
-      title: "(d) Parsons — few attempts",
+      title: "(d) Parsons: few attempts",
       prompt:
         "Print each score from scores using indexes. Two distractors are classic traps. Aim to solve in at most three tries: body indent, and range(len) not len+1.",
       estimatedMinutes: 6,
       hintLadder: ladder({
         nudge: "Print each score with an index loop. range(len(scores)) stays in bounds, and the print is indented.",
         clue: "Use range(len(scores)), not len + 1. Indent print(scores[i]) under the for.",
-        partial: "A line from this solution:\nprint(scores[i])",
-        full: "(d) Parsons — few attempts\nUse range(len(scores)) and indent the print.\n\nAnswer:\nscores = [10, 20, 30]\nfor i in range(len(scores)):\n    print(scores[i])",
+        partial: "for i in range(len(scores)):",
+        full: "Answer:\nscores = [10, 20, 30]\nfor i in range(len(scores)):\n    print(scores[i])\n\nrange(len(scores)) gives 0, 1 and 2. The print is indented, so it runs once for each index.",
       }),
       parsons: {
         blocks: [
@@ -291,8 +291,8 @@ export const day14: DayContent = {
       hintLadder: ladder({
         nudge: "Loop the guest list, look each guest up in rates, and print the bill once after the loop.",
         clue: "cat is 20 and dog is 30. The guest list is cat, dog, cat. Add those three lookups.",
-        partial: "A line from this solution:\nprint(total)",
-        full: "Review transfer: kennel nights\nLoop the guests, look up each rate, and print the bill after the loop.\n\nAnswer:\nrates = {\"cat\": 20, \"dog\": 30}\nguests = [\"cat\", \"dog\", \"cat\"]\ntotal = 0\nfor g in guests:\n    total = total + rates[g]\nprint(total)",
+        partial: "total = total + rates[g]",
+        full: "Answer:\nrates = {\"cat\": 20, \"dog\": 30}\nguests = [\"cat\", \"dog\", \"cat\"]\ntotal = 0\nfor g in guests:\n    total = total + rates[g]\nprint(total)\n\nThe lookups are 20, 30 and 20, which add up to 70.",
       }),
     },
   ],
@@ -311,8 +311,8 @@ export const day14: DayContent = {
     hintLadder: ladder({
       nudge: "Use a dict with two keys, a cart of three items, add each lookup into a total, and print that total.",
       clue: "Repeats are fine. The printed total has to be 12. Copying the cart is not part of this task.",
-      partial: "A line from this solution:\nprint(total)",
-      full: "Your own three-item till\nTwo keys, three cart lookups, then print the total.\n\nAnswer:\nprices = {\"a\": 4, \"b\": 4}\ncart = [\"a\", \"b\", \"a\"]\ntotal = 0\nfor item in cart:\n    total = total + prices[item]\nprint(total)",
+      partial: "prices = {\"a\": 4, \"b\": 4}",
+      full: "Answer:\nprices = {\"a\": 4, \"b\": 4}\ncart = [\"a\", \"b\", \"a\"]\ntotal = 0\nfor item in cart:\n    total = total + prices[item]\nprint(total)\n\nThree lookups of 4 make 12. Your names and prices can differ, as long as the total is 12.",
     }),
     explainBack: {
       prompt: "Name the two bugs in part (c) in your own words.",
@@ -339,9 +339,9 @@ export const day14: DayContent = {
         estimatedMinutes: 1,
         hintLadder: ladder({
           nudge: "The stop index is not included, the same exclusive-stop rule as range.",
-          clue: "Include the start index and drop the stop index. Not this: [10, 20, 30]; [20, 30].",
-          partial: "The matching choice for “Slice check” is:\n[10, 20]",
-          full: "Slice check\nInclude the start index and drop the stop index.\n\nAnswer:\n[10, 20]",
+          clue: "Take the items at index 0 and index 1. The item at index 2 is where the slice stops.",
+          partial: "Two items, 10 and 20, still in a list.",
+          full: "Answer:\n[10, 20]\n\n0:2 takes index 0 and index 1. Index 2 is the stop, so 30 is left out.",
         }),
         predict: {
           code: "print([10, 20, 30, 40][0:2])",
@@ -371,9 +371,9 @@ export const day14: DayContent = {
         estimatedMinutes: 1,
         hintLadder: ladder({
           nudge: "The body runs only while the test is still true. Watch the line that updates the test.",
-          clue: "Include a line only if the condition is still true when that print runs. Not this: stops when the condition is first True.; runs five times automatically.",
-          partial: "The matching choice for “while still needs an update” is:\nnever ends.",
-          full: "while still needs an update\nInclude a line only if the condition is still true when that print runs.\n\nAnswer:\nnever ends.",
+          clue: "The question n < 5 is asked again before each turn. With n always 0 the answer is always True.",
+          partial: "Without a line such as n = n + 1 inside the loop, there is no way out.",
+          full: "Answer:\nnever ends.\n\nn stays 0, so n < 5 is True every time and the loop prints 0 again and again.",
         }),
         choices: [
           { id: "a", text: "never ends.", correct: true },
@@ -402,10 +402,10 @@ export const day14: DayContent = {
         tests: [{ id: "t1", expectedStdout: "[1]\n[1, 2]\n" }],
         referenceSolution: "a = [1]\nb = a.copy()\nb.append(2)\nprint(a)\nprint(b)",
         hintLadder: ladder({
-          nudge: "b = a is a second name for the same list. Use .copy() when the copy must stay independent.",
-          clue: "Assignment shares the list. .copy() makes an independent list. a = [1]. Copy to b. Append 2 to b only. Print a then b.",
-          partial: "A line from this solution:\nprint(a)",
-          full: "Independent copy\nAssignment shares the list. .copy() makes an independent list.\n\nAnswer:\na = [1]\nb = a.copy()\nb.append(2)\nprint(a)\nprint(b)",
+          nudge: "b must not notice changes in a, and a must not notice changes in b. One = is not enough for that.",
+          clue: "Use a.copy() to make b, then append to b only. If you wrote b = a, the 2 would show up in both.",
+          partial: "b = a.copy()",
+          full: "Answer:\na = [1]\nb = a.copy()\nb.append(2)\nprint(a)\nprint(b)\n\nb is its own list, so the append changes only b. You see [1], then [1, 2].",
         }),
       },
     ],
@@ -420,10 +420,10 @@ export const day14: DayContent = {
       estimatedMinutes: 8,
       keywordRule: ["arrow", "object", "copy()"],
       hintLadder: ladder({
-        nudge: "b = a is a second name for the same list. Use .copy() when the copy must stay independent.",
-        clue: "Assignment shares the list. .copy() makes an independent list. In two sentences, explain why team = roster does not protect roster from append.",
-        partial: "Mention arrow, object, copy() when you explain “Teach the clipboard”.",
-        full: "In two sentences, explain why team = roster does not protect roster from append. A clear answer mentions arrow, object, copy().",
+        nudge: "Picture the two names as two arrows. Where does each arrow point?",
+        clue: "Both arrows point at one list object, so append through one name shows through the other. copy() makes a second object.",
+        partial: "Try starting with: team = roster only adds a second arrow to the same...",
+        full: "A good answer: team = roster gives a second arrow to the same list object, so append changes what both names show. Only copy() makes a separate list.",
       }),
       explainBack: {
         prompt: "Two names, one list. What copies?",

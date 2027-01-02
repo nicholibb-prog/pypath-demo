@@ -61,10 +61,12 @@ export const exerciseSchema = z
           }),
         ),
         solution: z.array(z.string()).min(1),
+        alternatives: z.array(z.array(z.string()).min(1)).optional(),
       })
       .optional(),
     bugDescription: z.string().optional(),
     tests: z.array(testCaseSchema).optional(),
+    codeRules: z.array(z.object({ mustMatch: z.string(), message: z.string().min(12) })).optional(),
     referenceSolution: z.string().optional(),
     transferOf: z.string().optional(),
     isTransfer: z.boolean().optional(),

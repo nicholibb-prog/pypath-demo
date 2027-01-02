@@ -1,0 +1,8 @@
+# Orca reads this when it makes a new workspace for PyPath.
+scripts:
+  setup: npm ci
+setupAgentStartupPolicy: wait-for-setup
+commands:
+  - name: Start PyPath
+    command: npm start
+    port: 4173

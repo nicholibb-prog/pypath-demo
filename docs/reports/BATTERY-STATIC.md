@@ -4,7 +4,7 @@ Static study QA for PyPath. No product code was changed. No server was started. 
 
 | Field | Value |
 | --- | --- |
-| Repo | nicholibb-prog/pypath |
+| Repo | pypath |
 | Tip SHA | `053c7513bc13adc552c7371fd28cd8811a42644b` |
 | Tip subject | `feat: mark earlier days complete and continue from a later day (#26)` |
 | Date (UTC) | 2026-10-05 |

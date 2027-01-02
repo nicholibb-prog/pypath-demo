@@ -19,17 +19,17 @@ export const day28: DayContent = {
       prompt: "Which function adds a hike dict to the list?",
       estimatedMinutes: 1,
       hintLadder: ladder({
-        nudge: "Say what the data is (a list of dicts) and what each function returns.",
-        clue: "Apply the lesson idea to “Yesterday's poster”. Not this: total_miles; sorted.",
-        partial: "The matching choice for “Yesterday's poster” is:\nadd_trip",
-        full: "Yesterday's poster\nSay what the data is (a list of dicts) and what each function returns.\n\nAnswer:\nadd_trip",
+        nudge: "One of the names says that something is added.",
+        clue: "The code prints a text in quotes, so you see exactly that text.",
+        partial: "The word between the quotes.",
+        full: "Answer:\nadd_trip\n\nThe code prints a text in quotes, so you see exactly that text.",
       }),
       predict: {
         code: "print(\"add_trip\")",
         choices: [
           { id: "a", text: "add_trip", correct: true },
-          { id: "b", text: "total_miles", misconceptionId: "func.print.return" },
-          { id: "c", text: "sorted", misconceptionId: "sort.inplace" },
+          { id: "b", text: "total_miles", whyWrong: "total_miles adds up numbers. It does not put a new hike in the list." },
+          { id: "c", text: "sorted", whyWrong: "sorted puts a list in order. It is not one of the journal's functions." },
         ],
       },
     },
@@ -41,15 +41,15 @@ export const day28: DayContent = {
       prompt: "While building, helpers should…",
       estimatedMinutes: 1,
       hintLadder: ladder({
-        nudge: "print shows a value and gives back None. return hands the value to the caller.",
-        clue: "If the function prints, the caller receives None. If it returns, the caller receives the value. Not this: print inside and return None.; use a class in the core assignment..",
-        partial: "The matching choice for “Build rule” is:\nreturn values; the script prints.",
-        full: "Build rule\nIf the function prints, the caller receives None. If it returns, the caller receives the value.\n\nAnswer:\nreturn values; the script prints.",
+        nudge: "Who should decide what is shown, the helper or the script that calls it?",
+        clue: "A helper hands back its answer. The script prints it, tests it or saves it.",
+        partial: "return in the helpers, print at the bottom of the script.",
+        full: "Answer:\nreturn values; the script prints.\n\nA helper hands back its answer. The script prints it, tests it or saves it.",
       }),
       choices: [
         { id: "a", text: "return values; the script prints.", correct: true },
-        { id: "b", text: "print inside and return None.", misconceptionId: "func.print.return" },
-        { id: "c", text: "use a class in the core assignment.", misconceptionId: "list.alias" },
+        { id: "b", text: "print inside and return None.", misconceptionId: "func.print.return", whyWrong: "A helper that only prints gives back None, so you cannot test it or add its result to anything." },
+        { id: "c", text: "use a class in the core assignment.", whyWrong: "The task needs functions only. A class is an extra for later." },
       ],
     },
     {
@@ -60,15 +60,15 @@ export const day28: DayContent = {
       prompt: "add_trip appends to trips and returns trips. Callers see the new item because…",
       estimatedMinutes: 1,
       hintLadder: ladder({
-        nudge: "b = a is a second name for the same list. Use .copy() when the copy must stay independent.",
-        clue: "Assignment shares the list. .copy() makes an independent list. Not this: return always copies.; dicts cannot be appended..",
-        partial: "The matching choice for “append on the same list” is:\nit is the same list object.",
-        full: "append on the same list\nAssignment shares the list. .copy() makes an independent list.\n\nAnswer:\nit is the same list object.",
+        nudge: "Does add_trip make a new list, or change the one it was given?",
+        clue: "append changes the list itself. Outside the function, log is a name for that same list.",
+        partial: "There is one list, with one name inside the function and one outside.",
+        full: "Answer:\nit is the same list object.\n\nappend changes the list itself. Outside the function, log is a name for that same list.",
       }),
       choices: [
         { id: "a", text: "it is the same list object.", correct: true },
-        { id: "b", text: "return always copies.", misconceptionId: "list.alias" },
-        { id: "c", text: "dicts cannot be appended.", misconceptionId: "list.alias" },
+        { id: "b", text: "return always copies.", misconceptionId: "list.alias", whyWrong: "return hands over the same list. It never makes a copy." },
+        { id: "c", text: "dicts cannot be appended.", whyWrong: "A list can hold anything, dicts too. That is how the journal stores its trips." },
       ],
     },
   ],
@@ -103,17 +103,17 @@ export const day28: DayContent = {
       prompt: "After adding oslo 4 and lis 2, what is total_miles?",
       estimatedMinutes: 2,
       hintLadder: ladder({
-        nudge: "Build the function the prompt names, then print only the required lines.",
-        clue: "Apply the lesson idea to “Predict before you run”. Not this: 4; oslo.",
-        partial: "The matching choice for “Predict before you run” is:\n6",
-        full: "Predict before you run\nBuild the function the prompt names, then print only the required lines.\n\nAnswer:\n6",
+        nudge: "Go through the trips and add the miles.",
+        clue: "total goes from 0 to 4, and then 2 more are added.",
+        partial: "The sum is 4 + 2.",
+        full: "Answer:\n6\n\ntotal goes from 0 to 4, and then 2 more are added.",
       }),
       predict: {
         code: "trips = [{\"name\": \"oslo\", \"miles\": 4}, {\"name\": \"lis\", \"miles\": 2}]\ntotal = 0\nfor t in trips:\n    total = total + t[\"miles\"]\nprint(total)",
         choices: [
           { id: "a", text: "6", correct: true },
-          { id: "b", text: "4", misconceptionId: "func.print.return" },
-          { id: "c", text: "oslo", misconceptionId: "func.print.return" },
+          { id: "b", text: "4", whyWrong: "4 is the total after the first trip. The loop goes on to the second." },
+          { id: "c", text: "oslo", whyWrong: "oslo is a name. The loop only uses the value under miles." },
         ],
       },
     },
@@ -126,15 +126,15 @@ export const day28: DayContent = {
         prompt: "If trips is empty, longest_name should…",
         estimatedMinutes: 2,
         hintLadder: ladder({
-          nudge: "0, empty text, and empty containers are false. Other numbers and non-empty text are true.",
-          clue: "Ask whether this value is empty or zero before you call it true. Not this: crash, because empty lists are True.; return 0..",
-          partial: "The matching choice for “longest of none” is:\nreturn \"\" (empty string).",
-          full: "longest of none\nAsk whether this value is empty or zero before you call it true.\n\nAnswer:\nreturn \"\" (empty string).",
+          nudge: "The function gives back a name, which is text. What is text with nothing in it?",
+          clue: "Return the same kind of thing as always, only empty, so the caller can still print it.",
+          partial: "Two quotes with nothing between them.",
+          full: "Answer:\nreturn \"\" (empty string).\n\nReturn the same kind of thing as always, only empty, so the caller can still print it.",
         }),
         choices: [
           { id: "a", text: "return \"\" (empty string).", correct: true },
-          { id: "b", text: "crash, because empty lists are True.", misconceptionId: "bool.truthy" },
-          { id: "c", text: "return 0.", misconceptionId: "func.print.return" },
+          { id: "b", text: "crash, because empty lists are True.", misconceptionId: "bool.truthy", whyWrong: "Empty lists count as False. That is why if not trips can catch this case." },
+          { id: "c", text: "return 0.", whyWrong: "0 is a number, and this function should always return text." },
         ],
       },
     ],
@@ -154,10 +154,10 @@ export const day28: DayContent = {
       referenceSolution:
         "def add_trip(trips, name, miles):\n    trips.append({\"name\": name, \"miles\": miles})\n    return trips\n\ndef total_miles(trips):\n    total = 0\n    for t in trips:\n        total = total + t[\"miles\"]\n    return total\n\nlog = []\nadd_trip(log, \"oslo\", 4)\nadd_trip(log, \"nbo\", 9)\nprint(total_miles(log))",
       hintLadder: ladder({
-        nudge: "print shows a value and gives back None. return hands the value to the caller.",
-        clue: "If the function prints, the caller receives None. If it returns, the caller receives the value. Print 13 for oslo 4 plus nbo 9. total_miles must return the int.",
-        partial: "A line from this solution:\nreturn total",
-        full: "total_miles shouted\nIf the function prints, the caller receives None. If it returns, the caller receives the value.\n\nAnswer:\ndef add_trip(trips, name, miles):\n    trips.append({\"name\": name, \"miles\": miles})\n    return trips\n\ndef total_miles(trips):\n    total = 0\n    for t in trips:\n        total = total + t[\"miles\"]\n    return total\n\nlog = []\nadd_trip(log, \"oslo\", 4)\nadd_trip(log, \"nbo\", 9)\nprint(total_miles(log))",
+        nudge: "total_miles prints 13, and then the last line prints something else. Why?",
+        clue: "The last line prints what the function returns. Hand the total back instead of printing it inside.",
+        partial: "return total",
+        full: "Answer:\ndef add_trip(trips, name, miles):\n    trips.append({\"name\": name, \"miles\": miles})\n    return trips\n\ndef total_miles(trips):\n    total = 0\n    for t in trips:\n        total = total + t[\"miles\"]\n    return total\n\nlog = []\nadd_trip(log, \"oslo\", 4)\nadd_trip(log, \"nbo\", 9)\nprint(total_miles(log))\n\nThe last line prints what the function returns. Hand the total back instead of printing it inside.",
       }),
     },
     {
@@ -174,10 +174,10 @@ export const day28: DayContent = {
       referenceSolution:
         "def add_trip(trips, name, miles):\n    trips.append({\"name\": name, \"miles\": miles})\n    return trips\n\ndef total_miles(trips):\n    total = 0\n    for t in trips:\n        total = total + t[\"miles\"]\n    return total\n\ndef longest_name(trips):\n    if not trips:\n        return \"\"\n    best = trips[0]\n    for t in trips:\n        if t[\"miles\"] > best[\"miles\"]:\n            best = t\n    return best[\"name\"]\n\nlog = []\nadd_trip(log, \"oslo\", 4)\nadd_trip(log, \"nbo\", 9)\nprint(total_miles(log))\nprint(longest_name(log))",
       hintLadder: ladder({
-        nudge: "Build the function the prompt names, then print only the required lines.",
-        clue: "Apply the lesson idea to “Build the three verbs”. Implement add_trip, total_miles, and longest_name. Start with []. Add oslo 4 and nbo 9. Print total_miles then longest_name (nbo).",
-        partial: "A line from this solution:\nprint(total_miles(log))",
-        full: "Build the three verbs\nBuild the function the prompt names, then print only the required lines.\n\nAnswer:\ndef add_trip(trips, name, miles):\n    trips.append({\"name\": name, \"miles\": miles})\n    return trips\n\ndef total_miles(trips):\n    total = 0\n    for t in trips:\n        total = total + t[\"miles\"]\n    return total\n\ndef longest_name(trips):\n    if not trips:\n        return \"\"\n    best = trips[0]\n    for t in trips:\n        if t[\"miles\"] > best[\"miles\"]:\n            best = t\n    return best[\"name\"]\n\nlog = []\nadd_trip(log, \"oslo\", 4)\nadd_trip(log, \"nbo\", 9)\nprint(total_miles(log))\nprint(longest_name(log))",
+        nudge: "Do one function at a time, and try each before you write the next.",
+        clue: "add_trip appends and returns. total_miles adds in a loop. longest_name remembers the best trip so far.",
+        partial: "if t[\"miles\"] > best[\"miles\"]:\n    best = t",
+        full: "Answer:\ndef add_trip(trips, name, miles):\n    trips.append({\"name\": name, \"miles\": miles})\n    return trips\n\ndef total_miles(trips):\n    total = 0\n    for t in trips:\n        total = total + t[\"miles\"]\n    return total\n\ndef longest_name(trips):\n    if not trips:\n        return \"\"\n    best = trips[0]\n    for t in trips:\n        if t[\"miles\"] > best[\"miles\"]:\n            best = t\n    return best[\"name\"]\n\nlog = []\nadd_trip(log, \"oslo\", 4)\nadd_trip(log, \"nbo\", 9)\nprint(total_miles(log))\nprint(longest_name(log))\n\nadd_trip appends and returns. total_miles adds in a loop. longest_name remembers the best trip so far.",
       }),
     },
     {
@@ -195,10 +195,10 @@ export const day28: DayContent = {
       referenceSolution:
         "def add_item(cart, name, cents):\n    cart.append({\"name\": name, \"cents\": cents})\n    return cart\n\ndef total_cents(cart):\n    total = 0\n    for item in cart:\n        total = total + item[\"cents\"]\n    return total\n\ncart = []\nadd_item(cart, \"tea\", 300)\nadd_item(cart, \"bun\", 200)\nprint(total_cents(cart))",
       hintLadder: ladder({
-        nudge: "Build the function the prompt names, then print only the required lines.",
-        clue: "Apply the lesson idea to “Transfer: cafe cups”. Same shape, cafe names: add_item, total_cents. Items are {name, cents}. Add tea 300 and bun 200. Print the total cents.",
-        partial: "A line from this solution:\nprint(total_cents(cart))",
-        full: "Transfer: cafe cups\nBuild the function the prompt names, then print only the required lines.\n\nAnswer:\ndef add_item(cart, name, cents):\n    cart.append({\"name\": name, \"cents\": cents})\n    return cart\n\ndef total_cents(cart):\n    total = 0\n    for item in cart:\n        total = total + item[\"cents\"]\n    return total\n\ncart = []\nadd_item(cart, \"tea\", 300)\nadd_item(cart, \"bun\", 200)\nprint(total_cents(cart))",
+        nudge: "It is the journal with other words: items for trips, cents for miles.",
+        clue: "Write add_item with append and return, then total_cents with a loop. Call add_item twice.",
+        partial: "cart.append({\"name\": name, \"cents\": cents})",
+        full: "Answer:\ndef add_item(cart, name, cents):\n    cart.append({\"name\": name, \"cents\": cents})\n    return cart\n\ndef total_cents(cart):\n    total = 0\n    for item in cart:\n        total = total + item[\"cents\"]\n    return total\n\ncart = []\nadd_item(cart, \"tea\", 300)\nadd_item(cart, \"bun\", 200)\nprint(total_cents(cart))\n\nWrite add_item with append and return, then total_cents with a loop. Call add_item twice.",
       }),
     },
   ],
@@ -216,10 +216,10 @@ export const day28: DayContent = {
     referenceSolution:
       "def add_trip(trips, name, miles):\n    trips.append({\"name\": name, \"miles\": miles})\n    return trips\n\ndef total_miles(trips):\n    t = 0\n    for x in trips:\n        t = t + x[\"miles\"]\n    return t\n\nlog = []\nadd_trip(log, \"ridge\", 3)\nadd_trip(log, \"lake\", 2)\nprint(total_miles(log))",
     hintLadder: ladder({
-      nudge: "Build the function the prompt names, then print only the required lines.",
-      clue: "Apply the lesson idea to “Log two of your trails”. Use add_trip and total_miles with two hikes you care about. Print the integer total. Tests only check a number appears.",
-      partial: "A line from this solution:\nprint(total_miles(log))",
-      full: "Log two of your trails\nBuild the function the prompt names, then print only the required lines.\n\nAnswer:\ndef add_trip(trips, name, miles):\n    trips.append({\"name\": name, \"miles\": miles})\n    return trips\n\ndef total_miles(trips):\n    t = 0\n    for x in trips:\n        t = t + x[\"miles\"]\n    return t\n\nlog = []\nadd_trip(log, \"ridge\", 3)\nadd_trip(log, \"lake\", 2)\nprint(total_miles(log))",
+      nudge: "You can use the two functions you have built. Only the hikes are new.",
+      clue: "Start with an empty list, add two trips, print the total.",
+      partial: "log = []\nadd_trip(log, \"ridge\", 3)",
+      full: "Answer:\ndef add_trip(trips, name, miles):\n    trips.append({\"name\": name, \"miles\": miles})\n    return trips\n\ndef total_miles(trips):\n    t = 0\n    for x in trips:\n        t = t + x[\"miles\"]\n    return t\n\nlog = []\nadd_trip(log, \"ridge\", 3)\nadd_trip(log, \"lake\", 2)\nprint(total_miles(log))\n\nStart with an empty list, add two trips, print the total.",
     }),
     explainBack: {
       prompt: "Where does the new dict get created?",
@@ -230,7 +230,7 @@ export const day28: DayContent = {
     bullets: [
       "add_trip appends {name, miles} and returns the list.",
       "total_miles returns an int; longest_name returns a str.",
-      "Classes are optional — functions are the capstone core.",
+      "Classes are optional; functions are the capstone core.",
     ],
     explainBack: {
       prompt: "How does longest_name choose when two hikes tie?",
@@ -245,10 +245,10 @@ export const day28: DayContent = {
         prompt: "oslo 4, lis 2 — what does this print?",
         estimatedMinutes: 1,
         hintLadder: ladder({
-          nudge: "Build the function the prompt names, then print only the required lines.",
-          clue: "Apply the lesson idea to “Predict longest”. Not this: lis; 6.",
-          partial: "The matching choice for “Predict longest” is:\noslo",
-          full: "Predict longest\nBuild the function the prompt names, then print only the required lines.\n\nAnswer:\noslo",
+          nudge: "best starts as the first trip. Does a later trip have more miles?",
+          clue: "2 is not greater than 4, so best does not change.",
+          partial: "The name of the trip with 4 miles.",
+          full: "Answer:\noslo\n\n2 is not greater than 4, so best does not change.",
         }),
         predict: {
           code: "trips = [{\"name\": \"oslo\", \"miles\": 4}, {\"name\": \"lis\", \"miles\": 2}]\nbest = trips[0]\nfor t in trips:\n    if t[\"miles\"] > best[\"miles\"]:\n        best = t\nprint(best[\"name\"])",
@@ -267,15 +267,15 @@ export const day28: DayContent = {
         prompt: "If you write t['mile'] instead of t['miles']…",
         estimatedMinutes: 1,
         hintLadder: ladder({
-          nudge: "A missing key raises KeyError. Check membership, or catch KeyError, before you read it.",
-          clue: "That key was never stored, so a bare lookup crashes. Not this: None; 0.",
-          partial: "The matching choice for “Wrong key” is:\nKeyError",
-          full: "Wrong key\nThat key was never stored, so a bare lookup crashes.\n\nAnswer:\nKeyError",
+          nudge: "The dict only knows the key miles. What do square brackets do with an unknown key?",
+          clue: "One missing letter makes it a different key, and that one was never stored.",
+          partial: "The program stops and names the key it could not find.",
+          full: "Answer:\nKeyError\n\nOne missing letter makes it a different key, and that one was never stored.",
         }),
         choices: [
           { id: "a", text: "KeyError", correct: true },
-          { id: "b", text: "None", misconceptionId: "dict.key.missing" },
-          { id: "c", text: "0", misconceptionId: "dict.key.missing" },
+          { id: "b", text: "None", misconceptionId: "dict.key.missing", whyWrong: "Square brackets do not return None. They stop the program." },
+          { id: "c", text: "0", misconceptionId: "dict.key.missing", whyWrong: "Python does not guess a number for a key it does not have." },
         ],
       },
             {
@@ -290,10 +290,10 @@ export const day28: DayContent = {
               referenceSolution:
                 "def total_miles(trips):\n    total = 0\n    for t in trips:\n        total = total + t[\"miles\"]\n    return total\nprint(total_miles([]))",
               hintLadder: ladder({
-                nudge: "Build the function the prompt names, then print only the required lines.",
-                clue: "Apply the lesson idea to “Empty total”. total_miles([]) should print 0. Implement and call it.",
-                partial: "A line from this solution:\nprint(total_miles([]))",
-                full: "Empty total\nBuild the function the prompt names, then print only the required lines.\n\nAnswer:\ndef total_miles(trips):\n    total = 0\n    for t in trips:\n        total = total + t[\"miles\"]\n    return total\nprint(total_miles([]))",
+                nudge: "What is the total before the loop has added anything?",
+                clue: "With an empty list the loop has no turns, so the starting value is returned.",
+                partial: "total = 0",
+                full: "Answer:\ndef total_miles(trips):\n    total = 0\n    for t in trips:\n        total = total + t[\"miles\"]\n    return total\nprint(total_miles([]))\n\nWith an empty list the loop has no turns, so the starting value is returned.",
               }),
             },
     ],
@@ -307,10 +307,10 @@ export const day28: DayContent = {
       prompt: "Assemble add_trip so it appends and returns.",
       estimatedMinutes: 5,
       hintLadder: ladder({
-        nudge: "Build the function the prompt names, then print only the required lines.",
-        clue: "Apply the lesson idea to “add_trip body”. Assemble add_trip so it appends and returns.",
-        partial: "A line from this solution:\nreturn trips",
-        full: "add_trip body\nBuild the function the prompt names, then print only the required lines.\n\nAnswer:\ndef add_trip(trips, name, miles):\n    trips.append({\"name\": name, \"miles\": miles})\n    return trips",
+        nudge: "Inside the function there are two steps: store, then hand back.",
+        clue: "append must come before return, because nothing after return is run.",
+        partial: "trips.append({\"name\": name, \"miles\": miles})",
+        full: "Answer:\ndef add_trip(trips, name, miles):\n    trips.append({\"name\": name, \"miles\": miles})\n    return trips\n\nappend must come before return, because nothing after return is run.",
       }),
       parsons: {
         blocks: [

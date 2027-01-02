@@ -11,7 +11,7 @@ export function ReferencePage() {
   return (
     <main id="main" tabIndex={-1} className="mx-auto max-w-3xl px-4 py-6 pb-24">
       <h1 className="text-3xl font-semibold">Reference</h1>
-      <p className="muted mt-1">Concept cards you can reopen anytime — not a quiz.</p>
+      <p className="muted mt-1">Concept cards you can reopen anytime, not a quiz.</p>
       <label className="mt-4 grid gap-1">
         Search
         <input
